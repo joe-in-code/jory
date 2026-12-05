@@ -9,7 +9,179 @@ Jory uses semver-style versioning for a single-file prototype:
 
 The newest entry appears first. Every iteration must add a dated entry and update `VERSION`. Version numbers 0.1.0 through 0.2.0 were assigned retroactively when the log was introduced; the work itself happened in the same build session on 2026-12-05.
 
-**Current version:** `0.2.1`
+**Current version:** `0.6.1`
+
+---
+
+## 0.6.1 — 2026-12-05 — Repository handoff checkpoint
+
+**Type:** Patch (repository and documentation)
+
+### Added
+- `README.md` with run instructions, current capabilities, security notes, branch map, known limitations, and the clean-start design question.
+- Repository-state and open-question sections in `AGENTS.md`.
+
+### Changed
+- Checkpointed the layout, shell, chat docking, card tray, and full-width workspace work on `feature/layout`.
+- Based the parked `feature/Chat`, `feature/Projects`, and `features/Global` branches on the layout checkpoint.
+- Kept `main` at the pre-layout checkpoint; no push was performed.
+
+### Runtime
+- No application behavior changes in this release.
+
+**Decisions:** D-046.
+
+---
+
+## 0.6.0 — 2026-12-05 — Minimized card tray
+
+**Type:** Minor (layout behavior)
+
+### Added
+- A bottom card tray for minimized cards, separate from the minimized-pane dock rail.
+- Tray chips with card type, title, and restore affordance.
+- Persistence of minimized cards in the layout, undo snapshots, IndexedDB, and `.appdeck` files.
+- Migration of legacy `collapsed: true` cards from panes into the tray on load.
+
+### Changed
+- Minimizing a card now removes it from its pane and leaves no placeholder in the workspace. A pane is pruned when its last card is minimized.
+- Restoring a tray card adds it to the active pane (or a new pane) and activates its tab.
+- Presets now collect minimized cards as well, redistribute them, and clear the tray.
+- The docked Chat card can be minimized to the tray; it remains docked and transient until restored.
+- Toasts shift above visible card/pane trays so they do not obscure tray chips.
+
+### Persistence and privacy
+- Normal minimized cards persist in the workspace deck and exported `.appdeck`.
+- The transient Chat card is filtered from persistence and exports even when minimized.
+- Chat content and chat docking remain session-only.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium tests covered minimize/restore, pane pruning when all cards are minimized, reload persistence, legacy collapsed-card migration, undo of minimize, preset redistribution out of the tray, export/import of minimized cards, and Chat minimize/restore/undock.
+- No new external dependencies; the CSP remains unchanged.
+
+### Known limitations
+- Restoring from the tray targets the active pane, not the card's original pane.
+- Minimized cards cannot be edited, renamed, or deleted until restored.
+- A minimized Chat card remains in the docked workspace mode until restored and undocked.
+
+**Decisions:** D-045.
+
+---
+
+## 0.5.0 — 2026-12-05 — Full-width workspace option
+
+**Type:** Minor (layout preference and user-facing option)
+
+### Added
+- A “Full-width workspace” option in the Layout popover.
+- Full-width workspace mode, which removes the 1240px centered cap and lets panes use the available workspace.
+- Local persistence for the workspace width preference.
+
+### Changed
+- Full-width is the default workspace width, especially visible when chat is docked and the workspace spans the screen.
+- Unchecking the option restores the original contained 1240px layout.
+- The Layout popover scrolls when its content exceeds the viewport height.
+
+### Persistence
+- The workspace width preference is stored in `localStorage` as a non-secret UI preference and is not included in `.appdeck` exports.
+- Chat docking and chat content remain session-only and excluded from workspace persistence.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium at 1876×952 confirmed the full-width default, the contained 1240px alternative, and persistence across reload.
+- No new external dependencies; the CSP remains unchanged.
+
+**Decisions:** D-044.
+
+---
+
+## 0.4.0 — 2026-12-05 — Shell resize, chat docking, and card minimize
+
+**Type:** Minor (layout and shell capabilities)
+
+### Added
+- Resizable chat/workspace boundary with pointer drag, keyboard arrows, Home/End, and Enter/double-click even split.
+- Minimum widths for chat and workspace, live ARIA separator values, and a persistent local split preference.
+- Dock/Undock chat controls in the chat header and chat card menu.
+- Docked Chat as a live card/tab in the workspace; the workspace expands to full width while chat is docked.
+- Automatic pane maximize when docking chat into an existing pane narrower than 360px.
+- Direct per-card Minimize/Restore control in the pane actions, alongside the existing menu action.
+- Compact minimized-card placeholder with a Restore action.
+
+### Changed
+- The app shell uses a three-column desktop grid: chat, 8px resizer, workspace.
+- The workspace border was replaced by the shell divider.
+- The card menu labels “Collapse/Expand card” became “Minimize/Restore card”; the chat card shows “Undock chat” instead of “Delete card.”
+- Docked chat participates in layout undo/redo, dragging, presets, minimization, and maximize within the session.
+
+### Persistence and privacy
+- The chat/workspace ratio persists in `localStorage` as a non-secret UI preference.
+- The docked Chat card and chat content are excluded from IndexedDB autosave and `.appdeck` export. Reload/import returns chat to the shell.
+- Workspace content remains locally autosaved and unencrypted; the API-key vault is unchanged.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium tests covered shell divider keyboard and pointer resize, ratio persistence, chat dock/undock from empty and populated workspaces, dock undo/redo, exported-deck chat exclusion, per-card minimize/restore, and mobile docked chat.
+- No new external dependencies; the CSP remains unchanged.
+
+### Known limitations
+- Chat docking is session-scoped; reloading returns chat to the shell.
+- Docking auto-maximizes only for existing panes narrower than 360px.
+- The chat card counts toward the visible card total while docked.
+- Per-card minimization is not part of layout undo history.
+- The chat/workspace ratio is a local preference, not part of an exported workspace.
+
+**Decisions:** D-040 through D-043.
+
+---
+
+## 0.3.0 — 2026-12-05 — Recursive workspace layout
+
+**Type:** Minor (architecture and user-facing capability)
+
+### Added
+- Recursive split-pane workspace with cards as tabs inside panes.
+- Five-zone tab drag-and-drop (left, right, top, bottom, center) with drop previews and a pointer drag ghost.
+- Keyboard Move to… dialog for choosing a destination pane and placement.
+- Five presets: Focus, Duo, Studio, Quad, and Columns. Presets redistribute every card, including docked cards, without loss.
+- Divider controls with pointer drag, arrow keys, Shift for larger steps, Home/End, and double-click/Enter to even.
+- Junction handles where dividers cross, including a unified four-pane handle that adjusts the shared crossing.
+- Click-to-activate tabs, double-click maximize, right-click/Shift+F10 card menus, F2 rename, pane minimize to dock chips, and pane maximize/restore.
+- Layout undo/redo with 30 snapshots and Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z, and Ctrl/Cmd+Y shortcuts.
+- IndexedDB workspace autosave and `.appdeck` export/import, including ID remapping and validation.
+- Toast feedback with Undo actions.
+- ARIA tab, pane, separator, menu, and dialog semantics; focus traps; focus restoration; and reduced-motion handling for the new controls.
+
+### Changed
+- The workspace is no longer a vertical panel stack. The active pane receives new AI-created cards as tabs.
+- Card titles are displayed and renamed through tabs; card actions live in the pane/tab menu.
+- The workspace header gains undo, redo, restore, and Layout controls only when cards exist.
+- The empty state gains a subtle “Import a saved workspace” link.
+- Existing card content renderers and LLM tag parsing are reused inside the layout engine.
+
+### Persistence and privacy
+- Workspace layout and card content autosave locally in IndexedDB. Chat remains memory-only.
+- Exported `.appdeck` files contain workspace content. Neither IndexedDB workspace data nor exports are encrypted; do not put secrets in cards.
+- API-key storage remains unchanged: memory, optional tab-scoped session storage, or an AES-GCM encrypted device vault.
+- No new external dependencies; the CSP remains unchanged.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium tests passed at 1440×960 and 390×844 for load/restore, presets, divider keyboard resize, junction keyboard adjustment, minimize/dock/restore, maximize/restore, context menu, Move dialog, tab drag-and-drop, delete/undo, undo/redo, content autosave reload, invalid import handling, and `.appdeck` export/import.
+- A mocked OpenRouter response verified that conversational text stays in chat while tagged note and checklist content becomes cards in the active pane.
+- The layout was tested against a seeded local workspace; no live OpenRouter request was made.
+
+### Known limitations
+- Narrow panes scroll internally; wide task/table content can require horizontal scrolling.
+- Undo is layout-scoped: it does not undo text edits or tab activation.
+- Tabs cannot be reordered within a pane; same-pane center drag/drop is a no-op.
+- Restoring a docked pane appends it at the root rather than its original position.
+- Workspace autosave is local, unencrypted browser storage.
+- Chat history does not persist, and the model is not given restored workspace context.
+- `.appdeck` import supports version 1 only.
+
+**Decisions:** D-028 through D-039.
 
 ---
 

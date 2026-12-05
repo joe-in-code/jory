@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.2.1`
+- **Current version:** `0.6.1`
 - **Last updated:** 2026-12-05
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -26,11 +26,11 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-003 | Dark-only premium visual direction | Accepted |
 | D-004 | Two-pane responsive layout | Accepted |
 | D-005 | Welcoming zero-state and suggested prompts | Accepted |
-| D-006 | Five-panel content system with inline editing | Accepted |
+| D-006 | Five-panel content system with inline editing | Amended by D-034 |
 | D-007 | AI decides when to materialize panels | Accepted |
 | D-008 | Split content between conversation and workspace | Accepted |
 | D-009 | Initial local simulation instead of an LLM | Superseded by D-012 |
-| D-010 | Ephemeral chat and workspace data | Amended by D-019 |
+| D-010 | Ephemeral chat and workspace data | Amended by D-019, D-036 |
 | D-011 | Direct creative answers instead of guarded follow-up questions | Superseded by D-012 |
 | D-012 | OpenRouter Chat Completions as the LLM layer, BYOK | Accepted |
 | D-013 | Browser-to-OpenRouter requests with no backend proxy | Accepted |
@@ -47,7 +47,26 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-024 | User-editable OpenRouter model selection | Accepted |
 | D-025 | Accessibility and reduced-motion behavior | Accepted |
 | D-026 | Persistent repository memory and semver-style versioning | Accepted |
-| D-027 | Accepted prototype limitations and residual risks | Accepted |
+| D-027 | Accepted prototype limitations and residual risks | Amended by D-039 |
+| D-028 | Recursive split-pane workspace with cards as pane tabs | Accepted |
+| D-029 | Workspace state, card registry, and DOM reuse | Accepted |
+| D-030 | Five-zone tab drag-and-drop with keyboard Move parity | Accepted |
+| D-031 | Five lossless workspace presets | Accepted |
+| D-032 | Divider pointer, keyboard, and even controls | Accepted |
+| D-033 | Unified junction anchors at split crossings | Accepted |
+| D-034 | Pane tabs, menus, docking, and maximize behavior | Amended by D-042 |
+| D-035 | Layout undo/redo with retained card records | Accepted |
+| D-036 | IndexedDB autosave and `.appdeck` portability | Accepted |
+| D-037 | Layout accessibility and focus management | Accepted |
+| D-038 | Progressive-disclosure layout chrome | Accepted |
+| D-039 | Layout-specific limitations and residual risks | Accepted |
+| D-040 | Resizable chat/workspace shell boundary | Accepted |
+| D-041 | Chat can dock into the workspace as a transient card | Accepted |
+| D-042 | Per-card minimize controls and state | Amended by D-045 |
+| D-043 | Shell and chat-docking limitations | Accepted |
+| D-044 | Full-width workspace default with a contained option | Accepted |
+| D-045 | Minimized cards leave panes for a bottom tray | Accepted |
+| D-046 | Layout checkpoint and branch handoff baseline | Accepted |
 
 ---
 
@@ -94,10 +113,10 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-006 — Five-panel content system with inline editing
 
 - **Date:** 2026-12-05
-- **Status:** Accepted
+- **Status:** Amended by D-034
 - **Decision:** Support five panel types: Note, Checklist, Tasks, Table, and Image. Panels support editable titles/fields, collapse/expand, delete, and smooth entry/removal animation. Checklists support nesting, adding root and child items, editing, deleting, checkboxes, and collapsing parents. Tasks support editable Task/Status/Priority/Due Date rows, adding/deleting rows, and status/priority styling. Tables support editable headers and cells, adding rows/columns, and deleting rows/columns. Images support preview, title, description, and notes with a graceful fallback when the image fails.
 - **Why:** These types cover notes, packing plans, meeting notes, comparisons, and mood/reference images without becoming a project-management suite.
-- **Consequences:** Panel interactions are inline rather than modal. The workspace remains a vertical stack that grows naturally. Rich text for notes is limited to a lightweight bold/italic/list toolbar.
+- **Consequences:** Panel interactions are inline rather than modal. The card types and content renderers remain, but D-028 and D-034 replace the original vertical stack with tabs inside recursive panes. Rich text for notes is limited to a lightweight bold/italic/list toolbar.
 
 ## D-007 — AI decides when to materialize panels
 
@@ -126,10 +145,10 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-010 — Ephemeral chat and workspace data
 
 - **Date:** 2026-12-05
-- **Status:** Amended by D-019
+- **Status:** Amended by D-019, D-036
 - **Decision:** Do not persist conversations or workspace panels. No database, account, server-side memory, or local chat history. Reloading the page resets the session.
 - **Why:** Persistence, collaboration, and memory systems were explicit non-goals; the prototype should feel private and local.
-- **Consequences:** Users cannot recover a conversation after reload. The later key vault is the only deliberately persisted user data and is strictly opt-in and secret-specific.
+- **Consequences:** Chat remains ephemeral. The key vault (D-019) and the local workspace autosave introduced by D-036 are deliberate, scoped exceptions. Workspace content now survives reload in browser storage; it is never sent to a Jory server.
 
 ## D-011 — Direct creative answers instead of guarded follow-up questions
 
@@ -262,7 +281,169 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-027 — Accepted prototype limitations and residual risks
 
 - **Date:** 2026-12-05
-- **Status:** Accepted
+- **Status:** Amended by D-039
 - **Decision:** Accept the following known limitations for this prototype: client-side BYOK remains vulnerable to compromised JavaScript/XSS despite CSP; responses are non-streaming; model instruction-following may produce malformed panels; chat/workspace data is not persistent; there is no live model catalog; and a full browser smoke test was not available in this environment because Chromium was not installed.
 - **Why:** These limits are consistent with a single-file static prototype and are preferable to adding a backend or unverified complexity.
-- **Consequences:** Revisit these limitations before calling the product production-ready. Any mitigation that adds infrastructure or dependencies requires a new decision and version entry.
+- **Consequences:** Revisit these limitations before calling the product production-ready. Any mitigation that adds infrastructure or dependencies requires a new decision and version entry. Workspace persistence and browser testing were subsequently added; see D-036 and D-039.
+
+## D-028 — Recursive split-pane workspace with cards as pane tabs
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Replace the vertical panel stack with a recursive split-pane tree. Each split is horizontal or vertical; each leaf is a pane; each pane contains cards as tabs with one active card visible. A single pane is a valid tree. The outer chat/workspace shell and the five card types remain.
+- **Why:** The requested layout capability is spatial, not a list. A recursive tree supports one pane, side-by-side panes, stacked panes, and nested layouts without a separate grid engine.
+- **Consequences:** A workspace can hide cards behind tabs, so pane tabs must stay visible and keyboard accessible. The layout state, not the DOM, becomes the source of truth.
+
+## D-029 — Workspace state, card registry, and DOM reuse
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Model the workspace as a root split tree, a pane map keyed by pane ID, a card registry keyed by card ID, a docked-pane list, a maximized-pane ID, and an active pane. Render panes and tabs from that state, but keep each card's existing DOM node in the registry and reattach it when it becomes active. New AI cards are appended to the active pane as tabs.
+- **Why:** Rebuilding card content on every structural change would risk losing typed content, selection, and scroll state. Stable card IDs make moves, presets, undo, and persistence deterministic.
+- **Consequences:** Structural rendering may rebuild panes and tab bars, but card bodies are reused. Card content edits update the card model in place.
+
+## D-030 — Five-zone tab drag-and-drop with keyboard Move parity
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Tabs are pointer-draggable. Each target pane exposes five drop zones: left, right, top, bottom, and center. Center adds the card as a tab; an edge splits the target pane and moves the card to the new side. All five zones show a visual preview, with the active zone highlighted. The source pane's center is a no-op, and its edges are only available when it contains more than one card. A keyboard Move to… dialog provides the same destination/placement choices.
+- **Why:** Dragging is fast for pointer users, while a structured Move dialog keeps the layout fully operable without a pointer.
+- **Consequences:** Dragging a pane's last card to itself cannot split it. Dropping a card from an emptied pane collapses that pane without deleting content.
+
+## D-031 — Five lossless workspace presets
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Provide five named presets: Focus, Duo, Studio, Quad, and Columns. Applying one collects every referenced card, including cards in docked panes, distributes them in stable order across the preset's panes, clears docking and maximize state, and creates a fresh split tree. The operation is undoable and must not lose any card.
+- **Why:** Presets give users a confident way to restructure the workspace without manually rebuilding it.
+- **Consequences:** Presets may produce fewer panes than their nominal shape when there are fewer cards. Card content is never rewritten by a preset.
+
+## D-032 — Divider pointer, keyboard, and even controls
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Splits use a 10px divider with pointer dragging, a focusable separator role, ARIA value text, arrow-key adjustment, Shift for larger steps, Home/End for limits, and Enter or double-click to reset to an even split. Ratios are clamped against a minimum pane size of roughly 150px horizontally and 110px vertically.
+- **Why:** The split must feel direct and must remain usable without a mouse.
+- **Consequences:** Dragging updates grid ratios in place without rebuilding card DOM. Extremely small containers clamp to the most even feasible ratio.
+
+## D-033 — Unified junction anchors at split crossings
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Perpendicular parent/child splits expose a junction handle where their dividers meet. A normal junction adjusts the parent and child ratios together; when both children of a split are perpendicular splits with matching ratios, a single unified handle is rendered at the four-pane crossing and adjusts the parent and both child ratios. Drag, arrow keys, Enter, and double-click are supported; even resets all involved ratios to 0.5.
+- **Why:** Dragging one seam at a time is tedious at a crossing. A unified anchor matches the visual intersection and moves the whole crossing coherently.
+- **Consequences:** When child ratios diverge, the unified handle is replaced by separate junction handles. Junction changes are undoable and autosaved.
+
+## D-034 — Pane tabs, menus, docking, and maximize behavior
+
+- **Date:** 2026-12-05
+- **Status:** Amended by D-042
+- **Amends:** D-006
+- **Decision:** A tab click activates its card, a double-click maximizes or restores the pane, and a right-click opens a card/pane menu. To reduce chrome in narrow panes, each pane exposes a single overflow menu rather than separate minimize and maximize buttons. The menu contains Move to…, Rename card, Collapse/Expand card, Delete card, Minimize pane, and Maximize/Restore pane. Minimized panes become dock chips that preserve their cards; restoring a chip reinserts the pane into the layout. Maximized panes render alone while the tree remains intact.
+- **Why:** Tabs and pane actions were competing for horizontal space, especially after splitting. One menu keeps the tab strip readable while retaining every action.
+- **Consequences:** Minimize and maximize are discoverable through the menu (and maximize through double-click). Rename is available from the menu or F2. Card collapse is a per-card state; delete is undoable. D-042 later adds a direct active-card minimize control while keeping the overflow menu.
+
+## D-035 — Layout undo/redo with retained card records
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Snapshot the layout tree, panes, docked panes, maximized pane, and active pane before structural layout actions. Keep up to 30 snapshots with redo support. Keep card records in memory even when they leave the visible layout so deleting, importing, or moving a card can be undone without reconstructing its content. Expose header buttons and Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z, and Ctrl/Cmd+Y.
+- **Why:** Layout experimentation must feel safe. Deep-copying card DOM would break focus and content; snapshotting layout while retaining card records is lighter and preserves edited content.
+- **Consequences:** Undo is layout-scoped and does not revert text edits or tab activation. Card content records for orphaned cards remain in memory for the session. Undo history is not persisted across reload.
+
+## D-036 — IndexedDB autosave and `.appdeck` portability
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Amends:** D-010
+- **Decision:** Autosave the workspace deck to IndexedDB with a debounce, and expose Export `.appdeck` / Import `.appdeck` actions. The deck includes the layout and referenced card data with a format/version envelope. Imports are validated, IDs are remapped to avoid collisions, and unreferenced cards in an imported file are preserved by attaching them to a new pane. Import replaces the current layout but is undoable. Chat history remains memory-only.
+- **Why:** The requested layout feature needs recovery across reloads and a portable way to move a workspace.
+- **Consequences:** Workspace content now persists locally. Imported files are untrusted; rendering remains text-only. Workspace content in IndexedDB and exported files is not encrypted, so users should not put secrets in cards.
+
+## D-037 — Layout accessibility and focus management
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Use roving-tabindex tab lists, ARIA tab/tabpanel/region/separator/menu/dialog roles, labelled controls, keyboard-operable Move and layout dialogs with focus traps, focus restoration, visible focus rings, reduced-motion support, and explicit focus placement after structural actions. The tab context menu opens with Shift+F10 or the Context Menu key; F2 renames; arrows resize dividers and junctions.
+- **Why:** The layout is only as good as its keyboard and assistive-technology behavior.
+- **Consequences:** New controls need labels and focus behavior. Pointer-only gestures must retain a keyboard route.
+
+## D-038 — Progressive-disclosure layout chrome
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Keep the first screen simple. Hide undo, redo, layout, and restore controls while the workspace is empty. Preserve the existing hero and inviting workspace empty state; add only a subtle “Import a saved workspace” link for restoring a deck before any cards exist. New AI cards open in the active pane as tabs rather than automatically imposing a multi-pane layout.
+- **Why:** The product should feel calm before content. The layout engine is power available when there is something to arrange, not permanent control-panel clutter.
+- **Consequences:** Users discover presets after content exists. Auto-arranging new cards remains an explicit user choice through presets or drag.
+
+## D-039 — Layout-specific limitations and residual risks
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Amends:** D-027
+- **Decision:** Accept these known layout limitations: narrow panes scroll internally and can make wide tables horizontal; cards cannot be reordered inside a tab strip (center-drop is a no-op for the same pane); restoring a docked pane appends it at the root rather than its original position; undo covers layout state, not text edits or tab activation; workspace autosave is unencrypted local storage; the model is not given the restored workspace as context; `.appdeck` is version 1 only; and browser testing was automated at desktop and mobile widths without a live OpenRouter API key.
+- **Why:** These are acceptable tradeoffs for a single-file prototype and avoid adding a backend or a second persistence layer.
+- **Consequences:** Revisit before production. Any encrypted workspace storage, server-backed sync, tab reorder, AI workspace awareness, or import migration requires a new decision and version entry.
+
+## D-040 — Resizable chat/workspace shell boundary
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Add an 8px vertical separator between the chat shell and the workspace. It supports pointer drag, arrow keys (Shift for larger steps), Home/End, and Enter/double-click for an even 50/50 split. Enforce minimum widths of roughly 340px for chat and 360px for workspace. Persist the non-secret split ratio in `localStorage`. The divider exposes separator ARIA values and is hidden when the shell stacks on mobile or when chat is docked.
+- **Why:** The chat/workspace balance is a core reading preference, and a fixed 46/54 split cannot serve every screen or task.
+- **Consequences:** The app shell uses a three-column grid on desktop. The workspace no longer owns the boundary border. The ratio survives reload but is not included in `.appdeck` exports.
+
+## D-041 — Chat can dock into the workspace as a transient card
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Add a Dock/Undock chat control in the chat header and a matching Undock action in the chat card menu. Docking moves the live chat DOM into the active pane as a special “Chat” card, hides the left shell, and expands the workspace to full width. Undocking removes the chat card reference, prunes empty panes, and returns the live chat DOM to the shell. Docking is a layout action and is undoable within the session. If the destination pane already exists and is narrower than 360px, docking maximizes that pane.
+- **Why:** Sometimes the chat and workspace need to share the same canvas; sometimes the user needs the full workspace. Reusing the live chat DOM preserves the conversation without duplicating message state.
+- **Consequences:** The chat card counts as a card while docked. Chat history remains memory-only. The docked chat is excluded from workspace autosave and `.appdeck` exports; reloading or importing returns chat to the shell. A docked chat card can be moved, minimized, and maximized through normal card/pane actions.
+
+## D-042 — Per-card minimize controls and state
+
+- **Date:** 2026-12-05
+- **Status:** Amended by D-045
+- **Amends:** D-034
+- **Decision:** Every card can be minimized independently of its pane. Expose a direct Minimize/Restore control in the pane actions for the active card, alongside the existing tab/right-click menu. A minimized card keeps its tab and shows a compact “Card minimized” placeholder with a Restore action. Store the state on the card record and persist it for normal cards. The docked Chat card supports the same state but its minimization is transient.
+- **Why:** Collapsing a single card should be a first-class, discoverable action rather than a hidden menu-only behavior, and it must be distinct from minimizing the entire pane.
+- **Consequences:** The pane header gains one compact control. The menu labels change from Collapse/Expand to Minimize/Restore. Card minimization is not part of layout undo history, and the docked Chat card never persists its minimized state. D-045 later moves minimized cards out of the pane into a bottom tray, so no minimized placeholder occupies a panel.
+
+## D-043 — Shell and chat-docking limitations
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Accept these limitations: chat docking does not persist across reload and is intentionally excluded from IndexedDB autosave and `.appdeck` export; reloading or importing returns chat to the shell. Docking auto-maximizes only when an existing target pane is narrower than 360px. The chat/workspace ratio is stored in local browser storage rather than the workspace deck. The docked Chat card counts toward the workspace card total. Chat content and the docked chat card never enter exports, and chat remains ephemeral.
+- **Why:** Chat history is deliberately memory-only, and exporting a live chat card would leak conversation content or restore an empty, confusing card.
+- **Consequences:** Users who dock the chat will find it back on the left after a reload. The rest of the workspace layout persists without the Chat tab. Any future chat persistence or export support requires a new decision and security review.
+
+## D-044 — Full-width workspace default with a contained option
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Default the workspace layout to full width, removing the previous 1240px centered cap. Add a “Full-width workspace” checkbox to the Layout popover; turning it off returns to the contained 1240px layout. Persist the non-secret preference in `localStorage`. The preference applies whenever the workspace is shown, but its effect is most visible when chat is docked and the workspace spans the screen.
+- **Why:** When chat is docked as a card, the workspace has the entire screen available; an arbitrary centered cap left large unused margins and made the layout feel bounded. A full-width default serves the layout, while the contained mode preserves the original centered composition for users who prefer it.
+- **Consequences:** The workspace width is a local UI preference and is not included in `.appdeck` exports. On narrow screens the layout already consumes the available width. Any change to the full-width behavior must preserve the contained alternative.
+
+## D-045 — Minimized cards leave panes for a bottom tray
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Amends:** D-042
+- **Decision:** Minimizing a card removes it from its pane entirely and places it in a dedicated bottom card tray. A pane is pruned if minimizing its last card leaves it empty. Tray chips show the card type and title; activating a chip restores the card to the active pane (or creates a pane if none exists) and activates its tab. The minimized-card list (`workspace.minimizedCards`) is the source of truth and is part of layout undo snapshots, IndexedDB autosave, and `.appdeck` export/import. Legacy cards saved with `collapsed: true` are migrated out of panes into the tray at load. Presets collect minimized cards along with pane and docked cards, redistribute them, and clear the tray.
+- **Why:** A minimized card should free its panel for other content instead of leaving an empty placeholder. The tray keeps every card recoverable while preserving the "cards do not occupy panels" promise.
+- **Consequences:** Minimized cards are not editable, renameable, or deletable until restored. Restoration goes to the active pane rather than the original pane. The tray is separate from the minimized-pane dock rail and is visible at the bottom of the workspace. The docked Chat card can also be minimized; it remains transient and is filtered from workspace persistence and export. Toasts are offset above visible trays.
+
+## D-046 — Layout checkpoint and branch handoff baseline
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Checkpoint the current layout, shell, chat docking, and card-tray work on `feature/layout` with a clean working tree. Add `README.md` and the repository-state section in `AGENTS.md` as the onboarding summary. Base the parked `feature/Chat`, `feature/Projects`, and `features/Global` branches on this checkpoint so future capabilities start from the same implementation. Do not push without an explicit request.
+- **Why:** A fresh chat/dev session should start from a reproducible commit, not an ambiguous working tree or branches based on the pre-layout code. The README and AGENTS state make the handoff legible.
+- **Consequences:** `main` remains the pre-layout checkpoint until an explicit merge is requested. The parked feature branches contain no feature work but share the layout baseline. The workspace-library/clean-start question remains the next architectural decision; see `README.md` and `AGENTS.md`.
+
+
+
+
+
