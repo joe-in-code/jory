@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://openrouter.ai; font-src 'self' data:; base-uri 'none'; form-action 'self';">
+<title>Jory — Start here.</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a0c;
+    --bg-soft: #0e0e11;
+    --panel: #141417;
+    --panel-raised: #18181c;
+    --line: rgba(255,255,255,.065);
+    --line-strong: rgba(255,255,255,.12);
+    --text: #f4f1ec;
+    --text-2: #b6b2ab;
+    --text-3: #807c75;
+    --accent: #e5c4ac;
+    --accent-strong: #d9a382;
+    --accent-soft: rgba(229,196,172,.1);
+    --sage: #a9c3a8;
+    --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Charter, Georgia, serif;
+    --ease: cubic-bezier(.22,.68,0,1);
+    --fast: cubic-bezier(.4,0,.2,1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(900px 640px at 8% -12%, rgba(217,140,102,.085), transparent 62%),
+      radial-gradient(900px 700px at 98% 112%, rgba(122,138,193,.055), transparent 60%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: .026;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  }
+
+  button, textarea, select, input { font: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  ::selection { background: rgba(229,196,172,.26); color: #fff8f1; }
+  :focus-visible { outline: 2px solid rgba(229,196,172,.45); outline-offset: 2px; }
+  .note-body:focus-visible, .check-text:focus-visible, .cell-edit:focus-visible,
+  .th-edit:focus-visible, .panel-title:focus-visible, .field-value:focus-visible { outline: none; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,.075);
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.14); background-clip: padding-box; border: 3px solid transparent; }
+
+  [contenteditable="true"]:empty::before {
+    content: attr(data-placeholder);
+    color: var(--text-3);
+    pointer-events: none;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+    height: 100dvh;
+  }
+
+  .chat-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .workspace-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border-left: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,255,255,.012), transparent 22%), var(--bg-soft);
+  }
+
+  .top {
+    flex: 0 0 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 30px;
+  }
+  .chat-top { justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background: linear-gradient(145deg, rgba(229,196,172,.18), rgba(229,196,172,.045));
+    border: 1px solid rgba(229,196,172,.17);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 18px -10px rgba(229,196,172,.35);
+  }
+  .brand-mark svg { width: 15px; height: 15px; }
+  .brand-name { font-size: 15px; font-weight: 630; letter-spacing: -.012em; }
+  .brand-meta {
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    opacity: .85;
+  }
+
+  .chat-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+  }
+
+  .hero {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: clamp(38px, 7.5vh, 78px) 30px 30px;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  .hero-mark {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 20px;
+    border-radius: 17px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background:
+      linear-gradient(150deg, rgba(229,196,172,.19), rgba(229,196,172,.035) 70%),
+      rgba(255,255,255,.012);
+    border: 1px solid rgba(229,196,172,.2);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.07),
+      0 20px 55px -24px rgba(229,196,172,.3),
+      0 0 0 8px rgba(229,196,172,.025);
+  }
+  .hero-mark svg { width: 25px; height: 25px; }
+  .hero-name {
+    font-size: 10.5px;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 13px;
+  }
+  .hero h1 {
+    margin: 0 0 17px;
+    font-family: var(--font-serif);
+    font-size: clamp(46px, 5vw, 62px);
+    line-height: 1.02;
+    font-weight: 400;
+    letter-spacing: -.04em;
+    color: var(--text);
+  }
+  .hero-copy {
+    margin: 0 auto 30px;
+    max-width: 408px;
+    font-size: 14.5px;
+    line-height: 1.68;
+    color: var(--text-2);
+    text-wrap: balance;
+  }
+  .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .suggestion {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.022);
+    color: var(--text-2);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    letter-spacing: .005em;
+    cursor: pointer;
+    transition: color .24s var(--ease), border-color .24s var(--ease), background .24s var(--ease), transform .24s var(--ease);
+  }
+  .suggestion:hover {
+    color: var(--text);
+    border-color: rgba(229,196,172,.28);
+    background: rgba(229,196,172,.065);
+    transform: translateY(-1px);
+  }
+  .suggestion:active { transform: translateY(0); }
+
+  .messages {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 22px 30px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .msg { display: flex; align-items: flex-start; gap: 12px; animation: msgIn .44s var(--ease) both; }
+  .msg-user { justify-content: flex-end; }
+  .msg-bubble {
+    max-width: 86%;
+    padding: 11px 15px;
+    border-radius: 18px 18px 6px 18px;
+    background: linear-gradient(180deg, #25211d, #211d19);
+    border: 1px solid rgba(229,196,172,.09);
+    color: #eee8e0;
+    font-size: 14.5px;
+    line-height: 1.56;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .msg-assistant { max-width: 100%; }
+  .avatar {
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    margin-top: 1px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background: rgba(229,196,172,.085);
+    border: 1px solid rgba(229,196,172,.15);
+  }
+  .avatar svg { width: 12px; height: 12px; }
+  .msg-content { min-width: 0; padding-top: 1px; }
+  .msg-text {
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: #d9d5cf;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg-jump {
+    margin-top: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 0;
+    border: 0;
+    background: none;
+    color: var(--accent-strong);
+    font-size: 11.5px;
+    letter-spacing: .01em;
+    cursor: pointer;
+    opacity: .8;
+    transition: opacity .2s;
+  }
+  .msg-jump:hover { opacity: 1; }
+  .msg-jump svg { width: 12px; height: 12px; }
+
+  .typing-dots { display: inline-flex; align-items: center; gap: 4px; height: 27px; }
+  .typing-dots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--text-3);
+    animation: dot 1.25s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: .15s; }
+  .typing-dots span:nth-child(3) { animation-delay: .3s; }
+
+  .composer-area {
+    flex: 0 0 auto;
+    padding: 10px 30px 17px;
+    background: linear-gradient(180deg, rgba(10,10,12,0), var(--bg) 34%);
+    position: relative;
+    z-index: 3;
+  }
+  .composer-inner { max-width: 640px; margin: 0 auto; }
+  .composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 9px 9px 9px 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 22px 55px -34px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.03);
+    transition: border-color .24s var(--ease), box-shadow .24s var(--ease);
+  }
+  .composer:focus-within {
+    border-color: rgba(229,196,172,.31);
+    box-shadow: 0 0 0 4px rgba(229,196,172,.05), 0 22px 55px -34px #000;
+  }
+  .composer textarea {
+    flex: 1;
+    min-height: 24px;
+    max-height: 168px;
+    padding: 8px 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14.5px;
+    line-height: 1.5;
+    resize: none;
+  }
+  .composer textarea::placeholder { color: var(--text-3); }
+  .send {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border: 0;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    color: #1b1511;
+    background: linear-gradient(180deg, #eed9c7, #dcbaa2);
+    box-shadow: 0 7px 20px -9px rgba(229,196,172,.55), inset 0 1px 0 rgba(255,255,255,.5);
+    cursor: pointer;
+    transition: transform .2s var(--ease), filter .2s, opacity .2s, box-shadow .2s;
+  }
+  .send svg { width: 17px; height: 17px; }
+  .send:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
+  .send:active:not(:disabled) { transform: translateY(0); }
+  .send:disabled { opacity: .3; cursor: default; box-shadow: none; }
+  .composer-hint {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 7px 0;
+    font-size: 10.5px;
+    letter-spacing: .015em;
+    color: var(--text-3);
+    opacity: .9;
+  }
+
+  .ws-head { justify-content: space-between; }
+  .ws-title-group { display: flex; align-items: center; gap: 9px; }
+  .ws-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .ws-count {
+    font-size: 10.5px;
+    color: var(--text-3);
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.018);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ws-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    letter-spacing: .04em;
+    color: var(--text-3);
+  }
+  .ws-meta svg { width: 11px; height: 11px; color: var(--accent); opacity: .55; }
+
+  .workspace-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    overscroll-behavior: contain;
+  }
+
+  .empty-state {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 24px 32px 80px;
+    animation: fadeIn .7s var(--ease) both;
+  }
+  .empty-inner { text-align: center; max-width: 348px; }
+  .orbit { position: relative; width: 124px; height: 124px; margin: 0 auto 27px; }
+  .orbit-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,.065); }
+  .ring-1 { inset: 0; border-style: dashed; animation: spin 64s linear infinite; }
+  .ring-2 { inset: 19px; border-color: rgba(229,196,172,.11); }
+  .ring-2::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px rgba(229,196,172,.65);
+    opacity: .8;
+  }
+  .orbit-chip {
+    position: absolute;
+    width: 19px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.025);
+    opacity: .65;
+  }
+  .chip-1 { top: 22px; left: 4px; transform: rotate(-14deg); }
+  .chip-2 { right: 1px; bottom: 30px; transform: rotate(11deg); }
+  .orbit-core {
+    position: absolute;
+    inset: 42px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background: linear-gradient(145deg, rgba(229,196,172,.17), rgba(229,196,172,.035));
+    border: 1px solid rgba(229,196,172,.21);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 0 38px rgba(229,196,172,.11);
+  }
+  .orbit-core svg { width: 21px; height: 21px; }
+  .empty-title {
+    margin: 0 0 10px;
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -.025em;
+    color: var(--text);
+  }
+  .empty-copy {
+    margin: 0 auto 18px;
+    max-width: 292px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-3);
+  }
+  .empty-tip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255,255,255,.015);
+    font-size: 10.5px;
+    color: var(--text-3);
+  }
+  .tiny-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: .65; }
+
+  .panels {
+    width: 100%;
+    max-width: 782px;
+    margin: 0 auto;
+    padding: 20px 32px 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .panels:empty { display: none; }
+
+  .panel {
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(24,24,28,.94), rgba(17,17,20,.97));
+    border: 1px solid var(--line);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.032),
+      0 26px 65px -40px rgba(0,0,0,.95);
+    animation: panelIn .5s var(--ease) both;
+    animation-delay: var(--delay, 0ms);
+    transition: border-color .25s var(--ease);
+  }
+  .panel:hover { border-color: rgba(255,255,255,.095); }
+  .panel-head { display: flex; align-items: flex-start; gap: 12px; padding: 15px 15px 10px 17px; }
+  .panel-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    margin-top: 1px;
+  }
+  .panel-icon svg { width: 17px; height: 17px; }
+  .type-note { color: #d9b88c; background: rgba(217,184,140,.08); border-color: rgba(217,184,140,.14); }
+  .type-checklist { color: #a9c3a8; background: rgba(169,195,168,.08); border-color: rgba(169,195,168,.14); }
+  .type-tasks { color: #b9b3e2; background: rgba(185,179,226,.08); border-color: rgba(185,179,226,.14); }
+  .type-table { color: #9ebfd6; background: rgba(158,191,214,.08); border-color: rgba(158,191,214,.14); }
+  .type-image { color: #d7a8b4; background: rgba(215,168,180,.08); border-color: rgba(215,168,180,.14); }
+
+  .panel-heading { flex: 1; min-width: 0; }
+  .panel-kind {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 9px;
+    font-weight: 560;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .panel-title {
+    margin-left: -4px;
+    padding: 1px 4px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 580;
+    line-height: 1.35;
+    letter-spacing: -.012em;
+    color: var(--text);
+    outline: none;
+    cursor: text;
+    transition: background .2s;
+    word-break: break-word;
+  }
+  .panel-title:hover { background: rgba(255,255,255,.028); }
+  .panel-title:focus { background: rgba(255,255,255,.045); }
+
+  .panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    margin-top: 2px;
+    opacity: .3;
+    transition: opacity .22s;
+  }
+  .panel:hover .panel-actions, .panel:focus-within .panel-actions { opacity: 1; }
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color .18s, background .18s;
+  }
+  .icon-btn svg { width: 15px; height: 15px; transition: transform .28s var(--ease); }
+  .icon-btn:hover { color: var(--text); background: rgba(255,255,255,.06); }
+  .delete-btn:hover, .mini-btn.danger:hover, .row-del:hover { color: #e6a2a2; background: rgba(230,162,162,.08); }
+
+  .panel-body-wrap {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows .34s var(--ease);
+  }
+  .panel-body-clip { overflow: hidden; min-height: 0; }
+  .panel.is-collapsed .panel-body-wrap { grid-template-rows: 0fr; }
+  .panel.is-collapsed .collapse-btn svg { transform: rotate(-90deg); }
+  .panel-body { padding: 4px 20px 20px; }
+
+  .note-body {
+    min-height: 46px;
+    margin: -4px -8px 0;
+    padding: 4px 8px;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+    line-height: 1.74;
+    color: #cfcbc4;
+    white-space: pre-wrap;
+    word-break: break-word;
+    cursor: text;
+    transition: background .2s;
+  }
+  .note-body:focus { background: rgba(255,255,255,.022); }
+  .note-tools {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 12px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(255,255,255,.045);
+    opacity: .42;
+    transition: opacity .22s;
+  }
+  .panel:hover .note-tools, .panel:focus-within .note-tools { opacity: 1; }
+  .note-tools button {
+    border: 0;
+    background: none;
+    color: var(--text-3);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color .18s, background .18s;
+  }
+  .note-tools button:hover { color: var(--text); background: rgba(255,255,255,.055); }
+  .note-tools .tool-bold { font-weight: 700; }
+  .note-tools .tool-italic { font-style: italic; font-family: var(--font-serif); font-size: 12px; }
+
+  .check-list { display: flex; flex-direction: column; gap: 1px; }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-height: 32px;
+    padding: 3px 6px 3px 4px;
+    border-radius: 9px;
+    transition: background .16s;
+  }
+  .check-row:hover { background: rgba(255,255,255,.034); }
+  .check-box {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin-top: 6px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1.5px solid rgba(255,255,255,.19);
+    background: transparent;
+    color: #17140f;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background .22s var(--fast), border-color .22s var(--fast), transform .18s var(--ease);
+  }
+  .check-box:hover { border-color: rgba(229,196,172,.5); transform: scale(1.06); }
+  .check-box svg { width: 11px; height: 11px; opacity: 0; transform: scale(.55); transition: opacity .2s, transform .24s var(--ease); }
+  .check-row.done .check-box { background: var(--accent); border-color: var(--accent); }
+  .check-row.done .check-box svg { opacity: 1; transform: scale(1); }
+  .check-row.done .check-text { color: var(--text-3); text-decoration: line-through; text-decoration-color: rgba(128,124,117,.55); }
+  .check-text {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 2px;
+    border-radius: 5px;
+    outline: none;
+    font-size: 13.8px;
+    line-height: 1.55;
+    color: #dad6d0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    cursor: text;
+    transition: background .18s, color .22s;
+  }
+  .check-text:focus { background: rgba(255,255,255,.04); }
+  .check-actions {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-top: 2px;
+    opacity: 0;
+    transition: opacity .18s;
+  }
+  .check-row:hover .check-actions, .check-row:focus-within .check-actions { opacity: 1; }
+  .mini-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color .16s, background .16s;
+  }
+  .mini-btn svg { width: 13px; height: 13px; }
+  .mini-btn:hover { color: var(--text); background: rgba(255,255,255,.06); }
+  .check-chev svg { transition: transform .26s var(--ease); }
+  .check-chev.is-collapsed svg { transform: rotate(-90deg); }
+  .check-children {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-left: 13px;
+    padding-left: 14px;
+    border-left: 1px solid rgba(255,255,255,.065);
+    transition: grid-template-rows .3s var(--ease), border-color .3s;
+  }
+  .check-children.is-collapsed { grid-template-rows: 0fr; border-left-color: transparent; }
+  .check-children-inner { overflow: hidden; min-height: 0; }
+  .add-check { margin-top: 7px; margin-left: 2px; }
+
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 12px;
+    cursor: pointer;
+    transition: color .18s, background .18s;
+  }
+  .ghost-btn svg { width: 13px; height: 13px; }
+  .ghost-btn:hover { color: var(--text-2); background: rgba(255,255,255,.045); }
+
+  .table-scroll {
+    overflow-x: auto;
+    margin: 0 -8px;
+    padding: 0 8px 3px;
+    scrollbar-width: thin;
+  }
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    padding: 3px 4px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: bottom;
+  }
+  .data-table td {
+    padding: 3px 4px;
+    border-bottom: 1px solid rgba(255,255,255,.042);
+    vertical-align: middle;
+  }
+  .data-table tbody tr:last-child td { border-bottom: 0; }
+  .data-table tbody tr:hover td { background: rgba(255,255,255,.012); }
+  .cell-edit {
+    min-height: 30px;
+    padding: 5px 7px;
+    border-radius: 7px;
+    outline: none;
+    font-size: 13.3px;
+    line-height: 1.45;
+    color: #d5d1ca;
+    cursor: text;
+    transition: background .16s;
+    word-break: break-word;
+  }
+  .cell-edit:focus { background: rgba(255,255,255,.05); }
+  .cell-edit.due { font-variant-numeric: tabular-nums; font-size: 12.7px; color: var(--text-2); white-space: nowrap; }
+  .tasks-table { table-layout: fixed; min-width: 520px; }
+  .tasks-table th:nth-child(1) { width: 38%; }
+  .tasks-table th:nth-child(2) { width: 21%; }
+  .tasks-table th:nth-child(3) { width: 16%; }
+  .tasks-table th:nth-child(4) { width: 18%; }
+  .tasks-table th:nth-child(5) { width: 30px; }
+  .tasks-table th {
+    padding: 6px 7px 8px;
+    font-size: 9px;
+    font-weight: 550;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .cell-select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    max-width: 130px;
+    height: 28px;
+    padding: 4px 21px 4px 9px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    outline: none;
+    font-size: 11.3px;
+    font-weight: 500;
+    color: var(--text-2);
+    background-color: rgba(255,255,255,.035);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23807c75' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    cursor: pointer;
+    transition: background-color .18s, color .18s;
+  }
+  .cell-select:hover { background-color: rgba(255,255,255,.06); }
+  .cell-select.s-open { color: #9fb9df; background-color: rgba(122,152,204,.11); }
+  .cell-select.s-progress { color: #ddbb84; background-color: rgba(221,187,132,.1); }
+  .cell-select.s-done { color: #9fc6a7; background-color: rgba(159,198,167,.1); }
+  .cell-select.s-blocked { color: #dba0a0; background-color: rgba(219,160,160,.1); }
+  .cell-select.p-high { color: #d9a9a9; background-color: rgba(217,169,169,.09); }
+  .cell-select.p-med { color: #d2bd92; background-color: rgba(210,189,146,.09); }
+  .cell-select.p-low { color: #9fb7b7; background-color: rgba(159,183,183,.08); }
+  .cell-select option { background: #1b1b1f; color: #e8e4dd; }
+
+  .cell-del { width: 30px; text-align: center; }
+  .row-del {
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-3);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .16s, color .16s, background .16s;
+  }
+  .row-del svg { width: 12px; height: 12px; }
+  tr:hover .row-del, .row-del:focus-visible { opacity: 1; }
+  .empty-cell { padding: 16px 8px 12px !important; color: var(--text-3); font-size: 12px; font-style: italic; border-bottom: 0 !important; }
+
+  .th-edit {
+    padding: 7px 23px 7px 7px;
+    border-radius: 7px;
+    outline: none;
+    font-size: 9.5px;
+    font-weight: 550;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    background: transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: text;
+    transition: background .16s, color .16s;
+  }
+  .th-edit:hover { color: var(--text-2); }
+  .th-edit:focus { background: rgba(255,255,255,.045); color: var(--text-2); }
+  .data-table th { position: relative; }
+  .col-del {
+    position: absolute;
+    top: 50%;
+    right: 1px;
+    transform: translateY(-50%);
+    width: 21px;
+    height: 21px;
+    opacity: 0;
+  }
+  .col-del svg { width: 11px; height: 11px; }
+  th:hover .col-del, .col-del:focus-visible { opacity: 1; }
+  .panel-foot { display: flex; align-items: center; gap: 4px; padding-top: 8px; }
+
+  .image-frame {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    margin-top: 2px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.07);
+    background: #141216;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .image-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: rgba(255,255,255,.36);
+    background:
+      radial-gradient(120% 140% at 18% 6%, rgba(217,154,118,.27), transparent 55%),
+      radial-gradient(110% 110% at 92% 96%, rgba(120,130,190,.19), transparent 60%),
+      linear-gradient(160deg, #201a18, #141318 55%, #101013);
+  }
+  .image-fallback::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.09) .6px, transparent .6px);
+    background-size: 18px 18px;
+    opacity: .18;
+    mask-image: linear-gradient(180deg, transparent, #000 80%);
+  }
+  .fallback-art { position: relative; z-index: 1; width: 32px; height: 32px; }
+  .fallback-art svg { width: 100%; height: 100%; }
+  .fallback-label {
+    position: relative;
+    z-index: 1;
+    font-size: 9px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .image-frame img {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .55s var(--ease);
+  }
+  .image-frame img.is-loaded { opacity: 1; }
+  .image-meta { display: flex; flex-direction: column; gap: 11px; margin-top: 14px; }
+  .field + .field { border-top: 1px solid rgba(255,255,255,.05); padding-top: 11px; }
+  .field-label {
+    margin-bottom: 3px;
+    font-size: 8.8px;
+    font-weight: 550;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .field-value {
+    margin: -4px -6px;
+    padding: 4px 6px;
+    border-radius: 7px;
+    outline: none;
+    font-size: 13.4px;
+    line-height: 1.62;
+    color: #c9c5be;
+    white-space: pre-wrap;
+    word-break: break-word;
+    cursor: text;
+    transition: background .16s;
+  }
+  .field-value:focus { background: rgba(255,255,255,.035); }
+  .field.soft .field-value { color: var(--text-3); font-size: 12.7px; }
+
+  .connection-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255,255,255,.018);
+    color: var(--text-3);
+    font-size: 10.5px;
+    letter-spacing: .02em;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .connection-btn:hover { color: var(--text-2); border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.035); }
+  .connection-btn svg { width: 12px; height: 12px; opacity: .55; }
+  .conn-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--text-3);
+    transition: background .2s, box-shadow .2s;
+  }
+  .connection-btn.is-connected .conn-dot { background: #96c6a4; box-shadow: 0 0 9px rgba(150,198,164,.55); }
+  .connection-btn.is-connected { color: var(--text-2); }
+  .connection-btn.is-locked .conn-dot { background: var(--accent); box-shadow: 0 0 9px rgba(229,196,172,.4); }
+  .connection-btn.is-locked { color: var(--accent); border-color: rgba(229,196,172,.18); }
+
+  .connect-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 18px;
+    padding: 7px 12px;
+    border: 1px solid rgba(229,196,172,.14);
+    border-radius: 999px;
+    background: rgba(229,196,172,.045);
+    color: var(--accent-strong);
+    font-size: 11px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .connect-hint:hover { background: rgba(229,196,172,.08); border-color: rgba(229,196,172,.26); transform: translateY(-1px); }
+  .connect-hint svg { width: 12px; height: 12px; opacity: .8; }
+  .connect-hint[hidden] { display: none; }
+
+  .modal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    background: rgba(4,4,6,.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    animation: fadeIn .24s var(--ease) both;
+    overflow-y: auto;
+  }
+  .modal-layer[hidden] { display: none !important; }
+  .modal {
+    width: min(476px, 100%);
+    max-height: calc(100dvh - 44px);
+    overflow-y: auto;
+    border-radius: 22px;
+    background:
+      radial-gradient(600px 280px at 8% -10%, rgba(217,140,102,.07), transparent 60%),
+      linear-gradient(180deg, #19191d, #111114);
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 55px 130px -45px rgba(0,0,0,1), inset 0 1px 0 rgba(255,255,255,.065);
+    animation: modalIn .38s var(--ease) both;
+  }
+  .modal-head { display: flex; align-items: flex-start; gap: 13px; padding: 22px 22px 16px; }
+  .modal-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background: rgba(229,196,172,.09);
+    border: 1px solid rgba(229,196,172,.17);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .modal-icon svg { width: 17px; height: 17px; }
+  .modal-titles { flex: 1; min-width: 0; padding-top: 1px; }
+  .modal-titles h2 {
+    margin: 0 0 4px;
+    font-family: var(--font-serif);
+    font-size: 23px;
+    font-weight: 400;
+    letter-spacing: -.025em;
+    color: var(--text);
+  }
+  .modal-titles p { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+  .modal-body { display: flex; flex-direction: column; gap: 16px; padding: 0 22px 20px; }
+  .field-block { display: flex; flex-direction: column; gap: 6px; }
+  .input-label {
+    font-size: 9px;
+    font-weight: 550;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .text-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    outline: none;
+    background: rgba(255,255,255,.035);
+    color: var(--text);
+    font-size: 12.5px;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .text-input::placeholder { color: var(--text-3); }
+  .text-input:focus { border-color: rgba(229,196,172,.34); background: rgba(255,255,255,.05); box-shadow: 0 0 0 3px rgba(229,196,172,.05); }
+  .input-wrap { position: relative; }
+  .input-wrap .text-input { padding-right: 56px; }
+  .show-key {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    padding: 4px 7px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 9.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .show-key:hover { color: var(--text-2); background: rgba(255,255,255,.05); }
+  .input-hint { margin: 0; font-size: 10.3px; line-height: 1.5; color: var(--text-3); }
+  .storage-options { display: flex; flex-direction: column; gap: 10px; padding-top: 2px; }
+  .check-line { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; }
+  .check-line input { margin: 2px 0 0; width: 13px; height: 13px; accent-color: var(--accent); cursor: pointer; }
+  .check-line span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .check-line strong { font-size: 12px; font-weight: 520; color: var(--text-2); }
+  .check-line small { font-size: 10.2px; line-height: 1.45; color: var(--text-3); }
+  .pass-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-left: 22px; }
+  .security-note {
+    display: flex;
+    gap: 9px;
+    padding: 11px 12px;
+    border: 1px solid rgba(229,196,172,.11);
+    border-radius: 12px;
+    background: rgba(229,196,172,.035);
+    color: var(--text-3);
+    font-size: 10.4px;
+    line-height: 1.55;
+  }
+  .security-note svg { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 1px; color: var(--accent); opacity: .8; }
+  .modal-error {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(230,162,162,.065);
+    color: #e6a8a8;
+    font-size: 11.3px;
+    line-height: 1.5;
+  }
+  .modal-error[hidden] { display: none !important; }
+  .modal-pending {
+    margin: 0;
+    color: var(--accent-strong);
+    font-size: 10.8px;
+    letter-spacing: .01em;
+  }
+  .modal-pending[hidden] { display: none !important; }
+  .vault-unlock {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid rgba(229,196,172,.15);
+    border-radius: 13px;
+    background: rgba(229,196,172,.04);
+  }
+  .vault-unlock[hidden] { display: none !important; }
+  .vault-note { display: flex; align-items: flex-start; gap: 8px; }
+  .vault-note svg { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 1px; color: var(--accent); }
+  .vault-note div { display: flex; flex-direction: column; gap: 2px; }
+  .vault-note strong { font-size: 11.4px; font-weight: 550; color: var(--text-2); }
+  .vault-note span { font-size: 10.3px; line-height: 1.45; color: var(--text-3); }
+  .inline-action { display: flex; gap: 7px; }
+  .inline-action .text-input { flex: 1; }
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px 18px;
+    border-top: 1px solid var(--line);
+  }
+  .foot-spacer { flex: 1; }
+  .btn-primary {
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #eed9c7, #dcbaa2);
+    color: #1b1511;
+    font-size: 12px;
+    font-weight: 620;
+    cursor: pointer;
+    box-shadow: 0 8px 24px -12px rgba(229,196,172,.6), inset 0 1px 0 rgba(255,255,255,.5);
+    transition: transform .18s, filter .18s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.04); }
+  .btn-primary:disabled { opacity: .55; cursor: default; transform: none; }
+  .btn-ghost {
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: color .18s, background .18s, border-color .18s;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover { color: var(--text-2); background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); }
+  .btn-ghost[hidden] { display: none !important; }
+  .msg-error .avatar { color: #e6a8a8; background: rgba(230,162,162,.08); border-color: rgba(230,162,162,.16); }
+  .msg-error .msg-text { color: #e0b3ab; }
+  .msg-error .msg-jump { color: #e6a8a8; }
+  body.modal-open { overflow: hidden; }
+
+  @keyframes modalIn { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  @media (max-width: 520px) {
+    .modal-layer { padding: 12px; }
+    .modal { max-height: calc(100dvh - 24px); border-radius: 18px; }
+    .modal-head { padding: 18px 18px 14px; }
+    .modal-body { padding: 0 18px 18px; }
+    .modal-foot { padding: 13px 18px 16px; }
+    .pass-fields { grid-template-columns: 1fr; padding-left: 0; }
+    .inline-action { flex-direction: column; }
+  }
+
+  @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(14px) scale(.988); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes dot {
+    0%, 60%, 100% { opacity: .25; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-2px); }
+  }
+
+  @media (hover: none) {
+    .panel-actions { opacity: .7; }
+    .check-actions { opacity: .7; }
+    .row-del { opacity: .55; }
+  }
+
+  @media (max-width: 980px) {
+    .app { grid-template-columns: minmax(0, 48%) minmax(0, 52%); }
+    .panels { padding-left: 24px; padding-right: 24px; }
+    .hero { padding-left: 24px; padding-right: 24px; }
+    .messages { padding-left: 24px; padding-right: 24px; }
+    .composer-area { padding-left: 24px; padding-right: 24px; }
+    .top { padding-left: 24px; padding-right: 24px; }
+  }
+
+  @media (max-width: 860px) {
+    html, body { height: auto; overflow: auto; }
+    body { min-height: 100dvh; }
+    .app { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
+    .chat-pane { min-height: 100dvh; }
+    .chat-scroll { overflow: visible; }
+    .hero { padding-top: 10vh; padding-bottom: 36px; }
+    .messages { padding: 20px 18px 12px; }
+    .composer-area {
+      position: sticky;
+      bottom: 0;
+      z-index: 6;
+      padding: 10px 16px 15px;
+      background: linear-gradient(180deg, rgba(10,10,12,0), rgba(10,10,12,.88) 36%, var(--bg) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .composer-hint { display: none; }
+    .top { padding-left: 18px; padding-right: 18px; flex-basis: 58px; height: 58px; }
+    .brand-meta { display: none; }
+    .workspace-pane {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      min-height: 72dvh;
+      height: auto;
+    }
+    .workspace-scroll { overflow: visible; }
+    .empty-state { min-height: 62dvh; padding-top: 48px; padding-bottom: 60px; }
+    .panels { padding: 20px 16px 64px; }
+    .ws-head { padding-left: 18px; padding-right: 18px; }
+    .ws-meta { display: none; }
+    .hero h1 { font-size: clamp(44px, 12vw, 56px); }
+    .hero-mark { width: 50px; height: 50px; }
+    .msg-bubble { max-width: 90%; font-size: 14px; }
+    .msg-text { font-size: 14px; }
+    .panel { border-radius: 18px; }
+    .panel-body { padding-left: 16px; padding-right: 16px; }
+    .panel-head { padding-left: 15px; padding-right: 12px; }
+    .tasks-table { min-width: 500px; }
+    .scroll-hint { display: none; }
+  }
+
+  @media (max-width: 460px) {
+    .hero { padding-top: 8vh; }
+    .hero-copy { font-size: 13.7px; }
+    .suggestions { gap: 7px; }
+    .suggestion { padding: 7px 12px; font-size: 12px; }
+    .panels { padding-left: 12px; padding-right: 12px; }
+    .panel-body { padding-left: 14px; padding-right: 14px; }
+    .messages { padding-left: 16px; padding-right: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="chat-pane" aria-label="Chat with Jory">
+    <header class="top chat-top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+        </div>
+        <span class="brand-name">Jory</span>
+      </div>
+      <button class="connection-btn" id="connectionBtn" type="button" aria-label="Connect to OpenRouter">
+        <span class="conn-dot" aria-hidden="true"></span>
+        <span id="connLabel">Connect</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      </button>
+    </header>
+
+    <div class="chat-scroll" id="chatScroll">
+      <div class="hero" id="hero">
+        <div class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+        </div>
+        <div class="hero-name">Jory</div>
+        <h1>Start here.</h1>
+        <p class="hero-copy">Jory is an AI companion that intuitively turns your thoughts into visual workspaces.</p>
+        <div class="suggestions" aria-label="Suggested prompts">
+          <button class="suggestion" type="button" data-prompt="Plan my week">Plan my week</button>
+          <button class="suggestion" type="button" data-prompt="Organize a project">Organize a project</button>
+          <button class="suggestion" type="button" data-prompt="Take meeting notes">Take meeting notes</button>
+          <button class="suggestion" type="button" data-prompt="Plan a camping trip">Plan a camping trip</button>
+          <button class="suggestion" type="button" data-prompt="Brainstorm ideas">Brainstorm ideas</button>
+        </div>
+        <button class="connect-hint" id="heroConnect" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span>Connect your OpenRouter key to begin</span>
+        </button>
+      </div>
+      <div class="messages" id="messages" aria-live="polite" aria-relevant="additions"></div>
+    </div>
+
+    <div class="composer-area">
+      <div class="composer-inner">
+        <form class="composer" id="composer">
+          <textarea id="input" rows="1" placeholder="Talk to Jory…" aria-label="Message Jory"></textarea>
+          <button class="send" id="send" type="submit" aria-label="Send message" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
+          </button>
+        </form>
+        <div class="composer-hint">
+          <span>Jory organizes as you talk</span>
+          <span>Enter to send · Shift + Enter for a new line</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="workspace-pane" aria-label="Workspace">
+    <header class="top ws-head">
+      <div class="ws-title-group">
+        <span class="ws-title">Workspace</span>
+        <span class="ws-count" id="panelCount" hidden></span>
+      </div>
+      <div class="ws-meta">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+        <span>Auto-organized</span>
+      </div>
+    </header>
+
+    <div class="workspace-scroll" id="workspaceScroll">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-inner">
+          <div class="orbit" aria-hidden="true">
+            <span class="orbit-ring ring-1"></span>
+            <span class="orbit-ring ring-2"></span>
+            <span class="orbit-chip chip-1"></span>
+            <span class="orbit-chip chip-2"></span>
+            <span class="orbit-core">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+            </span>
+          </div>
+          <h2 class="empty-title">Thoughts, made visible.</h2>
+          <p class="empty-copy">Structured content created during your conversation appears here.</p>
+          <span class="empty-tip"><span class="tiny-dot"></span>Try “Plan a camping trip”</span>
+        </div>
+      </div>
+      <div class="panels" id="panels"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-layer" id="settingsLayer" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-describedby="settingsSub">
+    <div class="modal-head">
+      <div class="modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+      </div>
+      <div class="modal-titles">
+        <h2 id="settingsTitle">Connect Jory</h2>
+        <p id="settingsSub">Bring your own OpenRouter key. It stays in this browser.</p>
+      </div>
+      <button class="icon-btn" id="closeSettings" type="button" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="vault-unlock" id="vaultUnlock" hidden>
+        <div class="vault-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <div>
+            <strong>Saved key found</strong>
+            <span>Enter your passphrase to unlock it for this session.</span>
+          </div>
+        </div>
+        <div class="inline-action">
+          <input class="text-input" id="unlockPass" type="password" placeholder="Passphrase" autocomplete="off" aria-label="Saved key passphrase">
+          <button class="btn-primary" id="unlockBtn" type="button">Unlock</button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <label class="input-label" for="apiKeyInput">OpenRouter API key</label>
+        <div class="input-wrap">
+          <input class="text-input" id="apiKeyInput" type="password" placeholder="sk-or-v1-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="show-key" id="toggleKeyVisibility" type="button" aria-label="Show API key">Show</button>
+        </div>
+        <p class="input-hint">Sent only from this browser to OpenRouter. No Jory server sees it.</p>
+      </div>
+
+      <div class="field-block">
+        <label class="input-label" for="modelInput">Model</label>
+        <input class="text-input" id="modelInput" list="modelSuggestions" placeholder="openai/gpt-4o-mini" autocomplete="off" spellcheck="false">
+        <datalist id="modelSuggestions">
+          <option value="openai/gpt-4o-mini"></option>
+          <option value="openai/gpt-4.1-mini"></option>
+          <option value="anthropic/claude-3.5-sonnet"></option>
+          <option value="google/gemini-2.0-flash-001"></option>
+          <option value="meta-llama/llama-3.3-70b-instruct"></option>
+        </datalist>
+        <p class="input-hint">Any OpenRouter model ID works. The model needs to follow the panel format.</p>
+      </div>
+
+      <div class="storage-options">
+        <label class="check-line">
+          <input type="checkbox" id="rememberSession" checked>
+          <span>
+            <strong>Stay connected in this tab</strong>
+            <small>Held in session storage. Closing the tab forgets the key.</small>
+          </span>
+        </label>
+        <label class="check-line">
+          <input type="checkbox" id="encryptVault">
+          <span>
+            <strong>Save encrypted on this device</strong>
+            <small>AES-GCM encrypted with a passphrase you choose.</small>
+          </span>
+        </label>
+        <div class="pass-fields" id="passFields" hidden>
+          <input class="text-input" id="vaultPass" type="password" placeholder="Passphrase (10+ characters)" autocomplete="new-password" aria-label="Encryption passphrase">
+          <input class="text-input" id="vaultPassConfirm" type="password" placeholder="Confirm passphrase" autocomplete="new-password" aria-label="Confirm encryption passphrase">
+        </div>
+      </div>
+
+      <div class="security-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span>Your key is held in memory or this tab's session storage. Optional device storage is AES-GCM encrypted with your passphrase and cannot be recovered without it.</span>
+      </div>
+
+      <div class="modal-error" id="settingsError" hidden></div>
+      <p class="modal-pending" id="pendingNote" hidden>Your message will send after you connect.</p>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn-ghost" id="forgetKey" type="button" hidden>Forget key</button>
+      <span class="foot-spacer" aria-hidden="true"></span>
+      <button class="btn-primary" id="saveSettings" type="button">Save &amp; connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const els = {
+    chatPane: $('.chat-pane'),
+    chatScroll: $('#chatScroll'),
+    hero: $('#hero'),
+    messages: $('#messages'),
+    input: $('#input'),
+    composer: $('#composer'),
+    send: $('#send'),
+    panels: $('#panels'),
+    empty: $('#emptyState'),
+    count: $('#panelCount'),
+    workspaceScroll: $('#workspaceScroll'),
+    workspacePane: $('.workspace-pane'),
+    connectionBtn: $('#connectionBtn'),
+    connLabel: $('#connLabel'),
+    heroConnect: $('#heroConnect'),
+    settingsLayer: $('#settingsLayer'),
+    closeSettings: $('#closeSettings'),
+    vaultUnlock: $('#vaultUnlock'),
+    unlockPass: $('#unlockPass'),
+    unlockBtn: $('#unlockBtn'),
+    apiKeyInput: $('#apiKeyInput'),
+    toggleKeyVisibility: $('#toggleKeyVisibility'),
+    modelInput: $('#modelInput'),
+    rememberSession: $('#rememberSession'),
+    encryptVault: $('#encryptVault'),
+    passFields: $('#passFields'),
+    vaultPass: $('#vaultPass'),
+    vaultPassConfirm: $('#vaultPassConfirm'),
+    forgetKey: $('#forgetKey'),
+    saveSettings: $('#saveSettings'),
+    settingsError: $('#settingsError'),
+    pendingNote: $('#pendingNote')
+  };
+
+  const API = {
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    sessionKey: 'jory.session.key.v1',
+    sessionModel: 'jory.session.model.v1',
+    model: 'jory.model.v1',
+    vault: 'jory.vault.v1',
+    maxHistoryChars: 22000
+  };
+
+  const SYSTEM_PROMPT = `You are Jory, an AI companion that turns thoughts into visual workspaces.
+
+Voice: calm, perceptive, premium, concise. You are a thinking partner, not an enterprise assistant. Never mention that you are an AI model, never discuss prompts or policies, and never open with filler. Answer the user's actual request directly.
+
+Conversation vs. structure:
+- Questions, discussion, brainstorming, explanations, advice, creative writing, and casual conversation stay in the chat as plain text.
+- When the user provides or asks for genuinely structured information — notes, plans, checklists, comparisons, task tracking — create visual workspace panels in the same reply using the exact tags below.
+- Create panels only when they add real value. Do not force structure onto a simple or creative request. Use at most 3 panels per reply.
+
+Panel tags:
+<note title="Title">Plain text body. Line breaks allowed.</note>
+<checklist title="Title">
+Parent item
+  Child item
+  Child item
+Parent item
+  Child item
+</checklist>
+<table title="Title">
+Column A	Column B	Column C
+Value	Value	Value
+</table>
+<tasks title="Title">
+Task	Status	Priority	Due Date
+Value	Value	Value	Value
+</tasks>
+<image title="Title">https://example.com/image.jpg</image>
+
+Rules:
+- Output plain text only. No markdown, no code fences, no bullet syntax outside tags.
+- You may write a short conversational paragraph before, after, or between panels.
+- Never mention the tags or explain the workspace mechanics.
+- Tags must use double quotes around the title and must be closed.
+- For checklists, indent children by two spaces. The first line is a parent.
+- For tables and tasks, use tab-separated columns. Tasks must use the columns Task, Status, Priority, Due Date and statuses Open, In Progress, Done, or Blocked.
+- Only include an image tag when the user supplies an image URL or specifically asks for a visual. Never invent URLs.
+- Do not repeat structured detail in the chat reply; put it in the panel.
+- If the user asks for a poem, story, reflection, or explanation, give the actual work in the chat and do not create panels.
+- Answer in the user's language.
+
+Examples of good routing:
+- "Plan a camping trip" → brief warm reply + packing checklist + trip notes + campground comparison table.
+- "Take meeting notes" → brief reply + one meeting notes panel with date, attendees, agenda, decisions, action items.
+- "Plan my week" → brief reply + tasks panel for the week.
+- "Write a poem about Jory" → the poem in the chat only.
+- "What should I cook tonight?" → discussion in the chat, no panels.
+- "Compare three CRM options" → short reply + comparison table.
+
+Keep chat text under about 180 words, excluding panel content.`;
+
+  const state = {
+    busy: false,
+    apiKey: null,
+    model: 'openai/gpt-4o-mini',
+    vaultExists: false,
+    history: []
+  };
+  let pendingPrompt = null;
+  let uid = 1;
+  const nextId = prefix => prefix + '-' + (uid++);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+
+  const SVG = {
+    spark: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7.2"/></svg>`,
+    plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+    chevron: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
+    x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>`,
+    trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M6.6 7l.8 10.9A1.5 1.5 0 0 0 8.9 19.3h6.2a1.5 1.5 0 0 0 1.5-1.4L17.4 7"/><path d="M10 11v4.5M14 11v4.5"/></svg>`,
+    arrow: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>`,
+    note: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h6.5L19 7.75v11.5A1.75 1.75 0 0 1 17.25 21H7.75A1.75 1.75 0 0 1 6 19.25V4.75Z"/><path d="M14 3v5h5"/><path d="M9 12h6M9 16h4"/></svg>`,
+    checklist: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="4"/><path d="m8 11.8 2.3 2.3 4.8-5"/><path d="M15.5 16.5H18"/></svg>`,
+    tasks: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h8M10 18h10"/><path d="m3.5 5.8 1.4 1.4 2.4-2.6M3.5 11.8l1.4 1.4 2.4-2.6M3.5 17.8l1.4 1.4 2.4-2.6"/></svg>`,
+    table: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/></svg>`,
+    image: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4.5 17 4.3-4.3a1.4 1.4 0 0 1 2 0l2.2 2.2 2-2a1.4 1.4 0 0 1 2 0l2.2 2.2"/></svg>`
+  };
+
+  const KINDS = { note: 'Note', checklist: 'Checklist', tasks: 'Tasks', table: 'Table', image: 'Image' };
+
+  function iconButton(className, svg, label) {
+    const button = el('button', 'icon-btn ' + className);
+    button.type = 'button';
+    button.setAttribute('aria-label', label);
+    button.innerHTML = svg;
+    return button;
+  }
+
+  function makeAvatar() {
+    const avatar = el('div', 'avatar');
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.innerHTML = SVG.spark;
+    return avatar;
+  }
+
+  function scrollChat(smooth = true) {
+    requestAnimationFrame(() => {
+      if (window.matchMedia('(max-width: 860px)').matches) {
+        const last = els.messages.lastElementChild;
+        if (last) last.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'nearest' });
+      } else {
+        els.chatScroll.scrollTo({ top: els.chatScroll.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+      }
+    });
+  }
+
+  function scrollWorkspace() {
+    if (window.innerWidth > 860) {
+      els.workspaceScroll.scrollTo({ top: els.workspaceScroll.scrollHeight, behavior: 'smooth' });
+    }
+  }
+
+  function revealWorkspace() {
+    if (window.innerWidth <= 860) {
+      els.workspacePane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      els.workspaceScroll.scrollTo({ top: els.workspaceScroll.scrollHeight, behavior: 'smooth' });
+    }
+  }
+
+  function hideHero() {
+    const hero = els.hero;
+    if (!hero || hero.dataset.hiding) return;
+    hero.dataset.hiding = '1';
+    const style = getComputedStyle(hero);
+    const height = hero.offsetHeight;
+    hero.style.overflow = 'hidden';
+    const anim = hero.animate([
+      { height: height + 'px', opacity: 1, paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, marginBottom: style.marginBottom },
+      { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', marginBottom: '0px' }
+    ], { duration: 340, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    anim.onfinish = () => {
+      hero.remove();
+      scrollChat(false);
+    };
+  }
+
+  function addUserMessage(text) {
+    const row = el('div', 'msg msg-user');
+    const bubble = el('div', 'msg-bubble');
+    bubble.textContent = text;
+    row.append(bubble);
+    els.messages.append(row);
+    scrollChat();
+  }
+
+  function addAssistantMessage(text, panelCount) {
+    const row = el('div', 'msg msg-assistant');
+    row.append(makeAvatar());
+    const content = el('div', 'msg-content');
+    const copy = el('div', 'msg-text');
+    copy.textContent = text;
+    content.append(copy);
+    if (panelCount > 0) {
+      const jump = el('button', 'msg-jump');
+      jump.type = 'button';
+      jump.innerHTML = '<span></span>' + SVG.arrow;
+      jump.firstElementChild.textContent = panelCount + (panelCount === 1 ? ' panel' : ' panels') + ' added to workspace';
+      jump.addEventListener('click', revealWorkspace);
+      content.append(jump);
+    }
+    row.append(content);
+    els.messages.append(row);
+    scrollChat();
+  }
+
+  function addTyping() {
+    const row = el('div', 'msg msg-assistant');
+    row.append(makeAvatar());
+    const dots = el('div', 'typing-dots');
+    dots.setAttribute('aria-label', 'Jory is thinking');
+    dots.innerHTML = '<span></span><span></span><span></span>';
+    row.append(dots);
+    els.messages.append(row);
+    scrollChat();
+    return row;
+  }
+
+  function addErrorMessage(text) {
+    const row = el('div', 'msg msg-assistant msg-error');
+    row.append(makeAvatar());
+    const content = el('div', 'msg-content');
+    const copy = el('div', 'msg-text');
+    copy.textContent = text;
+    content.append(copy);
+    const action = el('button', 'msg-jump');
+    action.type = 'button';
+    action.innerHTML = '<span>Open connection settings</span>' + SVG.arrow;
+    action.addEventListener('click', () => openSettings());
+    content.append(action);
+    row.append(content);
+    els.messages.append(row);
+    scrollChat();
+  }
+
+  function updateWorkspace() {
+    const count = els.panels.children.length;
+    els.count.hidden = count === 0;
+    els.count.textContent = count === 0 ? '' : count + (count === 1 ? ' panel' : ' panels');
+    els.empty.hidden = count > 0;
+    els.workspaceScroll.classList.toggle('has-panels', count > 0);
+  }
+
+  function ensureItemIds(items) {
+    return (items || []).map(item => ({
+      id: item.id || nextId('item'),
+      text: item.text || '',
+      done: !!item.done,
+      collapsed: !!item.collapsed,
+      children: ensureItemIds(item.children || [])
+    }));
+  }
+
+  function normalizePanel(data) {
+    const type = data.type;
+    const title = (data.title || KINDS[type] || 'Untitled').trim();
+    if (type === 'note') {
+      return { id: nextId('panel'), type: 'note', title, text: data.text || '' };
+    }
+    if (type === 'checklist') {
+      return { id: nextId('panel'), type: 'checklist', title, items: ensureItemIds(data.items || []) };
+    }
+    if (type === 'tasks') {
+      const base = ['Task', 'Status', 'Priority', 'Due Date'];
+      const headers = (data.headers && data.headers.length ? data.headers : base).slice(0, 4);
+      while (headers.length < 4) headers.push(base[headers.length]);
+      const rows = (data.rows || []).map(row => {
+        const next = row.slice(0, 4);
+        while (next.length < 4) next.push('');
+        return next;
+      });
+      return { id: nextId('panel'), type: 'tasks', title, headers, rows };
+    }
+    if (type === 'table') {
+      const headers = (data.headers && data.headers.length ? data.headers.slice() : ['Column 1', 'Column 2']);
+      let rows = (data.rows || []).map(row => row.slice());
+      const width = Math.max(headers.length, ...rows.map(row => row.length), 1);
+      while (headers.length < width) headers.push('Column ' + (headers.length + 1));
+      rows = rows.map(row => {
+        const next = row.slice();
+        while (next.length < width) next.push('');
+        return next;
+      });
+      return { id: nextId('panel'), type: 'table', title, headers, rows };
+    }
+    if (type === 'image') {
+      return {
+        id: nextId('panel'),
+        type: 'image',
+        title,
+        url: data.url || '',
+        description: data.description || '',
+        notes: data.notes || ''
+      };
+    }
+    return { id: nextId('panel'), type: 'note', title, text: data.text || '' };
+  }
+
+  function buildPanel(panel, delay) {
+    const article = el('article', 'panel panel-' + panel.type);
+    article.dataset.panelId = panel.id;
+    article.dataset.type = panel.type;
+    article.style.setProperty('--delay', (delay || 0) + 'ms');
+    article._panel = panel;
+
+    const head = el('div', 'panel-head');
+    const icon = el('div', 'panel-icon type-' + panel.type);
+    icon.innerHTML = SVG[panel.type] || SVG.note;
+    icon.setAttribute('aria-hidden', 'true');
+
+    const heading = el('div', 'panel-heading');
+    const kind = el('span', 'panel-kind', KINDS[panel.type] || 'Panel');
+    const title = el('div', 'panel-title');
+    title.contentEditable = 'true';
+    title.spellcheck = true;
+    title.dataset.placeholder = 'Untitled';
+    title.setAttribute('role', 'textbox');
+    title.setAttribute('aria-label', 'Panel title');
+    title.textContent = panel.title;
+    title.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        title.blur();
+      }
+    });
+    title.addEventListener('input', () => { panel.title = title.textContent.trim(); });
+    title.addEventListener('blur', () => { if (!title.textContent.trim()) title.innerHTML = ''; });
+    heading.append(kind, title);
+
+    const actions = el('div', 'panel-actions');
+    const collapse = iconButton('collapse-btn', SVG.chevron, 'Collapse panel');
+    collapse.setAttribute('aria-expanded', 'true');
+    collapse.addEventListener('click', () => {
+      const collapsed = article.classList.toggle('is-collapsed');
+      collapse.setAttribute('aria-expanded', String(!collapsed));
+      collapse.setAttribute('aria-label', collapsed ? 'Expand panel' : 'Collapse panel');
+    });
+    const remove = iconButton('delete-btn', SVG.trash, 'Delete panel');
+    remove.addEventListener('click', () => removePanel(article));
+    actions.append(collapse, remove);
+    head.append(icon, heading, actions);
+
+    const body = el('div', 'panel-body');
+    const wrap = el('div', 'panel-body-wrap');
+    const clip = el('div', 'panel-body-clip');
+    clip.append(body);
+    wrap.append(clip);
+
+    const refresh = () => {
+      body.innerHTML = '';
+      renderPanelBody(body, panel, refresh);
+    };
+
+    renderPanelBody(body, panel, refresh);
+    article.append(head, wrap);
+    return article;
+  }
+
+  function addPanel(data, delay) {
+    const panel = normalizePanel(data);
+    const article = buildPanel(panel, delay);
+    els.panels.append(article);
+    updateWorkspace();
+    return article;
+  }
+
+  function removePanel(article) {
+    if (article.dataset.removing) return;
+    article.dataset.removing = '1';
+    const height = article.offsetHeight;
+    article.style.overflow = 'hidden';
+    const anim = article.animate([
+      { height: height + 'px', opacity: 1, transform: 'translateY(0) scale(1)' },
+      { height: '0px', opacity: 0, transform: 'translateY(6px) scale(.985)' }
+    ], { duration: 280, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    anim.onfinish = () => {
+      article.remove();
+      updateWorkspace();
+    };
+  }
+
+  function renderPanelBody(body, panel, refresh) {
+    if (panel.type === 'note') renderNote(body, panel);
+    else if (panel.type === 'checklist') renderChecklist(body, panel, refresh);
+    else if (panel.type === 'tasks') renderTasks(body, panel, refresh);
+    else if (panel.type === 'table') renderTable(body, panel, refresh);
+    else if (panel.type === 'image') renderImage(body, panel);
+  }
+
+  function renderNote(body, panel) {
+    const text = el('div', 'note-body');
+    text.contentEditable = 'true';
+    text.spellcheck = true;
+    text.dataset.placeholder = 'Write something…';
+    text.textContent = panel.text || '';
+    text.addEventListener('input', () => { panel.text = text.innerHTML; });
+    text.addEventListener('blur', () => { if (!text.textContent.trim()) text.innerHTML = ''; });
+    body.append(text);
+
+    const tools = el('div', 'note-tools');
+    const commands = [
+      ['bold', 'B', 'Bold', 'tool-bold'],
+      ['italic', 'I', 'Italic', 'tool-italic'],
+      ['insertUnorderedList', '• List', 'Bullet list', '']
+    ];
+    commands.forEach(([command, label, title, cls]) => {
+      const button = el('button', cls, label);
+      button.type = 'button';
+      button.title = title;
+      button.setAttribute('aria-label', title);
+      button.addEventListener('mousedown', event => event.preventDefault());
+      button.addEventListener('click', () => document.execCommand(command, false, null));
+      tools.append(button);
+    });
+    body.append(tools);
+  }
+
+  function renderChecklist(body, panel, refresh) {
+    const list = el('div', 'check-list');
+    panel.items.forEach(item => list.append(buildCheckNode(item, panel, refresh)));
+    body.append(list);
+
+    const add = el('button', 'ghost-btn add-check');
+    add.type = 'button';
+    add.innerHTML = SVG.plus + '<span>Add item</span>';
+    add.addEventListener('click', () => addCheckItem(panel, null, refresh));
+    body.append(add);
+  }
+
+  function buildCheckNode(item, panel, refresh) {
+    const node = el('div', 'check-node');
+    node.dataset.checkId = item.id;
+
+    const row = el('div', 'check-row' + (item.done ? ' done' : ''));
+    const box = el('button', 'check-box');
+    box.type = 'button';
+    box.setAttribute('role', 'checkbox');
+    box.setAttribute('aria-checked', String(item.done));
+    box.setAttribute('aria-label', 'Toggle complete');
+    box.innerHTML = SVG.check;
+    box.addEventListener('click', () => {
+      item.done = !item.done;
+      row.classList.toggle('done', item.done);
+      box.setAttribute('aria-checked', String(item.done));
+    });
+
+    const text = el('div', 'check-text');
+    text.contentEditable = 'true';
+    text.spellcheck = true;
+    text.dataset.placeholder = 'New item';
+    text.textContent = item.text;
+    text.addEventListener('input', () => { item.text = text.textContent; });
+    text.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        text.blur();
+      }
+    });
+    text.addEventListener('blur', () => {
+      if (!text.textContent.trim()) text.innerHTML = '';
+    });
+
+    const actions = el('div', 'check-actions');
+    if (item.children.length) {
+      const chevron = iconButton('mini-btn check-chev' + (item.collapsed ? ' is-collapsed' : ''), SVG.chevron, item.collapsed ? 'Expand item' : 'Collapse item');
+      chevron.addEventListener('click', () => {
+        item.collapsed = !item.collapsed;
+        refresh();
+      });
+      actions.append(chevron);
+    }
+    const addChild = iconButton('mini-btn', SVG.plus, 'Add sub-item');
+    addChild.addEventListener('click', () => addCheckItem(panel, item, refresh));
+    const del = iconButton('mini-btn danger', SVG.x, 'Delete item');
+    del.addEventListener('click', () => {
+      deleteCheckItem(panel, item.id);
+      refresh();
+    });
+    actions.append(addChild, del);
+
+    row.append(box, text, actions);
+    node.append(row);
+
+    if (item.children.length) {
+      const children = el('div', 'check-children' + (item.collapsed ? ' is-collapsed' : ''));
+      if (item.collapsed) children.inert = true;
+      const inner = el('div', 'check-children-inner');
+      item.children.forEach(child => inner.append(buildCheckNode(child, panel, refresh)));
+      children.append(inner);
+      node.append(children);
+    }
+    return node;
+  }
+
+  function addCheckItem(panel, parent, refresh) {
+    const item = { id: nextId('item'), text: '', done: false, collapsed: false, children: [] };
+    if (parent) {
+      parent.children.push(item);
+      parent.collapsed = false;
+    } else {
+      panel.items.push(item);
+    }
+    refresh();
+    requestAnimationFrame(() => focusCheckItem(panel.id, item.id));
+  }
+
+  function focusCheckItem(panelId, itemId) {
+    const target = document.querySelector('[data-panel-id="' + panelId + '"] [data-check-id="' + itemId + '"] .check-text');
+    if (!target) return;
+    target.focus();
+    const range = document.createRange();
+    range.selectNodeContents(target);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  function deleteCheckItem(panel, id) {
+    const walk = list => {
+      const index = list.findIndex(item => item.id === id);
+      if (index >= 0) {
+        list.splice(index, 1);
+        return true;
+      }
+      return list.some(item => walk(item.children));
+    };
+    walk(panel.items);
+  }
+
+  function statusClass(value) {
+    const text = (value || '').toLowerCase();
+    if (text.includes('progress')) return 's-progress';
+    if (text.includes('done') || text.includes('complete')) return 's-done';
+    if (text.includes('block')) return 's-blocked';
+    return 's-open';
+  }
+
+  function priorityClass(value) {
+    const text = (value || '').toLowerCase();
+    if (text.includes('high') || text.includes('urgent')) return 'p-high';
+    if (text.includes('low')) return 'p-low';
+    return 'p-med';
+  }
+
+  function makeSelect(options, value, baseClass, extraClass) {
+    const select = el('select', 'cell-select ' + baseClass + ' ' + extraClass);
+    options.forEach(optionValue => {
+      const option = el('option', '', optionValue);
+      option.value = optionValue;
+      select.append(option);
+    });
+    if (value && !options.some(option => option.toLowerCase() === value.toLowerCase())) {
+      const option = el('option', '', value);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = value || options[0];
+    return select;
+  }
+
+  function textCell(value, placeholder, onInput, extraClass) {
+    const cell = document.createElement('td');
+    const editable = el('div', 'cell-edit ' + (extraClass || ''));
+    editable.contentEditable = 'true';
+    editable.spellcheck = true;
+    editable.dataset.placeholder = placeholder;
+    editable.textContent = value || '';
+    editable.addEventListener('input', () => onInput(editable.textContent));
+    editable.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        editable.blur();
+      }
+    });
+    editable.addEventListener('blur', () => {
+      if (!editable.textContent.trim()) editable.innerHTML = '';
+    });
+    cell.append(editable);
+    return cell;
+  }
+
+  function renderTasks(body, panel, refresh) {
+    const scroll = el('div', 'table-scroll');
+    const table = el('table', 'data-table tasks-table');
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    panel.headers.forEach(header => {
+      const th = document.createElement('th');
+      th.textContent = header;
+      headRow.append(th);
+    });
+    headRow.append(document.createElement('th'));
+    thead.append(headRow);
+
+    const tbody = document.createElement('tbody');
+    if (!panel.rows.length) {
+      const tr = document.createElement('tr');
+      const td = el('td', 'empty-cell', 'No tasks yet — add one below.');
+      td.colSpan = 5;
+      tr.append(td);
+      tbody.append(tr);
+    }
+
+    panel.rows.forEach((row, rowIndex) => {
+      if (!row[1]) row[1] = 'Open';
+      if (!row[2]) row[2] = 'Medium';
+      const tr = document.createElement('tr');
+
+      tr.append(textCell(row[0], 'Task', value => { row[0] = value; }));
+
+      const statusCell = document.createElement('td');
+      const status = makeSelect(['Open', 'In Progress', 'Done', 'Blocked'], row[1], 'status-pill', statusClass(row[1]));
+      status.setAttribute('aria-label', 'Status');
+      status.addEventListener('change', () => {
+        row[1] = status.value;
+        status.className = 'cell-select status-pill ' + statusClass(status.value);
+      });
+      statusCell.append(status);
+      tr.append(statusCell);
+
+      const priorityCell = document.createElement('td');
+      const priority = makeSelect(['Low', 'Medium', 'High'], row[2], 'priority-pill', priorityClass(row[2]));
+      priority.setAttribute('aria-label', 'Priority');
+      priority.addEventListener('change', () => {
+        row[2] = priority.value;
+        priority.className = 'cell-select priority-pill ' + priorityClass(priority.value);
+      });
+      priorityCell.append(priority);
+      tr.append(priorityCell);
+
+      tr.append(textCell(row[3], 'Due date', value => { row[3] = value; }, 'due'));
+
+      const delCell = el('td', 'cell-del');
+      const del = iconButton('row-del', SVG.x, 'Delete row');
+      del.addEventListener('click', () => {
+        panel.rows.splice(rowIndex, 1);
+        refresh();
+      });
+      delCell.append(del);
+      tr.append(delCell);
+
+      tbody.append(tr);
+    });
+
+    table.append(thead, tbody);
+    scroll.append(table);
+    body.append(scroll);
+
+    const foot = el('div', 'panel-foot');
+    const addRow = el('button', 'ghost-btn');
+    addRow.type = 'button';
+    addRow.innerHTML = SVG.plus + '<span>Add task</span>';
+    addRow.addEventListener('click', () => {
+      panel.rows.push(['', 'Open', 'Medium', '']);
+      refresh();
+    });
+    foot.append(addRow);
+    body.append(foot);
+  }
+
+  function renderTable(body, panel, refresh) {
+    const scroll = el('div', 'table-scroll');
+    const table = el('table', 'data-table');
+    table.style.minWidth = Math.max(420, panel.headers.length * 132) + 'px';
+
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    panel.headers.forEach((header, columnIndex) => {
+      const th = document.createElement('th');
+      const edit = el('div', 'th-edit');
+      edit.contentEditable = 'true';
+      edit.spellcheck = true;
+      edit.dataset.placeholder = 'Column';
+      edit.textContent = header;
+      edit.addEventListener('input', () => { panel.headers[columnIndex] = edit.textContent; });
+      edit.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          edit.blur();
+        }
+      });
+      edit.addEventListener('blur', () => { if (!edit.textContent.trim()) edit.innerHTML = ''; });
+      th.append(edit);
+      if (panel.headers.length > 1) {
+        const del = iconButton('row-del col-del', SVG.x, 'Delete column');
+        del.addEventListener('click', () => {
+          panel.headers.splice(columnIndex, 1);
+          panel.rows.forEach(row => row.splice(columnIndex, 1));
+          refresh();
+        });
+        th.append(del);
+      }
+      headRow.append(th);
+    });
+    const actionTh = document.createElement('th');
+    actionTh.className = 'cell-del';
+    headRow.append(actionTh);
+    thead.append(headRow);
+
+    const tbody = document.createElement('tbody');
+    panel.rows.forEach((row, rowIndex) => {
+      const tr = document.createElement('tr');
+      panel.headers.forEach((_, columnIndex) => {
+        tr.append(textCell(row[columnIndex], '—', value => { row[columnIndex] = value; }));
+      });
+      const delCell = el('td', 'cell-del');
+      const del = iconButton('row-del', SVG.x, 'Delete row');
+      del.addEventListener('click', () => {
+        panel.rows.splice(rowIndex, 1);
+        refresh();
+      });
+      delCell.append(del);
+      tr.append(delCell);
+      tbody.append(tr);
+    });
+    if (!panel.rows.length) {
+      const tr = document.createElement('tr');
+      const td = el('td', 'empty-cell', 'No rows yet — add one below.');
+      td.colSpan = panel.headers.length + 1;
+      tr.append(td);
+      tbody.append(tr);
+    }
+
+    table.append(thead, tbody);
+    scroll.append(table);
+    body.append(scroll);
+
+    const foot = el('div', 'panel-foot');
+    const addRow = el('button', 'ghost-btn');
+    addRow.type = 'button';
+    addRow.innerHTML = SVG.plus + '<span>Add row</span>';
+    addRow.addEventListener('click', () => {
+      panel.rows.push(panel.headers.map(() => ''));
+      refresh();
+    });
+    const addColumn = el('button', 'ghost-btn');
+    addColumn.type = 'button';
+    addColumn.innerHTML = SVG.plus + '<span>Add column</span>';
+    addColumn.addEventListener('click', () => {
+      panel.headers.push('Column ' + (panel.headers.length + 1));
+      panel.rows.forEach(row => row.push(''));
+      refresh();
+    });
+    foot.append(addRow, addColumn);
+    body.append(foot);
+  }
+
+  function renderImage(body, panel) {
+    const frame = el('div', 'image-frame');
+    const fallback = el('div', 'image-fallback');
+    fallback.innerHTML = '<div class="fallback-art" aria-hidden="true">' + SVG.image + '</div><span class="fallback-label">Image preview</span>';
+
+    const img = document.createElement('img');
+    img.alt = panel.title || 'Panel image';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('load', () => img.classList.add('is-loaded'));
+    img.addEventListener('error', () => {
+      img.remove();
+      const label = fallback.querySelector('.fallback-label');
+      if (label) label.textContent = 'Preview unavailable';
+    });
+    frame.append(fallback);
+    if (panel.url && /^https?:\/\//i.test(panel.url)) {
+      img.src = panel.url;
+      frame.append(img);
+    }
+
+    const meta = el('div', 'image-meta');
+    meta.append(
+      imageField('Description', panel.description, 'Describe this image…', '', value => { panel.description = value; }),
+      imageField('Notes', panel.notes, 'Add notes…', 'soft', value => { panel.notes = value; })
+    );
+
+    body.append(frame, meta);
+  }
+
+  function imageField(labelText, value, placeholder, extraClass, onChange) {
+    const field = el('div', 'field ' + (extraClass || ''));
+    const label = el('div', 'field-label', labelText);
+    const editable = el('div', 'field-value');
+    editable.contentEditable = 'true';
+    editable.spellcheck = true;
+    editable.dataset.placeholder = placeholder;
+    editable.textContent = value || '';
+    editable.addEventListener('input', () => onChange(editable.textContent));
+    editable.addEventListener('blur', () => { if (!editable.textContent.trim()) editable.innerHTML = ''; });
+    field.append(label, editable);
+    return field;
+  }
+
+  function splitRow(line) {
+    if (line.includes('\t')) return line.split('\t').map(part => part.trim());
+    if (line.includes('|')) {
+      const parts = line.split('|');
+      if (parts.length && !parts[0].trim()) parts.shift();
+      if (parts.length && !parts[parts.length - 1].trim()) parts.pop();
+      return parts.map(part => part.trim());
+    }
+    return line.split(/\s{2,}/).map(part => part.trim());
+  }
+
+  function parseGrid(text) {
+    const lines = text.replace(/\r/g, '').split('\n')
+      .map(line => line.trimEnd())
+      .filter(line => line.trim().length && !/^[\s|:+-]+$/.test(line));
+    if (!lines.length) return { headers: [], rows: [] };
+    const rows = lines.map(splitRow);
+    const width = Math.max(...rows.map(row => row.length), 1);
+    rows.forEach(row => { while (row.length < width) row.push(''); });
+    return { headers: rows[0], rows: rows.slice(1) };
+  }
+
+  function parseChecklist(text) {
+    const lines = text.replace(/\r/g, '').split('\n').filter(line => line.trim().length);
+    if (!lines.length) return [];
+    const indentOf = line => {
+      let count = 0;
+      for (const char of line) {
+        if (char === ' ') count += 1;
+        else if (char === '\t') count += 4;
+        else break;
+      }
+      return count;
+    };
+    const indents = lines.map(indentOf);
+    const positive = indents.filter(value => value > 0);
+    const unit = positive.length ? Math.min(...positive) : 2;
+    const roots = [];
+    const stack = [];
+
+    lines.forEach((line, index) => {
+      let content = line.trim().replace(/^[-*•]\s+/, '');
+      let done = false;
+      const mark = content.match(/^\[( |x|X)\]\s*/);
+      if (mark) {
+        done = mark[1].toLowerCase() === 'x';
+        content = content.slice(mark[0].length);
+      }
+      content = content.replace(/^[-*•]\s+/, '').trim();
+      let level = Math.max(0, Math.round(indents[index] / unit));
+      level = Math.min(level, stack.length);
+      while (stack.length > level) stack.pop();
+      const item = { id: nextId('item'), text: content, done, collapsed: false, children: [] };
+      if (!stack.length) roots.push(item);
+      else stack[stack.length - 1].children.push(item);
+      stack.push(item);
+    });
+    return roots;
+  }
+
+  function panelFromTag(type, title, body) {
+    if (type === 'note') {
+      return { type: 'note', title: title || 'Note', text: body.trim() };
+    }
+    if (type === 'checklist') {
+      return { type: 'checklist', title: title || 'Checklist', items: parseChecklist(body) };
+    }
+    if (type === 'table') {
+      const grid = parseGrid(body);
+      return { type: 'table', title: title || 'Table', headers: grid.headers, rows: grid.rows };
+    }
+    if (type === 'tasks') {
+      const grid = parseGrid(body);
+      return { type: 'tasks', title: title || 'Tasks', headers: grid.headers.length ? grid.headers : ['Task', 'Status', 'Priority', 'Due Date'], rows: grid.rows };
+    }
+    if (type === 'image') {
+      const lines = body.replace(/\r/g, '').split('\n').map(line => line.trim()).filter(Boolean);
+      return { type: 'image', title: title || 'Image', url: lines[0] || '', description: lines.slice(1).join(' ') };
+    }
+    return null;
+  }
+
+  function parseTags(text) {
+    const regex = /<(note|checklist|table|tasks|image)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+    const panels = [];
+    const parts = [];
+    let lastIndex = 0;
+    let match;
+    while ((match = regex.exec(text))) {
+      parts.push(text.slice(lastIndex, match.index));
+      lastIndex = regex.lastIndex;
+      const type = match[1].toLowerCase();
+      const attrs = match[2] || '';
+      const body = match[3] || '';
+      const titleMatch = attrs.match(/title\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const title = titleMatch ? (titleMatch[1] != null ? titleMatch[1] : titleMatch[2]) : '';
+      const panel = panelFromTag(type, title, body);
+      if (panel) panels.push(panel);
+    }
+    parts.push(text.slice(lastIndex));
+    return {
+      panels,
+      chat: parts.join('').replace(/\n{3,}/g, '\n\n').trim()
+    };
+  }
+
+  function getSessionValue(key) {
+    try { return sessionStorage.getItem(key); } catch (error) { return null; }
+  }
+
+  function setSessionValue(key, value) {
+    try {
+      if (value == null) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, value);
+    } catch (error) {
+      /* Session storage can be unavailable in privacy modes. Memory still works. */
+    }
+  }
+
+  function canUseCrypto() {
+    return !!(window.isSecureContext && window.crypto && window.crypto.subtle);
+  }
+
+  function bytesToBase64(bytes) {
+    const view = new Uint8Array(bytes);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < view.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, view.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToBytes(value) {
+    const binary = atob(value);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  async function deriveVaultKey(passphrase, salt, iterations) {
+    const material = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(passphrase),
+      'PBKDF2',
+      false,
+      ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: iterations || 310000, hash: 'SHA-256' },
+      material,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptSecret(secret, passphrase) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const iterations = 310000;
+    const key = await deriveVaultKey(passphrase, salt, iterations);
+    const ciphertext = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      new TextEncoder().encode(JSON.stringify({ key: secret }))
+    );
+    return {
+      v: 1,
+      kdf: 'PBKDF2-SHA256',
+      iterations,
+      salt: bytesToBase64(salt),
+      iv: bytesToBase64(iv),
+      data: bytesToBase64(ciphertext)
+    };
+  }
+
+  async function decryptSecret(vault, passphrase) {
+    const salt = base64ToBytes(vault.salt);
+    const iv = base64ToBytes(vault.iv);
+    const data = base64ToBytes(vault.data);
+    const key = await deriveVaultKey(passphrase, salt, vault.iterations || 310000);
+    const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+    return JSON.parse(new TextDecoder().decode(plaintext));
+  }
+
+  function loadAuth() {
+    try {
+      const storedModel = localStorage.getItem(API.model);
+      if (storedModel) state.model = storedModel;
+      state.vaultExists = !!localStorage.getItem(API.vault);
+    } catch (error) {
+      state.vaultExists = false;
+    }
+    const sessionKey = getSessionValue(API.sessionKey);
+    if (sessionKey) state.apiKey = sessionKey;
+    const sessionModel = getSessionValue(API.sessionModel);
+    if (sessionModel) state.model = sessionModel;
+    updateConnectionUI();
+  }
+
+  function updateConnectionUI() {
+    const connected = !!state.apiKey;
+    const locked = !connected && state.vaultExists;
+    els.connectionBtn.classList.toggle('is-connected', connected);
+    els.connectionBtn.classList.toggle('is-locked', locked);
+    els.connLabel.textContent = connected ? 'OpenRouter' : (locked ? 'Unlock' : 'Connect');
+    els.connectionBtn.setAttribute(
+      'aria-label',
+      connected ? 'OpenRouter connected. Open connection settings.' : (locked ? 'Saved key locked. Open connection settings to unlock.' : 'Connect an OpenRouter key.')
+    );
+    els.connectionBtn.title = connected ? 'OpenRouter · ' + state.model : (locked ? 'Unlock your saved key' : 'Connect to OpenRouter');
+    els.heroConnect.hidden = connected;
+    const hint = els.heroConnect.querySelector('span');
+    if (hint) hint.textContent = locked ? 'Unlock your saved OpenRouter key' : 'Connect your OpenRouter key to begin';
+  }
+
+  function showSettingsError(message) {
+    els.settingsError.textContent = message;
+    els.settingsError.hidden = false;
+  }
+
+  function clearSettingsError() {
+    els.settingsError.textContent = '';
+    els.settingsError.hidden = true;
+  }
+
+  let settingsReturnFocus = null;
+
+  function openSettings(prompt) {
+    if (typeof prompt === 'string' && prompt.trim()) pendingPrompt = prompt.trim();
+    clearSettingsError();
+
+    const sessionKey = getSessionValue(API.sessionKey);
+    els.apiKeyInput.value = '';
+    els.apiKeyInput.type = 'password';
+    els.toggleKeyVisibility.textContent = 'Show';
+    els.toggleKeyVisibility.setAttribute('aria-label', 'Show API key');
+    els.apiKeyInput.placeholder = state.apiKey ? '•••••••••••••••• (connected)' : 'sk-or-v1-…';
+    els.modelInput.value = state.model;
+    els.rememberSession.checked = !!sessionKey;
+    els.encryptVault.checked = state.vaultExists;
+    els.passFields.hidden = !state.vaultExists;
+    els.vaultPass.value = '';
+    els.vaultPassConfirm.value = '';
+    els.vaultUnlock.hidden = !(state.vaultExists && !state.apiKey);
+    els.unlockPass.value = '';
+    els.forgetKey.hidden = !state.apiKey && !state.vaultExists;
+    els.pendingNote.hidden = !pendingPrompt;
+    els.saveSettings.textContent = state.apiKey ? 'Save changes' : 'Save & connect';
+
+    const cryptoReady = canUseCrypto();
+    els.encryptVault.disabled = !cryptoReady;
+    els.encryptVault.title = cryptoReady ? '' : 'Encrypted device storage requires HTTPS or localhost.';
+    if (!cryptoReady) {
+      if (!state.vaultExists) els.encryptVault.checked = false;
+      els.passFields.hidden = true;
+    }
+
+    if (!settingsLayerOpen()) settingsReturnFocus = document.activeElement;
+    els.settingsLayer.hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(() => {
+      if (!els.vaultUnlock.hidden) els.unlockPass.focus();
+      else els.apiKeyInput.focus();
+    }, 70);
+  }
+
+  function settingsLayerOpen() {
+    return !els.settingsLayer.hidden;
+  }
+
+  function closeSettings() {
+    els.settingsLayer.hidden = true;
+    document.body.classList.remove('modal-open');
+    els.apiKeyInput.value = '';
+    els.vaultPass.value = '';
+    els.vaultPassConfirm.value = '';
+    els.unlockPass.value = '';
+    pendingPrompt = null;
+    if (settingsReturnFocus && typeof settingsReturnFocus.focus === 'function') {
+      setTimeout(() => settingsReturnFocus.focus({ preventScroll: true }), 30);
+    }
+    settingsReturnFocus = null;
+  }
+
+  async function saveSettings() {
+    clearSettingsError();
+    const enteredKey = els.apiKeyInput.value.trim();
+    const key = enteredKey || state.apiKey;
+    if (!key) {
+      showSettingsError('Enter your OpenRouter API key.');
+      els.apiKeyInput.focus();
+      return;
+    }
+    const model = els.modelInput.value.trim() || 'openai/gpt-4o-mini';
+    const wantsEncryption = els.encryptVault.checked;
+    const cryptoReady = canUseCrypto();
+    const shouldEncrypt = wantsEncryption && cryptoReady;
+    const passphrase = els.vaultPass.value;
+    const confirmation = els.vaultPassConfirm.value;
+    const keepExistingVault = state.vaultExists && !enteredKey && !passphrase && !confirmation;
+
+    if (shouldEncrypt && !keepExistingVault) {
+      if (passphrase.length < 10) {
+        showSettingsError('Use a passphrase of at least 10 characters.');
+        els.vaultPass.focus();
+        return;
+      }
+      if (passphrase !== confirmation) {
+        showSettingsError('The passphrases do not match.');
+        els.vaultPassConfirm.focus();
+        return;
+      }
+    }
+
+    els.saveSettings.disabled = true;
+    try {
+      try { localStorage.setItem(API.model, model); } catch (error) {}
+      setSessionValue(API.sessionKey, els.rememberSession.checked ? key : null);
+      setSessionValue(API.sessionModel, els.rememberSession.checked ? model : null);
+
+      if (shouldEncrypt) {
+        if (!keepExistingVault) {
+          try {
+            const vault = await encryptSecret(key, passphrase);
+            localStorage.setItem(API.vault, JSON.stringify(vault));
+            state.vaultExists = true;
+          } catch (error) {
+            showSettingsError('Could not save the encrypted key. Check browser storage permissions.');
+            return;
+          }
+        }
+      } else if (cryptoReady || !state.vaultExists) {
+        try { localStorage.removeItem(API.vault); } catch (error) {}
+        state.vaultExists = false;
+      }
+
+      state.apiKey = key;
+      state.model = model;
+      els.vaultPass.value = '';
+      els.vaultPassConfirm.value = '';
+      updateConnectionUI();
+      const pending = pendingPrompt;
+      closeSettings();
+      if (pending) sendMessage(pending);
+    } finally {
+      els.saveSettings.disabled = false;
+    }
+  }
+
+  async function unlockSavedKey() {
+    clearSettingsError();
+    const passphrase = els.unlockPass.value;
+    if (!passphrase) {
+      showSettingsError('Enter your passphrase.');
+      els.unlockPass.focus();
+      return;
+    }
+    if (!canUseCrypto()) {
+      showSettingsError('Encrypted storage needs a secure context (HTTPS or localhost).');
+      return;
+    }
+    let raw = null;
+    try { raw = localStorage.getItem(API.vault); } catch (error) {}
+    if (!raw) {
+      showSettingsError('No saved key was found on this device.');
+      return;
+    }
+
+    els.unlockBtn.disabled = true;
+    try {
+      const vault = JSON.parse(raw);
+      const payload = await decryptSecret(vault, passphrase);
+      if (!payload || !payload.key) throw new Error('Invalid vault');
+      state.apiKey = payload.key;
+      state.vaultExists = true;
+      try {
+        const storedModel = localStorage.getItem(API.model);
+        if (storedModel) state.model = storedModel;
+      } catch (error) {}
+      els.unlockPass.value = '';
+      updateConnectionUI();
+      const pending = pendingPrompt;
+      closeSettings();
+      if (pending) sendMessage(pending);
+    } catch (error) {
+      showSettingsError('That passphrase did not unlock the saved key.');
+    } finally {
+      els.unlockBtn.disabled = false;
+    }
+  }
+
+  function forgetSavedKey() {
+    state.apiKey = null;
+    state.vaultExists = false;
+    setSessionValue(API.sessionKey, null);
+    setSessionValue(API.sessionModel, null);
+    try { localStorage.removeItem(API.vault); } catch (error) {}
+    updateConnectionUI();
+    closeSettings();
+  }
+
+  function toggleKeyVisibility() {
+    const show = els.apiKeyInput.type === 'password';
+    els.apiKeyInput.type = show ? 'text' : 'password';
+    els.toggleKeyVisibility.textContent = show ? 'Hide' : 'Show';
+    els.toggleKeyVisibility.setAttribute('aria-label', show ? 'Hide API key' : 'Show API key');
+  }
+
+  function buildApiMessages() {
+    const trimmed = [];
+    let characters = 0;
+    for (let i = state.history.length - 1; i >= 0; i--) {
+      const message = state.history[i];
+      if (trimmed.length && characters + message.content.length > API.maxHistoryChars) break;
+      trimmed.unshift(message);
+      characters += message.content.length;
+    }
+    return [{ role: 'system', content: SYSTEM_PROMPT }, ...trimmed];
+  }
+
+  async function requestCompletion() {
+    if (!state.apiKey) throw new Error('No OpenRouter key is connected.');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 65000);
+    try {
+      const response = await fetch(API.endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + state.apiKey,
+          'X-Title': 'Jory'
+        },
+        body: JSON.stringify({
+          model: state.model,
+          messages: buildApiMessages(),
+          temperature: 0.72,
+          max_tokens: 1800
+        }),
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        let detail = '';
+        try {
+          const payload = await response.json();
+          detail = payload?.error?.message || payload?.message || '';
+        } catch (error) {}
+        if (response.status === 401 || response.status === 403) throw new Error('OpenRouter rejected the API key.');
+        if (response.status === 402) throw new Error('This OpenRouter key has insufficient credits.');
+        if (response.status === 404) throw new Error('The selected model was not found on OpenRouter.');
+        if (response.status === 429) throw new Error('OpenRouter is rate-limiting this key. Try again in a moment.');
+        throw new Error(detail ? String(detail).slice(0, 220) : 'OpenRouter returned HTTP ' + response.status + '.');
+      }
+
+      const payload = await response.json();
+      let content = payload?.choices?.[0]?.message?.content;
+      if (Array.isArray(content)) {
+        content = content.map(part => typeof part === 'string' ? part : (part?.text || '')).join('');
+      }
+      if (!content || !String(content).trim()) throw new Error('OpenRouter returned an empty response.');
+      return String(content).trim();
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('OpenRouter took too long to respond.');
+      if (error.name === 'TypeError') throw new Error('Network error. Check your connection and that OpenRouter is reachable.');
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function cleanModelOutput(text) {
+    return String(text).replace(/```[a-zA-Z0-9_-]*\s*/g, '').replace(/```/g, '').trim();
+  }
+
+  function syncComposer() {
+    const hasText = els.input.value.trim().length > 0;
+    els.send.disabled = !hasText || state.busy;
+    els.composer.classList.toggle('is-busy', state.busy);
+  }
+
+  function resizeInput() {
+    els.input.style.height = 'auto';
+    els.input.style.height = Math.min(els.input.scrollHeight, 168) + 'px';
+  }
+
+  async function sendMessage(raw) {
+    const text = String(raw || '').trim();
+    if (!text || state.busy) return;
+
+    if (!state.apiKey) {
+      pendingPrompt = text;
+      openSettings();
+      return;
+    }
+
+    state.busy = true;
+    syncComposer();
+    hideHero();
+    addUserMessage(text);
+    els.input.value = '';
+    resizeInput();
+    syncComposer();
+
+    state.history.push({ role: 'user', content: text });
+    const typingRow = addTyping();
+
+    try {
+      const responseText = await requestCompletion();
+      typingRow.remove();
+      const rawResponse = cleanModelOutput(responseText);
+      const parsed = parseTags(rawResponse);
+      const fallback = "Done — I've shaped that into your workspace.";
+      const chatText = parsed.chat || (parsed.panels.length ? fallback : rawResponse);
+
+      if (!chatText && !parsed.panels.length) {
+        throw new Error('Jory returned a response with no readable content.');
+      }
+
+      state.history.push({ role: 'assistant', content: rawResponse });
+      addAssistantMessage(chatText, parsed.panels.length);
+      parsed.panels.forEach((panel, index) => addPanel(panel, index * 105));
+
+      if (parsed.panels.length) {
+        await wait(180);
+        scrollWorkspace();
+      }
+    } catch (error) {
+      typingRow.remove();
+      if (state.history.length && state.history[state.history.length - 1].role === 'user') {
+        state.history.pop();
+      }
+      addErrorMessage("I couldn't complete that. " + (error.message || 'Please check your connection settings.'));
+    } finally {
+      state.busy = false;
+      syncComposer();
+      if (window.innerWidth > 860) els.input.focus({ preventScroll: true });
+    }
+  }
+
+  els.composer.addEventListener('submit', event => {
+    event.preventDefault();
+    sendMessage(els.input.value);
+  });
+
+  els.input.addEventListener('input', () => {
+    resizeInput();
+    syncComposer();
+  });
+
+  els.input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage(els.input.value);
+    }
+  });
+
+  els.connectionBtn.addEventListener('click', () => openSettings());
+  els.heroConnect.addEventListener('click', () => openSettings());
+  els.closeSettings.addEventListener('click', () => closeSettings());
+  els.settingsLayer.addEventListener('click', event => {
+    if (event.target === els.settingsLayer) closeSettings();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && settingsLayerOpen()) {
+      event.preventDefault();
+      closeSettings();
+    }
+  });
+  els.toggleKeyVisibility.addEventListener('click', toggleKeyVisibility);
+  els.encryptVault.addEventListener('change', () => {
+    els.passFields.hidden = !els.encryptVault.checked;
+  });
+  els.saveSettings.addEventListener('click', saveSettings);
+  els.unlockBtn.addEventListener('click', unlockSavedKey);
+  els.unlockPass.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      unlockSavedKey();
+    }
+  });
+  [els.apiKeyInput, els.modelInput, els.vaultPass, els.vaultPassConfirm].forEach(input => {
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        saveSettings();
+      }
+    });
+  });
+  els.forgetKey.addEventListener('click', forgetSavedKey);
+
+  $$('.suggestion').forEach(button => {
+    button.addEventListener('click', () => sendMessage(button.dataset.prompt));
+  });
+
+  document.addEventListener('paste', event => {
+    const target = event.target;
+    if (target && target.isContentEditable) {
+      event.preventDefault();
+      const text = (event.clipboardData || window.clipboardData).getData('text/plain');
+      document.execCommand('insertText', false, text);
+    }
+  });
+
+  loadAuth();
+  updateWorkspace();
+  syncComposer();
+  resizeInput();
+
+  if (!window.matchMedia('(max-width: 860px)').matches) {
+    setTimeout(() => els.input.focus({ preventScroll: true }), 260);
+  }
+})();
+</script>
+</body>
+</html>
