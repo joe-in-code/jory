@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.6.1`
+- **Current version:** `0.7.0`
 - **Last updated:** 2026-12-05
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -56,7 +56,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-033 | Unified junction anchors at split crossings | Accepted |
 | D-034 | Pane tabs, menus, docking, and maximize behavior | Amended by D-042 |
 | D-035 | Layout undo/redo with retained card records | Accepted |
-| D-036 | IndexedDB autosave and `.appdeck` portability | Accepted |
+| D-036 | IndexedDB autosave and `.jory` portability | Amended by D-047 |
 | D-037 | Layout accessibility and focus management | Accepted |
 | D-038 | Progressive-disclosure layout chrome | Accepted |
 | D-039 | Layout-specific limitations and residual risks | Accepted |
@@ -67,6 +67,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-044 | Full-width workspace default with a contained option | Accepted |
 | D-045 | Minimized cards leave panes for a bottom tray | Accepted |
 | D-046 | Layout checkpoint and branch handoff baseline | Accepted |
+| D-047 | Jory-native workspace file naming and storage migration | Accepted |
 
 ---
 
@@ -351,12 +352,12 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Why:** Layout experimentation must feel safe. Deep-copying card DOM would break focus and content; snapshotting layout while retaining card records is lighter and preserves edited content.
 - **Consequences:** Undo is layout-scoped and does not revert text edits or tab activation. Card content records for orphaned cards remain in memory for the session. Undo history is not persisted across reload.
 
-## D-036 — IndexedDB autosave and `.appdeck` portability
+## D-036 — IndexedDB autosave and `.jory` portability
 
 - **Date:** 2026-12-05
-- **Status:** Accepted
+- **Status:** Amended by D-047
 - **Amends:** D-010
-- **Decision:** Autosave the workspace deck to IndexedDB with a debounce, and expose Export `.appdeck` / Import `.appdeck` actions. The deck includes the layout and referenced card data with a format/version envelope. Imports are validated, IDs are remapped to avoid collisions, and unreferenced cards in an imported file are preserved by attaching them to a new pane. Import replaces the current layout but is undoable. Chat history remains memory-only.
+- **Decision:** Autosave the workspace to IndexedDB with a debounce, and expose Export `.jory` / Import `.jory` actions. The workspace includes the layout and referenced card data with a format/version envelope. Imports are validated, IDs are remapped to avoid collisions, and unreferenced cards in an imported file are preserved by attaching them to a new pane. Import replaces the current layout but is undoable. Chat history remains memory-only.
 - **Why:** The requested layout feature needs recovery across reloads and a portable way to move a workspace.
 - **Consequences:** Workspace content now persists locally. Imported files are untrusted; rendering remains text-only. Workspace content in IndexedDB and exported files is not encrypted, so users should not put secrets in cards.
 
@@ -372,7 +373,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 
 - **Date:** 2026-12-05
 - **Status:** Accepted
-- **Decision:** Keep the first screen simple. Hide undo, redo, layout, and restore controls while the workspace is empty. Preserve the existing hero and inviting workspace empty state; add only a subtle “Import a saved workspace” link for restoring a deck before any cards exist. New AI cards open in the active pane as tabs rather than automatically imposing a multi-pane layout.
+- **Decision:** Keep the first screen simple. Hide undo, redo, layout, and restore controls while the workspace is empty. Preserve the existing hero and inviting workspace empty state; add only a subtle “Import a saved workspace” link for restoring a workspace before any cards exist. New AI cards open in the active pane as tabs rather than automatically imposing a multi-pane layout.
 - **Why:** The product should feel calm before content. The layout engine is power available when there is something to arrange, not permanent control-panel clutter.
 - **Consequences:** Users discover presets after content exists. Auto-arranging new cards remains an explicit user choice through presets or drag.
 
@@ -381,7 +382,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Date:** 2026-12-05
 - **Status:** Accepted
 - **Amends:** D-027
-- **Decision:** Accept these known layout limitations: narrow panes scroll internally and can make wide tables horizontal; cards cannot be reordered inside a tab strip (center-drop is a no-op for the same pane); restoring a docked pane appends it at the root rather than its original position; undo covers layout state, not text edits or tab activation; workspace autosave is unencrypted local storage; the model is not given the restored workspace as context; `.appdeck` is version 1 only; and browser testing was automated at desktop and mobile widths without a live OpenRouter API key.
+- **Decision:** Accept these known layout limitations: narrow panes scroll internally and can make wide tables horizontal; cards cannot be reordered inside a tab strip (center-drop is a no-op for the same pane); restoring a docked pane appends it at the root rather than its original position; undo covers layout state, not text edits or tab activation; workspace autosave is unencrypted local storage; the model is not given the restored workspace as context; `.jory` is version 1 only; and browser testing was automated at desktop and mobile widths without a live OpenRouter API key.
 - **Why:** These are acceptable tradeoffs for a single-file prototype and avoid adding a backend or a second persistence layer.
 - **Consequences:** Revisit before production. Any encrypted workspace storage, server-backed sync, tab reorder, AI workspace awareness, or import migration requires a new decision and version entry.
 
@@ -391,7 +392,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Status:** Accepted
 - **Decision:** Add an 8px vertical separator between the chat shell and the workspace. It supports pointer drag, arrow keys (Shift for larger steps), Home/End, and Enter/double-click for an even 50/50 split. Enforce minimum widths of roughly 340px for chat and 360px for workspace. Persist the non-secret split ratio in `localStorage`. The divider exposes separator ARIA values and is hidden when the shell stacks on mobile or when chat is docked.
 - **Why:** The chat/workspace balance is a core reading preference, and a fixed 46/54 split cannot serve every screen or task.
-- **Consequences:** The app shell uses a three-column grid on desktop. The workspace no longer owns the boundary border. The ratio survives reload but is not included in `.appdeck` exports.
+- **Consequences:** The app shell uses a three-column grid on desktop. The workspace no longer owns the boundary border. The ratio survives reload but is not included in `.jory` exports.
 
 ## D-041 — Chat can dock into the workspace as a transient card
 
@@ -399,7 +400,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Status:** Accepted
 - **Decision:** Add a Dock/Undock chat control in the chat header and a matching Undock action in the chat card menu. Docking moves the live chat DOM into the active pane as a special “Chat” card, hides the left shell, and expands the workspace to full width. Undocking removes the chat card reference, prunes empty panes, and returns the live chat DOM to the shell. Docking is a layout action and is undoable within the session. If the destination pane already exists and is narrower than 360px, docking maximizes that pane.
 - **Why:** Sometimes the chat and workspace need to share the same canvas; sometimes the user needs the full workspace. Reusing the live chat DOM preserves the conversation without duplicating message state.
-- **Consequences:** The chat card counts as a card while docked. Chat history remains memory-only. The docked chat is excluded from workspace autosave and `.appdeck` exports; reloading or importing returns chat to the shell. A docked chat card can be moved, minimized, and maximized through normal card/pane actions.
+- **Consequences:** The chat card counts as a card while docked. Chat history remains memory-only. The docked chat is excluded from workspace autosave and `.jory` exports; reloading or importing returns chat to the shell. A docked chat card can be moved, minimized, and maximized through normal card/pane actions.
 
 ## D-042 — Per-card minimize controls and state
 
@@ -414,7 +415,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 
 - **Date:** 2026-12-05
 - **Status:** Accepted
-- **Decision:** Accept these limitations: chat docking does not persist across reload and is intentionally excluded from IndexedDB autosave and `.appdeck` export; reloading or importing returns chat to the shell. Docking auto-maximizes only when an existing target pane is narrower than 360px. The chat/workspace ratio is stored in local browser storage rather than the workspace deck. The docked Chat card counts toward the workspace card total. Chat content and the docked chat card never enter exports, and chat remains ephemeral.
+- **Decision:** Accept these limitations: chat docking does not persist across reload and is intentionally excluded from IndexedDB autosave and `.jory` export; reloading or importing returns chat to the shell. Docking auto-maximizes only when an existing target pane is narrower than 360px. The chat/workspace ratio is stored in local browser storage rather than the workspace. The docked Chat card counts toward the workspace card total. Chat content and the docked chat card never enter exports, and chat remains ephemeral.
 - **Why:** Chat history is deliberately memory-only, and exporting a live chat card would leak conversation content or restore an empty, confusing card.
 - **Consequences:** Users who dock the chat will find it back on the left after a reload. The rest of the workspace layout persists without the Chat tab. Any future chat persistence or export support requires a new decision and security review.
 
@@ -424,14 +425,14 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Status:** Accepted
 - **Decision:** Default the workspace layout to full width, removing the previous 1240px centered cap. Add a “Full-width workspace” checkbox to the Layout popover; turning it off returns to the contained 1240px layout. Persist the non-secret preference in `localStorage`. The preference applies whenever the workspace is shown, but its effect is most visible when chat is docked and the workspace spans the screen.
 - **Why:** When chat is docked as a card, the workspace has the entire screen available; an arbitrary centered cap left large unused margins and made the layout feel bounded. A full-width default serves the layout, while the contained mode preserves the original centered composition for users who prefer it.
-- **Consequences:** The workspace width is a local UI preference and is not included in `.appdeck` exports. On narrow screens the layout already consumes the available width. Any change to the full-width behavior must preserve the contained alternative.
+- **Consequences:** The workspace width is a local UI preference and is not included in `.jory` exports. On narrow screens the layout already consumes the available width. Any change to the full-width behavior must preserve the contained alternative.
 
 ## D-045 — Minimized cards leave panes for a bottom tray
 
 - **Date:** 2026-12-05
 - **Status:** Accepted
 - **Amends:** D-042
-- **Decision:** Minimizing a card removes it from its pane entirely and places it in a dedicated bottom card tray. A pane is pruned if minimizing its last card leaves it empty. Tray chips show the card type and title; activating a chip restores the card to the active pane (or creates a pane if none exists) and activates its tab. The minimized-card list (`workspace.minimizedCards`) is the source of truth and is part of layout undo snapshots, IndexedDB autosave, and `.appdeck` export/import. Legacy cards saved with `collapsed: true` are migrated out of panes into the tray at load. Presets collect minimized cards along with pane and docked cards, redistribute them, and clear the tray.
+- **Decision:** Minimizing a card removes it from its pane entirely and places it in a dedicated bottom card tray. A pane is pruned if minimizing its last card leaves it empty. Tray chips show the card type and title; activating a chip restores the card to the active pane (or creates a pane if none exists) and activates its tab. The minimized-card list (`workspace.minimizedCards`) is the source of truth and is part of layout undo snapshots, IndexedDB autosave, and `.jory` export/import. Legacy cards saved with `collapsed: true` are migrated out of panes into the tray at load. Presets collect minimized cards along with pane and docked cards, redistribute them, and clear the tray.
 - **Why:** A minimized card should free its panel for other content instead of leaving an empty placeholder. The tray keeps every card recoverable while preserving the "cards do not occupy panels" promise.
 - **Consequences:** Minimized cards are not editable, renameable, or deletable until restored. Restoration goes to the active pane rather than the original pane. The tray is separate from the minimized-pane dock rail and is visible at the bottom of the workspace. The docked Chat card can also be minimized; it remains transient and is filtered from workspace persistence and export. Toasts are offset above visible trays.
 
@@ -442,6 +443,16 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Checkpoint the current layout, shell, chat docking, and card-tray work on `feature/layout` with a clean working tree. Add `README.md` and the repository-state section in `AGENTS.md` as the onboarding summary. Base the parked `feature/Chat`, `feature/Projects`, and `features/Global` branches on this checkpoint so future capabilities start from the same implementation. Do not push without an explicit request.
 - **Why:** A fresh chat/dev session should start from a reproducible commit, not an ambiguous working tree or branches based on the pre-layout code. The README and AGENTS state make the handoff legible.
 - **Consequences:** `main` remains the pre-layout checkpoint until an explicit merge is requested. The parked feature branches contain no feature work but share the layout baseline. The workspace-library/clean-start question remains the next architectural decision; see `README.md` and `AGENTS.md`.
+
+## D-047 — Jory-native workspace file naming and storage migration
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Amends:** D-036
+- **Decision:** Remove the borrowed external project’s naming from Jory’s workspace file, storage, and documentation. The workspace format is now `jory.workspace` with format version 1, and the export extension is `.jory`. UI actions are “Export workspace” and “Import”. The IndexedDB database version is 2 with the `workspaces` store. On upgrade, all legacy stores are enumerated and copied into `workspaces`, so the prior local workspace is preserved. The local loader tolerates the legacy stored payload shape, then autosaves it in the current format. Imported files must use the Jory format; older exported workspace files are not supported. Current code, UI, README, decisions, and changelog use Jory-native terminology.
+- **Why:** The workspace export and persistence belong to Jory, not a previous project. Removing the borrowed extension, format string, and terminology prevents product and maintenance confusion.
+- **Consequences:** This is a breaking file-format change in the 0.x series. Local workspaces migrate automatically, but previously exported files must be replaced by a current `.jory` export. The legacy IndexedDB stores may remain unused in the browser; new writes go only to `workspaces`. Any future format change needs a new version and migration decision.
+
 
 
 

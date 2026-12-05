@@ -9,7 +9,42 @@ Jory uses semver-style versioning for a single-file prototype:
 
 The newest entry appears first. Every iteration must add a dated entry and update `VERSION`. Version numbers 0.1.0 through 0.2.0 were assigned retroactively when the log was introduced; the work itself happened in the same build session on 2026-12-05.
 
-**Current version:** `0.6.1`
+**Current version:** `0.7.0`
+
+---
+
+## 0.7.0 — 2026-12-05 — Jory-native workspace files
+
+**Type:** Minor with a breaking file-format change in the 0.x prototype
+
+### Changed
+- Workspace exports now use the `jory.workspace` format version 1 and the `.jory` extension.
+- The Layout popover action is now “Export workspace”; the import picker accepts `.jory` and JSON.
+- IndexedDB storage now uses database version 2 and the `workspaces` store.
+- Current README, changelog, decisions, and AGENTS use Jory-native workspace terminology.
+
+### Added
+- One-time IndexedDB migration copies values from any legacy stores into `workspaces`.
+- The local loader accepts the legacy stored payload shape and rewrites it in the current format.
+- Validation of imported `.jory` files against the current format/version.
+
+### Removed
+- Borrowed external project naming from the current source, UI, storage, and documentation.
+- Support for importing legacy exported workspace files.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- A simulated legacy IndexedDB workspace migrated into `workspaces` and rendered correctly.
+- The migrated workspace autosaved as `jory.workspace` version 1.
+- Export produced `jory-workspace.jory`; import round-tripped its card.
+- No console errors.
+
+### Known limitations
+- Legacy exported workspace files cannot be imported; use a current `.jory` export.
+- Legacy IndexedDB stores may remain unused in the browser after migration.
+- `.jory` currently supports format version 1 only.
+
+**Decisions:** D-047.
 
 ---
 
@@ -40,7 +75,7 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 ### Added
 - A bottom card tray for minimized cards, separate from the minimized-pane dock rail.
 - Tray chips with card type, title, and restore affordance.
-- Persistence of minimized cards in the layout, undo snapshots, IndexedDB, and `.appdeck` files.
+- Persistence of minimized cards in the layout, undo snapshots, IndexedDB, and `.jory` files.
 - Migration of legacy `collapsed: true` cards from panes into the tray on load.
 
 ### Changed
@@ -51,7 +86,7 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 - Toasts shift above visible card/pane trays so they do not obscure tray chips.
 
 ### Persistence and privacy
-- Normal minimized cards persist in the workspace deck and exported `.appdeck`.
+- Normal minimized cards persist in the workspace and exported `.jory`.
 - The transient Chat card is filtered from persistence and exports even when minimized.
 - Chat content and chat docking remain session-only.
 
@@ -84,7 +119,7 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 - The Layout popover scrolls when its content exceeds the viewport height.
 
 ### Persistence
-- The workspace width preference is stored in `localStorage` as a non-secret UI preference and is not included in `.appdeck` exports.
+- The workspace width preference is stored in `localStorage` as a non-secret UI preference and is not included in `.jory` exports.
 - Chat docking and chat content remain session-only and excluded from workspace persistence.
 
 ### Verified
@@ -117,12 +152,12 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 ### Persistence and privacy
 - The chat/workspace ratio persists in `localStorage` as a non-secret UI preference.
-- The docked Chat card and chat content are excluded from IndexedDB autosave and `.appdeck` export. Reload/import returns chat to the shell.
+- The docked Chat card and chat content are excluded from IndexedDB autosave and `.jory` export. Reload/import returns chat to the shell.
 - Workspace content remains locally autosaved and unencrypted; the API-key vault is unchanged.
 
 ### Verified
 - Inline JavaScript passes `node --check`.
-- Headless Chromium tests covered shell divider keyboard and pointer resize, ratio persistence, chat dock/undock from empty and populated workspaces, dock undo/redo, exported-deck chat exclusion, per-card minimize/restore, and mobile docked chat.
+- Headless Chromium tests covered shell divider keyboard and pointer resize, ratio persistence, chat dock/undock from empty and populated workspaces, dock undo/redo, exported workspace chat exclusion, per-card minimize/restore, and mobile docked chat.
 - No new external dependencies; the CSP remains unchanged.
 
 ### Known limitations
@@ -149,7 +184,7 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 - Junction handles where dividers cross, including a unified four-pane handle that adjusts the shared crossing.
 - Click-to-activate tabs, double-click maximize, right-click/Shift+F10 card menus, F2 rename, pane minimize to dock chips, and pane maximize/restore.
 - Layout undo/redo with 30 snapshots and Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z, and Ctrl/Cmd+Y shortcuts.
-- IndexedDB workspace autosave and `.appdeck` export/import, including ID remapping and validation.
+- IndexedDB workspace autosave and `.jory` export/import, including ID remapping and validation.
 - Toast feedback with Undo actions.
 - ARIA tab, pane, separator, menu, and dialog semantics; focus traps; focus restoration; and reduced-motion handling for the new controls.
 
@@ -162,13 +197,13 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 ### Persistence and privacy
 - Workspace layout and card content autosave locally in IndexedDB. Chat remains memory-only.
-- Exported `.appdeck` files contain workspace content. Neither IndexedDB workspace data nor exports are encrypted; do not put secrets in cards.
+- Exported `.jory` files contain workspace content. Neither IndexedDB workspace data nor exports are encrypted; do not put secrets in cards.
 - API-key storage remains unchanged: memory, optional tab-scoped session storage, or an AES-GCM encrypted device vault.
 - No new external dependencies; the CSP remains unchanged.
 
 ### Verified
 - Inline JavaScript passes `node --check`.
-- Headless Chromium tests passed at 1440×960 and 390×844 for load/restore, presets, divider keyboard resize, junction keyboard adjustment, minimize/dock/restore, maximize/restore, context menu, Move dialog, tab drag-and-drop, delete/undo, undo/redo, content autosave reload, invalid import handling, and `.appdeck` export/import.
+- Headless Chromium tests passed at 1440×960 and 390×844 for load/restore, presets, divider keyboard resize, junction keyboard adjustment, minimize/dock/restore, maximize/restore, context menu, Move dialog, tab drag-and-drop, delete/undo, undo/redo, content autosave reload, invalid import handling, and `.jory` export/import.
 - A mocked OpenRouter response verified that conversational text stays in chat while tagged note and checklist content becomes cards in the active pane.
 - The layout was tested against a seeded local workspace; no live OpenRouter request was made.
 
@@ -179,7 +214,7 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 - Restoring a docked pane appends it at the root rather than its original position.
 - Workspace autosave is local, unencrypted browser storage.
 - Chat history does not persist, and the model is not given restored workspace context.
-- `.appdeck` import supports version 1 only.
+- `.jory` import supports version 1 only.
 
 **Decisions:** D-028 through D-039.
 

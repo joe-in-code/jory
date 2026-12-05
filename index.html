@@ -2205,7 +2205,7 @@
       <div class="popover-foot">
         <button class="popover-action" id="exportBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
-          <span>Export .appdeck</span>
+          <span>Export workspace</span>
         </button>
         <button class="popover-action" id="importBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 19h16"/></svg>
@@ -2240,7 +2240,7 @@
   </section>
 </div>
 
-<input id="importFile" type="file" accept=".appdeck,application/json" hidden>
+<input id="importFile" type="file" accept=".jory,application/json" hidden>
 
 <div class="context-menu" id="cardMenu" role="menu" aria-label="Card actions" hidden>
   <button class="menu-item" type="button" data-action="move" role="menuitem">Move to…</button>
@@ -5590,7 +5590,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     closeMoveDialog(false);
   }
 
-  const WORKSPACE_DB = { name: 'jory-workspace', version: 1, store: 'decks', key: 'current' };
+  const WORKSPACE_DB = { name: 'jory-workspace', version: 2, store: 'workspaces', key: 'current' };
 
   function openWorkspaceDb() {
     return new Promise((resolve, reject) => {
@@ -5601,14 +5601,30 @@ Keep chat text under about 180 words, excluding panel content.`;
       const request = indexedDB.open(WORKSPACE_DB.name, WORKSPACE_DB.version);
       request.onupgradeneeded = () => {
         const db = request.result;
+        const tx = request.transaction;
+        const legacyStores = Array.from(db.objectStoreNames).filter(name => name !== WORKSPACE_DB.store);
         if (!db.objectStoreNames.contains(WORKSPACE_DB.store)) db.createObjectStore(WORKSPACE_DB.store);
+        if (!legacyStores.length) return;
+        const target = tx.objectStore(WORKSPACE_DB.store);
+        legacyStores.forEach(storeName => {
+          const source = tx.objectStore(storeName);
+          const keysRequest = source.getAllKeys();
+          keysRequest.onsuccess = () => {
+            keysRequest.result.forEach(key => {
+              const valueRequest = source.get(key);
+              valueRequest.onsuccess = () => {
+                if (valueRequest.result !== undefined) target.put(valueRequest.result, WORKSPACE_DB.key);
+              };
+            });
+          };
+        });
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error('Could not open workspace storage.'));
     });
   }
 
-  async function readSavedDeck() {
+  async function readSavedWorkspace() {
     const db = await openWorkspaceDb();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(WORKSPACE_DB.store, 'readonly');
@@ -5619,11 +5635,11 @@ Keep chat text under about 180 words, excluding panel content.`;
     });
   }
 
-  async function writeSavedDeck(deck) {
+  async function writeSavedWorkspace(workspaceFile) {
     const db = await openWorkspaceDb();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(WORKSPACE_DB.store, 'readwrite');
-      tx.objectStore(WORKSPACE_DB.store).put(deck, WORKSPACE_DB.key);
+      tx.objectStore(WORKSPACE_DB.store).put(workspaceFile, WORKSPACE_DB.key);
       tx.oncomplete = () => {
         db.close();
         resolve();
@@ -5646,7 +5662,7 @@ Keep chat text under about 180 words, excluding panel content.`;
   async function saveWorkspaceNow() {
     if (!workspaceReady) return;
     try {
-      await writeSavedDeck(buildDeck());
+      await writeSavedWorkspace(buildWorkspaceFile());
     } catch (error) {
       /* Browsers can disable IndexedDB; the workspace still works in memory. */
     }
@@ -5727,7 +5743,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     return layout;
   }
 
-  function buildDeck() {
+  function buildWorkspaceFile() {
     const layout = stripTransientCards(JSON.parse(JSON.stringify(state.workspace)));
     const referenced = collectLayoutCardIds(layout);
     const cards = {};
@@ -5740,7 +5756,7 @@ Keep chat text under about 180 words, excluding panel content.`;
       cards[cardId] = data;
     });
     return {
-      format: 'jory.appdeck',
+      format: 'jory.workspace',
       version: 1,
       exportedAt: new Date().toISOString(),
       layout,
@@ -5748,12 +5764,13 @@ Keep chat text under about 180 words, excluding panel content.`;
     };
   }
 
-  function prepareDeck(raw) {
-    if (!raw || raw.format !== 'jory.appdeck' || raw.version !== 1) {
-      throw new Error('Unsupported workspace file.');
-    }
-    if (!raw.layout || typeof raw.layout !== 'object' || !raw.cards || typeof raw.cards !== 'object') {
+  function prepareWorkspaceFile(raw, options) {
+    const local = !!(options && options.local);
+    if (!raw || typeof raw !== 'object' || !raw.layout || typeof raw.layout !== 'object' || !raw.cards || typeof raw.cards !== 'object') {
       throw new Error('Invalid workspace file.');
+    }
+    if (!local && (raw.format !== 'jory.workspace' || raw.version !== 1)) {
+      throw new Error('Unsupported workspace file.');
     }
 
     const cardMap = new Map();
@@ -5907,7 +5924,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     };
   }
 
-  function commitPreparedDeck(prepared, options) {
+  function commitPreparedWorkspace(prepared, options) {
     Object.keys(prepared.cardData).forEach(cardId => {
       const data = prepared.cardData[cardId];
       createCardRecord(data, { id: cardId, collapsed: !!data.collapsed });
@@ -5920,11 +5937,11 @@ Keep chat text under about 180 words, excluding panel content.`;
   async function initWorkspace() {
     let saved = null;
     try {
-      saved = await readSavedDeck();
+      saved = await readSavedWorkspace();
     } catch (error) {}
     if (saved && Object.keys(state.cards).length === 0) {
       try {
-        commitPreparedDeck(prepareDeck(saved), { save: false });
+        commitPreparedWorkspace(prepareWorkspaceFile(saved, { local: true }), { save: false });
       } catch (error) {}
     }
     workspaceReady = true;
@@ -5934,12 +5951,12 @@ Keep chat text under about 180 words, excluding panel content.`;
 
   function exportWorkspace() {
     try {
-      const deck = buildDeck();
-      const blob = new Blob([JSON.stringify(deck, null, 2)], { type: 'application/json' });
+      const workspaceFile = buildWorkspaceFile();
+      const blob = new Blob([JSON.stringify(workspaceFile, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'jory-workspace.appdeck';
+      link.download = 'jory-workspace.jory';
       document.body.append(link);
       link.click();
       link.remove();
@@ -5957,15 +5974,15 @@ Keep chat text under about 180 words, excluding panel content.`;
       if (file.size > 8 * 1024 * 1024) throw new Error('File too large');
       const text = await file.text();
       const raw = JSON.parse(text);
-      const prepared = prepareDeck(raw);
+      const prepared = prepareWorkspaceFile(raw);
       pushHistory('Import workspace');
-      commitPreparedDeck(prepared);
+      commitPreparedWorkspace(prepared);
       closeLayoutPopover(false);
       showToast('Workspace imported', 'Undo', undoLayout);
       focusWorkspace();
     } catch (error) {
       closeLayoutPopover(false);
-      showToast('That .appdeck file could not be imported');
+      showToast('That workspace file could not be imported');
     }
   }
 

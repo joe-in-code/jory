@@ -20,7 +20,7 @@ Jory is a single-file, dark-mode AI companion prototype. It begins as a conversa
 
 ## Open architectural question
 
-Starting clean while retaining saved workspaces should use a workspace library with decks keyed by ID, a last-active deck ID, and a cold-start chooser (continue / start clean / library). “Start clean” must create a new deck without overwriting old ones. This is not implemented; see `README.md`.
+Starting clean while retaining saved workspaces should use a workspace library with workspaces keyed by ID, a last-active workspace ID, and a cold-start chooser (continue / start clean / library). “Start clean” must create a new workspace without overwriting old ones. This is not implemented; see `README.md`.
 
 ## Persistent project memory — mandatory
 
@@ -66,8 +66,8 @@ Use semver-style versions:
 - Preserve the dark-only premium visual language, responsive shell, and accessible keyboard behavior. Layout controls stay hidden until the workspace has content.
 - The empty-state and first-screen experience must stay simple; layout chrome is progressive disclosure, not a permanent control panel.
 - The outer chat/workspace boundary is resizable with a keyboard-accessible divider. The ratio is a non-secret local preference; keep minimum widths for both panes.
-- The workspace has a full-width default and a contained alternative. Expose the choice in the Layout popover and persist it as a non-secret local preference; it is not part of `.appdeck`.
-- The chat may be docked into the workspace as a transient “Chat” card and undocked back to the shell. Docking is undoable within the session but is not persisted; chat content never enters IndexedDB or `.appdeck` exports.
+- The workspace has a full-width default and a contained alternative. Expose the choice in the Layout popover and persist it as a non-secret local preference; it is not part of `.jory`.
+- The chat may be docked into the workspace as a transient “Chat” card and undocked back to the shell. Docking is undoable within the session but is not persisted; chat content never enters IndexedDB or `.jory` exports.
 - Minimizing a card removes it from its pane and places it in the bottom card tray. Minimized cards must not occupy a panel. Restore returns the card to the active pane (or a newly created pane) and activates its tab.
 - Every card can be minimized independently from its pane. Keep per-card minimized state (`workspace.minimizedCards`) distinct from pane minimization (`workspace.docked`).
 
@@ -81,10 +81,12 @@ Use semver-style versions:
 - Divider and junction drags update ratios live without rebuilding card DOM. Clamp ratios against a minimum pane size.
 - A unified junction handle is used when both children of a split are perpendicular splits with matching ratios. It adjusts the shared crossing.
 - Minimized panes become dock chips and retain their cards. Maximized panes hide the tree but never destroy it.
-- Cards minimize independently by leaving the pane for the bottom card tray; they can be restored from a tray chip. The tray state is part of the layout, undo snapshots, autosave, and `.appdeck` portability.
+- Cards minimize independently by leaving the pane for the bottom card tray; they can be restored from a tray chip. The tray state is part of the layout, undo snapshots, autosave, and `.jory` portability.
 - Layout undo snapshots the tree, pane assignments, minimized cards, and docked panes. Do not remove card content from memory when a card leaves the visible layout; restore it on undo.
 - The docked chat is a transient card. Filter it out of workspace serialization and export, including when it is minimized to the tray, and restore the chat shell on reload/import. 
-- Autosave the workspace deck to IndexedDB and support `.appdeck` export/import. Treat imported files as untrusted; validate and remap IDs before committing.
+- Autosave the workspace to IndexedDB and support `.jory` export/import. Treat imported files as untrusted; validate and remap IDs before committing.
+- The workspace file format is `jory.workspace` and the export extension is `.jory`. The IndexedDB store is `workspaces`; legacy local stores are migrated once during the database upgrade. Imported files must use the Jory format; older exported workspace files are not supported.
+- Keep file, storage, and UI naming Jory-native. Do not reintroduce borrowed external project naming.
 
 ## AI and request rules
 
@@ -102,9 +104,9 @@ Use semver-style versions:
   - optional tab-scoped `sessionStorage`;
   - optional encrypted `localStorage` vault using AES-GCM 256, PBKDF2-SHA256 (310,000 iterations), random salt/IV.
 - Never store the passphrase or a plaintext key in persistent storage.
-- Workspace content is autosaved locally in IndexedDB and included in exported `.appdeck` files; it is not encrypted. Chat history stays in memory. Do not put secrets in workspace cards.
+- Workspace content is autosaved locally in IndexedDB and included in exported `.jory` files; it is not encrypted. Chat history stays in memory. Do not put secrets in workspace cards.
 - The docked Chat card is transient and must be excluded from workspace autosave and export. 
-- Treat imported `.appdeck` content as untrusted: validate its shape, remap IDs, and render values with `textContent`.
+- Treat imported `.jory` content as untrusted: validate its shape, remap IDs, and render values with `textContent`.
 - Keep the CSP restrictive: connections only to OpenRouter, no third-party scripts, no external assets.
 - Render untrusted content with `textContent`; do not introduce HTML injection. Image URLs must be HTTP(S).
 - The connect sheet must keep the key masked by default and clear the input after saving or closing.
@@ -117,7 +119,8 @@ Use semver-style versions:
   - run `node --check` on the extracted JavaScript.
 - Confirm `DECISIONS.md`, `CHANGELOG.md`, and `VERSION` agree with the current implementation.
 - If a real browser is available, smoke-test: connect sheet, key save/unlock/forget, first-message pending flow, a chat-only prompt, a structured prompt that creates cards, and an API failure.
-- For layout work, also test: drag with all five zones, keyboard Move, each preset, divider drag/keyboard/double-click, junction drag/keyboard/double-click, tab activation/maximize, pane minimize/restore, undo/redo, autosave reload, and `.appdeck` export/import at desktop and mobile widths.
+- For layout work, also test: drag with all five zones, keyboard Move, each preset, divider drag/keyboard/double-click, junction drag/keyboard/double-click, tab activation/maximize, pane minimize/restore, undo/redo, autosave reload, and `.jory` export/import at desktop and mobile widths.
 - Also test the chat/workspace divider (drag/keyboard/double-click), chat dock/undock and its transient persistence behavior, per-card minimize to the tray and restore, migration of legacy collapsed cards, mobile docked chat, and the full-width/contained workspace toggle including reload persistence.
+- Test the workspace storage upgrade: a legacy local workspace must migrate into `workspaces`, reload correctly, and be rewritten in the `jory.workspace` format. `.jory` export/import must round-trip.
 - Use a local HTTP server rather than `file://` when testing IndexedDB persistence and CSP behavior.
 - If browser testing is unavailable, record that limitation in the changelog and decision log.
