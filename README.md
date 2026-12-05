@@ -1,8 +1,8 @@
 # Jory
 
-Jory is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual workspace cards.
+Jory is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual project cards.
 
-**Current version:** `0.7.0`
+**Current version:** `0.8.0`
 
 ## Run
 
@@ -19,24 +19,39 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 ## Current capabilities
 
 - Conversation-first chat with a simulated thinking state and OpenRouter Chat Completions.
-- Automatic workspace cards from model tags: note, checklist, tasks, table, and image.
-- Recursive split-pane workspace with cards as pane tabs.
+- Automatic project cards from model tags: note, checklist, tasks, table, and image.
+- Multiple projects as tabs, with new project, rename, save, delete, and switch actions.
+- Recursive split-pane project layout with cards as pane tabs.
 - Five-zone drag-and-drop plus a keyboard Move to… dialog.
 - Focus, Duo, Studio, Quad, and Columns presets.
 - Divider and junction controls with keyboard, pointer, and double-click support.
 - Pane tabs, maximize/restore, pane minimize to dock chips, and per-card minimize to a bottom card tray.
-- Layout undo/redo, local IndexedDB autosave, and `.jory` export/import (`jory.workspace` format).
-- Resizable chat/workspace shell boundary with a persisted local ratio.
-- Dock/Undock chat as a transient workspace card.
-- Full-width workspace default with a contained option in the Layout popover.
+- Layout undo/redo, per-project IndexedDB autosave, and `.jory` project export/import.
+- Explicit `Ctrl/Cmd+S` project save alongside the autosave debounce.
+- Resizable chat/project shell boundary with a persisted local ratio.
+- Dock/Undock chat as a transient project card.
+- Full-width project layout default with a contained option in the Layout popover.
+
+## Project model
+
+- A **project** is an independent saved layout and card set. Projects are shown as tabs in the project bar.
+- Project tabs support click-to-switch, double-click or F2 rename, and a close control. The project actions menu adds Save, Rename, Export, Import, and Delete.
+- New and imported projects are added as new tabs; importing never replaces the active project.
+- Project names are unique. A duplicate name receives a numeric suffix.
+- Each project autosaves to IndexedDB and keeps its own cards, layout, undo-independent saved state, and active pane.
+- The last project cannot be deleted.
+- The prior single-workspace autosave migrates into a project named “My project” on first load.
 
 ## Security and persistence
 
 - API keys are never committed or logged. Storage is memory by default, optional tab-scoped session storage, or an optional AES-GCM encrypted device vault with a passphrase.
 - Requests go directly from the browser to OpenRouter. There is no Jory server.
 - Chat and chat docking are session-only.
-- Workspace cards and layout autosave to local IndexedDB and are included in `.jory` exports. This content is not encrypted; do not put secrets in cards.
-- The docked Chat card and chat content are excluded from workspace persistence and exports.
+- Each project autosaves locally in the `jory-projects` IndexedDB database. The active project ID is also local. Project content is included in `.jory` exports and is not encrypted; do not put secrets in cards.
+- The legacy `jory-workspace` database is read once for migration and left intact. New writes go only to `jory-projects`.
+- Exports use the `jory.project` format version 2. Legacy Jory `jory.workspace` version 1 files remain importable.
+- The docked Chat card and chat content are excluded from project persistence and exports.
+- Imported projects are validated and ID-remapped before rendering; values render with `textContent`.
 - CSP restricts connections to OpenRouter and blocks third-party scripts.
 
 ## Repository memory
@@ -52,40 +67,28 @@ Every iteration must update the decision log, changelog, and version.
 
 ## Branch map
 
-- `feature/layout` — current checkpoint. Contains the layout, shell, chat docking, card tray, and handoff documentation.
+- `feature/Projects` — current project-work branch. Contains the project tabs, project library, rename/save/delete, and `.jory` project import/export work.
+- `feature/layout` — layout checkpoint, and the base for the project work.
 - `feature/Chat` — parked on the layout checkpoint. No feature work yet.
-- `feature/Projects` — parked on the layout checkpoint. No feature work yet.
 - `features/Global` — parked on the layout checkpoint. No feature work yet.
 - `main` — pre-layout checkpoint.
 
-The parked branches intentionally contain no additional commits. Start new capability work from the layout checkpoint.
-
 ## Known limitations
 
-- Undo is layout-scoped, not text-edit-scoped.
+- Chat history is global to the session, not stored per project. Switching projects does not clear or branch the conversation.
+- The model is not given the active project or restored card content as context.
+- Project tabs cannot be reordered or dragged.
+- Project deletion is confirmed through a short-lived toast action rather than a modal.
+- If IndexedDB is unavailable, the initial project works in memory but creating additional projects may fail.
+- Undo is layout-scoped, not text-edit-scoped, and resets when switching projects.
 - Minimized cards restore to the active pane rather than their original pane.
 - Tabs cannot be reordered inside a pane.
 - Chat docking is not persisted; reload returns chat to the side.
-- Workspace autosave is local and unencrypted.
-- The model is not given restored workspace content as context.
-- `.jory` currently supports format version 1 only.
-- Workspace files exported before 0.7 use a retired format and are not importable; local IndexedDB workspaces migrate automatically.
-- The live OpenRouter path is not exercised by automated tests; a mocked response verifies the parsing and layout path.
-
-## Open design question
-
-Clean start versus saved state should be handled with a **workspace library**, not a single overwritten autosave slot:
-
-- Store workspaces by ID with a name and timestamp.
-- Keep a last-active workspace ID for a “Continue previous workspace” action.
-- Cold start shows a small choice: continue, start clean, or open the library.
-- “Start clean” creates a new workspace without deleting the old one.
-- Chat remains ephemeral; only workspaces persist.
-
-This is not implemented yet. It is the recommended next architectural step.
+- Project content is local and unencrypted.
+- The live OpenRouter path is not exercised by automated tests.
 
 ## Verification
 
 - Extract the inline script and run `node --check`.
-- Headless Chromium has covered desktop and mobile layout flows, chat docking, card minimization/tray behavior, undo/redo, autosave reload, and `.jory` round trips.
+- Headless Chromium has covered project creation, rename and duplicate-name handling, tab switching, project-specific content, autosave and reload, active-project restore, project-menu save, `.jory` export, modern import, legacy `jory.workspace` import, deletion, and the last-project guard at desktop width.
 - Use a real browser and a valid OpenRouter key for final live API smoke testing.

@@ -9,7 +9,50 @@ Jory uses semver-style versioning for a single-file prototype:
 
 The newest entry appears first. Every iteration must add a dated entry and update `VERSION`. Version numbers 0.1.0 through 0.2.0 were assigned retroactively when the log was introduced; the work itself happened in the same build session on 2026-12-05.
 
-**Current version:** `0.7.0`
+**Current version:** `0.8.0`
+
+---
+
+## 0.8.0 — 2026-12-05 — Projects with tabs and a project library
+
+**Type:** Minor with a storage and file-format change in the 0.x prototype
+
+### Added
+- Project tabs in the workspace header: one tab per project, with click-to-switch, double-click or F2 rename, and a close control.
+- New project action that creates an empty project without overwriting the current one.
+- Project actions menu with Save project, Rename project, Export project, Import project, and Delete project.
+- Explicit save with `Ctrl/Cmd+S`; autosave still runs on a short debounce and on page hide.
+- Unique project names: new, imported, and renamed projects receive a numeric suffix when a name is already in use.
+- Keyboard support for project tabs: arrow keys move between projects, F2 renames, and Shift+F10 or the Context Menu key opens project actions.
+- A project library in IndexedDB: projects are stored by random project ID, with a persisted active project ID.
+- One-time migration of the previous single-workspace autosave into a project named “My project”.
+
+### Changed
+- User-facing “workspace” language is now “project”: the header, hero, layout actions, exports, imports, toasts, and system prompt.
+- Project exports use the `jory.project` format version 2 and include the project name. The `.jory` extension is unchanged.
+- Importing a project now creates and activates a new project instead of replacing the current layout.
+- Legacy Jory `jory.workspace` version 1 files remain importable and are normalized into the current project format.
+- The project bar stays visible and scrolls horizontally on narrow screens; the layout popover is positioned below it.
+
+### Persistence and privacy
+- Each project autosaves independently in the `jory-projects` database. The legacy `jory-workspace` database is read once for migration and left intact.
+- Project content, including imported projects, is stored locally and unencrypted. Chat history and chat docking remain session-only.
+- Imported project files are treated as untrusted: shape, card types, and IDs are validated and remapped before rendering.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium at desktop width covered project creation, rename, duplicate-name suffixing, tab switching, project-specific card content, autosave and reload, active-project restore, project menu save, `.jory` export, modern import, legacy `jory.workspace` import, deletion, and the last-project guard.
+- Switching away from and back to a project preserved independently edited card content.
+- No new external dependencies; the CSP is unchanged.
+
+### Known limitations
+- Chat history is global to the session, not stored per project. Switching projects does not clear or branch the conversation.
+- The model is not given the active project or its cards as context.
+- Project tabs cannot be reordered or dragged.
+- Project deletion is confirmed through a short-lived toast action rather than a modal.
+- If IndexedDB is unavailable, the initial project works in memory but creating additional projects may fail.
+
+**Decisions:** D-048 through D-051.
 
 ---
 
