@@ -11,7 +11,104 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.16.0`
+**Current version:** `0.19.0`
+
+---
+
+## 0.19.0 - 2026-12-06 - Four atomic spaces, menu stack, personalities, and launcher polish
+
+**Type:** Minor
+
+### Added
+- Projects and Workspace are now separate atomic panes. Projects is the vertical project library with search, new-project, and project actions; Workspace is the editable card surface with its own header, focus label, count, layout controls, and Clear action.
+- A menu-stack button replaces the brand-mark icon at the left of the Jory name. It contains OpenRouter connection status and Connect/Settings, plus a Personality selector.
+- Built-in personalities: Balanced, Coach, Strategist, Muse, and Minimalist. The choice persists as `companion.personality.v1` and is appended to the system prompt.
+- A visible Clear action in the Workspace header.
+
+### Changed
+- The shell now has four atomic panes: Chat, Conversations, Projects, and Workspace. Each can collapse to a rail, dock left/right/top/bottom, and be dragged to a snap zone. The third divider resizes the Projects column; the chat/workspace and conversation dividers keep their resize behavior.
+- The Hello mode row is spaced lower and made more pronounced. Labels/order are now Chat, Create, Learn, Research, Work, and the starter prompts sit lower.
+- Work replaces the former Project mode label and filters the project-oriented prompts.
+- The Workspace header hides the decorative Auto-organized meta when the pane is narrow.
+- Clear in the Workspace uses the existing save, archive, fresh-project, and Hello reload flow.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered four-pane rendering, Projects/Workspace separation, the new mode labels and Work filtering, the menu stack, personality persistence and system-prompt injection, Workspace Clear save/reload/archive, workspace Dock top row layout, Projects Dock right column layout, Projects collapse/expand, and a clean console.
+- Regression checks passed for card creation, focused-card suggestions, companion naming, pane hover/dock/search/disk flows, and conversation restore.
+
+### Known limitations
+- Conversation-owned workspace content is still not separate from project content; Workspace follows the active project.
+- Four panes are tight on mid-size desktop widths; collapse or dock panes to make room.
+- Row layout uses fixed relative weights and does not expose draggable dividers.
+- Personalities change the system prompt only; they do not alter card formats or storage.
+
+**Decisions:** D-089 through D-091.
+
+---
+
+## 0.18.0 - 2026-12-06 - Atomic pane handles, snap docking, search, and disk projects
+
+**Type:** Minor
+
+### Added
+- Small atomic-tile handles in each pane header. Hovering or focusing a handle opens Collapse, Dock left, Dock right, Dock top, and Dock bottom.
+- Drag docking: drag a handle to a left, right, top, or bottom snap zone. Left/right creates a column layout with the pane at that end; top/bottom creates a row layout with the pane at that end.
+- Chat message search with a match count, plus project-bar search that filters project tabs and workspace card tabs.
+- Open from disk and Save to disk project actions using the File System Access API. Linked projects write to the selected file on autosave when permission is already granted.
+- Download card in the card menu for a Markdown copy of an individual non-chat card.
+
+### Changed
+- Pane menus now open on hover as well as click and keyboard focus.
+- Row layout gives chat more height than conversations and projects and hides the redundant hero connect hint.
+- Collapsing a pane in row layout returns to the column layout so collapsed rails cannot distort the row grid.
+- Disk save/open falls back to the existing export/import flow when the File System Access API is unavailable.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered hover pane menus, Dock top row mode, Dock right column mode, pointer drag-snap to the left edge, the snap overlay, chat search match/no-match counts, project/card title filtering, a stubbed disk save writing a valid project file, disk open creating a new project, and a clean console.
+- Regression checks passed for the three-pane shell, conversation archive, clear workspace, guided card creation, focused-card suggestions, and companion naming.
+
+### Known limitations
+- Drag docking is disabled on narrow viewports; use the hover/click menu there.
+- Row layout uses fixed relative row weights and does not expose dividers.
+- Disk autosave cannot request permission; it writes only while the linked handle still has read/write permission.
+- Conversation-owned cards and save-to-project promotion are not implemented yet; cards belong to the active project and can be downloaded individually.
+
+**Decisions:** D-086 through D-088.
+
+---
+
+## 0.17.0 - 2026-12-06 - Conversations pane, dockable panes, and a fresh-start launcher
+
+**Type:** Minor
+
+### Added
+- A Conversations pane between chat and projects. It lists local conversation summaries newest-first, searches titles and summaries, and restores a text-only transcript into chat when selected.
+- Collapse-to-rail and Dock left/right controls for Chat, Conversations, and Projects. Pane order, collapsed state, and conversation width persist locally.
+- A Recent inputs popover in the chat header with the last 20 user inputs; clicking an item restores it to the composer.
+- Clear workspace in the project menu and the Conversations pane. It archives the conversation, saves the project, starts a fresh empty project when needed, and returns to Hello.
+- A Hello launcher with the spark mark beside the heading, the Chat / Create / Learn / Project / Research mode row, and six starter prompts including Plan a trip and Reflect.
+
+### Changed
+- The desktop shell is now three panes with two resizable dividers. A divider involving Conversations resizes that pane; a chat/project divider keeps the adaptive ratio.
+- The mobile shell stacks chat, conversations, and projects vertically and keeps the same order and collapse state.
+- The starter prompt fallback, system prompt, and empty-state tip use the new labels. Reflect maps to a reflection note.
+- Mode chips filter the prompt row; selecting the active mode again shows all prompts.
+- Clear workspace does not delete the old project or its saved cards; it leaves it in the library.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered the three-pane render, six starter prompts, mode filtering, a mocked structured reply, conversation summary creation and search, recent-input reuse, chat collapse/expand, project Dock left, chat Dock right, Clear workspace save-and-reload, archived conversation restore after reload, chat dock/undock, conversation and project collapse, and a clean console.
+- Regression checks passed for the guided card creator, edge add controls, focused-card suggestions, and the customizable companion name.
+
+### Known limitations
+- Conversation archives are local and unencrypted and store text only; attachments and focus context are not included.
+- Restoring a conversation restores chat text but does not recreate the project cards that were created during it.
+- Clear workspace reloads the page to rebuild the Hello screen cleanly.
+- Quota pressure trims older conversation records instead of failing silently.
+
+**Decisions:** D-083 through D-085.
 
 ---
 

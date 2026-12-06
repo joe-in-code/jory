@@ -8,7 +8,7 @@ Jory is a single-file, dark-mode AI companion prototype. It begins as a conversa
 - **AI layer:** OpenRouter Chat Completions with a user-supplied API key (BYOK).
 - **Default model:** `openai/gpt-4o-mini`; any OpenRouter model ID can be entered in the connect sheet.
 - **Current version:** see `VERSION`.
-- **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Jory server. The optional encrypted API-key vault, non-secret model preference, companion name, chat/project split ratio, and full-width project preference may also persist. Attachments are sent only to OpenRouter with the current request.
+- **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Jory server. The optional encrypted API-key vault, non-secret model preference, companion name, personality, chat/project split ratio, shell layout, and full-width project preference may also persist. Attachments are sent only to OpenRouter with the current request.
 
 ## Repository state — handoff
 
@@ -80,6 +80,13 @@ Use semver-style versions:
 
 ## Project layout invariants
 
+- The outer shell has four atomic panes: Chat, Conversations, Projects, and Workspace. Each pane exposes an atomic-tile handle with hover/focus actions (Collapse, Dock left/right/top/bottom) and drag-snap docking to the shell edges. Persist pane order, collapsed state, layout mode, conversation width, and projects width locally as non-secret preferences. Atomic panes never overlap or nest; the shell is a single column or row.
+- Projects is the project library pane: project search, new-project action, project menu, and a vertical project list. Workspace is the editable card surface: active-project focus label, card count, undo/redo/restore, Layout, Clear, and the card layout/tray. Do not merge the two back into one pane.
+- Dividers resize adjacent panes. A divider between chat and projects adjusts the adaptive chat/project ratio; a divider involving conversations adjusts the conversation pane width. Do not leave a draggable divider beside a collapsed pane.
+- The chat panel exposes a Recent inputs popover backed by the last 20 user inputs. The Conversations pane lists searchable local conversation summaries and restores text-only transcripts into chat without altering the active project.
+- Chat exposes a message search that filters rendered messages and reports a count. The project bar exposes a search that filters project tabs and workspace card tabs by title.
+- Projects can open from and save to the host OS file system with the File System Access API. Keep IndexedDB as the local library and fallback, link the file handle per project, and write autosaves only when read/write permission is already granted. Any non-chat card can be downloaded as Markdown from its card menu.
+- Clear workspace archives the conversation, saves the active project, creates a fresh empty project when the current workspace has cards, and reloads to the Hello screen. It must not delete the old project from the library.
 - The layout state is the source of truth: root split tree, pane map, docked pane IDs, maximized pane ID, and active pane ID. Cards are stored by ID and referenced from panes.
 - Render panes and tabs from that state. Reuse existing card DOM nodes when re-rendering so typed content survives structural changes.
 - Keep layout operations lossless: collect all referenced cards (including docked panes) before applying presets; verify the card set is unchanged.
@@ -108,7 +115,10 @@ Use semver-style versions:
 ## AI and request rules
 
 - The system prompt in `index.html` defines voice, content routing, panel formats, and output constraints. Read it before changing model behavior.
-- The five start-screen prompts (“Plan my week,” “Organize a project,” “Take meeting notes,” “Plan a camping trip,” “Brainstorm ideas”) must always create at least one card. Keep the system-prompt rule and the client fallback in `sendMessage` in sync.
+- The six start-screen prompts (“Plan my week,” “Organize my project,” “Take meeting notes,” “Plan a trip,” “Brainstorm ideas,” “Reflect”) must always create at least one card. Keep the system-prompt rule and the client fallback in `sendMessage` in sync.
+- The Hello launcher places the spark mark beside the “Hello” heading, then the question, the Chat / Create / Learn / Research / Work mode row, and the six prompts. The mode row sits lower and reads as primary navigation; the six prompts sit lower still. Selecting a mode filters the prompts; selecting it again shows all.
+- The Jory menu stack replaces the brand-mark icon at the left of the name. It holds OpenRouter status and Connect/Settings plus the built-in personality selector. Personalities are Balanced (default), Coach, Strategist, Muse, and Minimalist; persist the choice as `companion.personality.v1` and append its instruction to the system prompt.
+- The Workspace header exposes a visible Clear action that saves the project, archives the conversation, creates a fresh empty project when needed, and returns to Hello.
 - The starter-prompt fallback creates a card, not a canned chat reply; it must not mask a failed API call. Failures still surface the error path.
 - Do not show raw panel markup in chat; parse it before rendering.
 - Do not use stored canned responses as a silent fallback for a failed LLM call. Surface the error and offer connection settings.
@@ -133,7 +143,8 @@ Use semver-style versions:
   - optional tab-scoped `sessionStorage`;
   - optional encrypted `localStorage` vault using AES-GCM 256, PBKDF2-SHA256 (310,000 iterations), random salt/IV.
 - Never store the passphrase or a plaintext key in persistent storage.
-- Project content is autosaved locally in IndexedDB and included in exported `.kristy` files; it is not encrypted. Chat history stays in memory. Do not put secrets in project cards.
+- Project content is autosaved locally in IndexedDB and included in exported `.kristy` files; it is not encrypted. Linked project files on disk are also unencrypted, and file handles may be stored in IndexedDB meta. Chat text may be archived locally in `conversations.summaries.v1` and recent inputs in `recent.inputs.v1`; neither is encrypted. Do not put secrets in project cards or chat.
+- Conversation archives and recent inputs store text only. Never write attachment data URLs or text-file contents into those keys, and never log them.
 - Attachments are session-only. Never write image data URLs or text-file contents to IndexedDB or `.kristy`, and never log them. They may be sent only to OpenRouter as part of the current request.
 - Attachment limits: 4 per message; 8 MB per image and 12 MB total images; 1 MB and 16,000 characters per text file; 24,000 characters of text files per message; at most four images are included across trimmed history. Reject SVG and unsupported types.
 - The docked Chat card is transient and must be excluded from project autosave and export.
@@ -150,7 +161,12 @@ Use semver-style versions:
   - run `node --check` on the extracted JavaScript.
 - Confirm `DECISIONS.md`, `CHANGELOG.md`, and `VERSION` agree with the current implementation.
 - If a real browser is available, smoke-test: connect sheet, key save/unlock/forget, first-message pending flow, a chat-only prompt, a structured prompt that creates cards, and an API failure.
-- Test the start screen and identity: the Hello heading and question copy, the default Jory name, saving a custom companion name, every branded surface updating, persistence across reload, clearing the preference restoring Jory, and the system prompt and `X-Title` using the custom name against a mocked OpenRouter endpoint.
+- Test the start screen and identity: the Hello heading and question copy, the spark mark beside it, the five mode chips, the six starter prompts and mode filtering, the default Jory name, saving a custom companion name, every branded surface updating, persistence across reload, clearing the preference restoring Jory, and the system prompt and `X-Title` using the custom name against a mocked OpenRouter endpoint.
+- Test the four-pane shell: hover/focus pane handles, collapse/expand Chat, Conversations, Projects, and Workspace, Dock left/right/top/bottom, drag a handle to each snap zone, divider drag/keyboard/double-click for conversation/projects width and the chat/workspace ratio, persisted order/layout/collapsed state on reload, chat dock/undock, row-layout height weights, and mobile stacking.
+- Test the menu stack and personality: menu open/close, connection status and settings, each personality selection, persistence, clearing/resetting, and the selected personality appearing in the system prompt against a mocked OpenRouter endpoint.
+- Test the Workspace header Clear action: save, archive, fresh-project creation, return to Hello, and retention of the old project in the library.
+- Test search and disk projects: chat message search counts and clearing, project/card tab filtering, conversation summary search, Save to disk and Open from disk against a stubbed or real File System Access handle, linked autosave, card download, and the export/import fallback when the API is unavailable.
+- Test conversation history and clear workspace: a summary appears after each turn, search filters titles and summaries, selecting a record restores its transcript, recent inputs refill the composer, and Clear workspace saves, archives, creates a fresh empty project when needed, returns to Hello, and leaves the old project in the library.
 - For chat input, test picker, paste, and drag/drop attachments; image and text-file previews; removal; size/type/count rejection; attachment-only sends; the pending connect flow with attachments; user-message thumbnails and file chips; and the exact `text` plus `image_url` request parts against a mocked OpenRouter endpoint.
 - For card crafting, verify freshly generated tabs and the active card receive the crafting classes and that imports, reloads, and workspace switches do not animate.
 - For structured routing, test a rich Markdown trip response and confirm multiple note/table/checklist cards are extracted while the full Markdown answer remains in chat. Test a Markdown table, a general list, a packing list, a tagged response, and a creative response. Confirm raw HTML stays inert and the jump count matches.
@@ -159,7 +175,7 @@ Use semver-style versions:
 - For drag destinations, confirm outer-edge drops create full-axis panes, tray drops minimize, trash drops shred and delete with Undo, drop targets disappear after drop/cancel, and reduced motion skips the shred animation.
 - Confirm every card created by a response receives a landing pulse on its tab, including cards whose ghost flight is skipped on mobile, and that reduced motion disables the pulse.
 - Confirm the “Crafting N cards” status appears with the real count, does not shift header controls, and fades after the sequence.
-- For layout work, also test: drag with all five zones, keyboard Move, each preset, divider drag/keyboard/double-click, junction drag/keyboard/double-click, tab activation/maximize, pane minimize/restore, undo/redo, autosave reload, and `.kristy` export/import at desktop and mobile widths.
+- For layout work, also test: drag with all five zones, keyboard Move, each preset, divider drag/keyboard/double-click for both pane boundaries, junction drag/keyboard/double-click, tab activation/maximize, pane minimize/restore, undo/redo, autosave reload, and `.kristy` export/import at desktop and mobile widths.
 - Also test the chat/project divider (drag/keyboard/double-click), chat dock/undock and its transient persistence behavior, per-card minimize to the tray and restore, migration of legacy collapsed cards, mobile docked chat, and the full-width/contained project toggle including reload persistence.
 - Test the adaptive shell: an empty project uses the dominant chat split, adding a card moves chat to roughly one-third, removing the last card restores the start split, and switching between empty and populated projects updates the split.
 - Test the start-to-project motion: the split eases rather than snaps, the empty state crossfades into the layout, newly created cards and tabs lift once and clean up, structural re-renders do not replay the lift, and reduced motion suppresses the transition and lift.
