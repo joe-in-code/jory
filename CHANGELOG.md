@@ -11,7 +11,65 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.11.0`
+**Current version:** `0.13.0`
+
+---
+
+## 0.13.0 - 2026-12-06 - Manual cards, table tools, mentions, and assistant revisions
+
+**Type:** Minor on the `feature/Chat` line
+
+### Added
+- Manual card creation for note, checklist, tasks, and table from the empty state, the Layout popover, and empty panes. Manual cards get unique titles and skip the crafting sequence.
+- Add column and Add row layout actions that split the active pane and activate a new empty pane with an Add a card action.
+- Table filtering and sorting: a row filter, sortable headers with ascending/descending/unsorted states, and persisted view state.
+- @ card mentions in the composer with autocomplete. Focused card content is appended to the API context, and the system prompt can update a focused card by matching its title and type.
+- Assistant updates to focused cards now highlight the changed card/tab and expose Revert assistant change in the card menu. New assistant cards expose Remove assistant card.
+
+### Changed
+- Table add/delete row and add/delete column now schedule autosave.
+- The assistant jump label reports card updates when no new cards are created.
+- The composer hint now mentions @ references.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered manual note/table creation, add column/row, empty-pane card addition, table filtering, clearing, ascending/descending sorting, and reload persistence.
+- Headless Chromium covered @ autocomplete, focused-card API context, in-place assistant updates without duplicate cards, tab/card highlighting, update revert, and removal of a new assistant card, with no console errors.
+
+### Known limitations
+- Table filter/sort is a persisted view; filtered rows are hidden until cleared.
+- @ mentions require an exact card title; duplicate titles resolve to the first card.
+- Assistant updates require the model to return the same title and type.
+- Only the latest assistant change per card can be reverted; snapshots are session-only.
+- Assistant highlights are transient.
+
+**Decisions:** D-073 through D-076.
+
+---
+
+## 0.12.0 - 2026-12-06 - Far-right drag action menu
+
+**Type:** Minor on the `feature/Chat` line
+
+### Added
+- Dragging a card tab now shows a full-height vertical drop menu on the far-right edge with three equal-height zones: Maximize (top), Save (middle), and Delete (bottom). The strip is narrow and padded from the right edge to limit overlap with outer-edge drops.
+- Dropping on Maximize activates the dragged card and maximizes its pane without toggling an already maximized pane.
+- Dropping on Save persists the active project and shows the project-saved toast.
+- Dropping on Delete shreds the drag ghost toward the menu’s Delete zone and runs the normal undoable delete.
+
+### Changed
+- The far-right menu takes precedence over pane, outer-edge, tray, and trash drops when the pointer is over it.
+- The menu appears and hides with the existing drag targets.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered menu visibility before/during/after drag, the full-height top/middle/bottom zones, narrow strip geometry, hover highlighting, maximize + restore, project-save toast, delete shredding with Undo, and clean post-drop hiding.
+
+### Known limitations
+- The menu is pointer-only drag chrome; keyboard users retain the card menu and project Save action.
+- The menu overlays the far-right edge during drag and has priority over existing targets where they overlap.
+
+**Decisions:** D-072.
 
 ---
 

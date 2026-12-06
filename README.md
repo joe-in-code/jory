@@ -2,7 +2,7 @@
 
 Jory is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual project cards.
 
-**Current version:** `0.11.0`
+**Current version:** `0.13.0`
 
 ## Run
 
@@ -34,6 +34,12 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 - Divider and junction controls with keyboard, pointer, and double-click support.
 - Pane tabs, maximize/restore, pane minimize to dock chips, and per-card minimize to a bottom card tray.
 - Drag a card tab downward to Minimize it to the tray or drop it on Delete to remove it with an undo toast.
+- Dragging a card tab also reveals a far-right full-height action menu: the top third maximizes the card’s pane, the middle third saves the project, and the bottom third deletes the card with undo. The strip is narrow and padded from the right edge.
+- Manual note, checklist, tasks, and table cards can be added from the empty state, the Layout popover, or an empty pane.
+- Add column and Add row actions split the active pane and create an empty pane ready for a manual card.
+- Table cards support a row filter and ascending/descending/unsorted column sorting; the view state persists with the project.
+- Type @ in the composer to reference a workspace card. Focused card content is included in the assistant request, and the assistant can update a focused card in place.
+- Assistant changes highlight the affected card/tab. The card menu can revert an assistant update or remove a newly added assistant card.
 - Layout undo/redo, per-project IndexedDB autosave, and `.jory` project export/import.
 - Explicit `Ctrl/Cmd+S` project save alongside the autosave debounce.
 - Resizable chat/project shell boundary that gives chat the majority while a project is empty and settles to about one-third once cards exist; each mode has a persisted local ratio.
@@ -97,6 +103,11 @@ Every iteration must update the decision log, changelog, and version.
 - Tabs cannot be reordered inside a pane.
 - A drop between pane borders chooses the nearest outer edge rather than inserting at the exact gap position.
 - The tray and trash drop targets are pointer interactions; keyboard users use the card menu for minimize/delete and the Move dialog for placement.
+- The far-right drag menu is a narrow full-height strip, is pointer-only, and takes priority over other drop targets where they overlap.
+- Empty panes are valid layout state and count toward the layout but not the card count until a card is added.
+- Table filtering and sorting are a persisted view; filtered rows are hidden from editing until cleared.
+- @ mentions require an exact card title, and duplicate titles resolve to the first card.
+- Assistant updates require the model to return the same title and type; only the latest assistant change per card can be reverted, and snapshots/highlights are session-only.
 - The shred animation delays deletion briefly; reduced motion deletes immediately.
 - Chat docking is not persisted; reload returns chat to the side.
 - Project content is local and unencrypted.
@@ -117,4 +128,7 @@ Every iteration must update the decision log, changelog, and version.
 - Headless Chromium has covered rich Markdown responses producing note/table/checklist cards while rendering the full answer in chat, chat-only and poem responses not producing fallback cards, tagged responses, inert raw HTML, code fences, source-to-workspace flight ghosts, and landing pulses on every tab.
 - Headless Chromium has covered the Welcome heading, the dominant empty-project split, the one-third project-work split, the starter-prompt card fallback, the animated split in both directions, the empty-state crossfade, and reduced-motion behavior.
 - Headless Chromium covered the drag-down Minimize and Delete targets, target hiding, and the existing edge and center pane drops.
+- Headless Chromium covered the far-right drag menu: visibility before/during/after drag, top/middle/bottom order, hover highlighting, maximize + restore, project-save toast, delete shredding with Undo, and post-drop hiding.
+- Headless Chromium covered manual note/table creation, add column/row, empty-pane card addition, table filtering, clearing, sorting, and reload persistence.
+- Headless Chromium covered @ autocomplete, focused-card API context, in-place assistant card updates, highlight classes, update revert, and removal of a new assistant card.
 - Use a real browser and a valid OpenRouter key for final live API and vision smoke testing.

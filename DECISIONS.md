@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.11.0`
+- **Current version:** `0.13.0`
 - **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -92,6 +92,11 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-069 | Animated start-to-project transition and card lift | Accepted |
 | D-070 | Drag-down Minimize and Delete targets | Accepted |
 | D-071 | Integrate feature/Projects with feature/Chat on main | Accepted |
+| D-072 | Far-right drag action menu | Accepted |
+| D-073 | Manual cards and explicit layout splits | Accepted |
+| D-074 | Table filtering and sorting | Accepted |
+| D-075 | @ card mentions and focused context | Accepted |
+| D-076 | Assistant card updates, highlighting, and per-card revert | Accepted |
 
 ---
 
@@ -676,3 +681,43 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Merge the `feature/Projects` line into `main`, combining the tabbed project library, project files, welcome-first start screen, adaptive shell, starter-prompt fallback, start-to-project motion, and drag-down targets with the multimodal chat, Markdown extraction, crafted-card animation, card dealing, distribution, and outer-edge drops from `feature/Chat`. Because the two lines independently used decision IDs D-048 through D-056 for different decisions, keep the chat line’s D-048–D-061 and renumber the project-line decisions to D-062–D-070. The merged app uses both Markdown extraction and optional panel tags, guarantees a card for the five starter prompts, and keeps the project library and per-project persistence. The integrated line is version 0.11.0; future work branches from `main`.
 - **Why:** Both feature lines were needed in the mainline. Independent decision numbering after the shared D-047 baseline made a literal append collide; renumbering preserves the history and gives every decision a unique ID.
 - **Consequences:** `main` is now the integrated line and `feature/Projects` and `feature/Chat` are merged into it. The merged memory files reference the renumbered project-line decisions. Project-only decisions retain their original content but use D-062–D-070 in the index, body, changelog, and README.
+
+## D-072 — Far-right drag action menu
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** While a card tab is dragged, show a fixed vertical action menu on the far-right edge with three equal-height drop zones that fill the available vertical space: Maximize (top), Save (middle), and Delete (bottom). The menu is a narrow right-edge strip with padding so it only minimally overlaps outer-edge drops. It appears and hides with the existing drag targets and uses the same target styling. Hovering a zone highlights it and makes it the drop action, taking precedence over pane, outer-edge, tray, and trash targets. Dropping on Maximize activates the dragged card and maximizes its pane without toggling an already maximized pane. Dropping on Save calls the project save path and notifies. Dropping on Delete shreds the drag ghost toward the menu’s Delete zone and runs the normal undoable delete. The menu is pointer-only; keyboard users retain the card menu (Maximize pane and Delete card) and the project Save action.
+- **Why:** The right-edge menu gives a large, predictable target set for the three most useful card actions without requiring precise pane-edge, tray, or trash drops.
+- **Consequences:** The menu occupies a narrow full-height strip on the far-right edge during drag and has priority over existing targets where they overlap. It is transient drag chrome and does not affect layout, persistence, or keyboard flows. The Maximize target maximizes the containing pane, not an individual card beyond its pane.
+
+## D-073 — Manual cards and explicit layout splits
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Add manual card creation for note, checklist, tasks, and table from the workspace empty state, the Layout popover, and an empty pane. Manual cards use unique titles and skip the crafting sequence. Add Add column and Add row actions that split the active pane (or first leaf) into two equal panes and activate a new empty pane; the empty pane shows an Add a card action. Empty panes are valid layout state until a preset or prune removes them.
+- **Why:** Some cards need to start empty, and users need direct control over adding panes instead of relying on card drops.
+- **Consequences:** Empty panes may exist in the layout; the card count excludes them. Manual cards participate in undo, autosave, and export. The new pane is placed right/below and becomes active. The workspace remains chat-first, but manual construction is now possible.
+
+## D-074 — Table filtering and sorting
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Add a filter input and sortable headers to table cards. The filter is a case-insensitive any-cell substring and hides non-matching rows. Clicking a header’s sort button cycles ascending, descending, and unsorted orders using a numeric-aware locale comparison. The filter string and sort `{ column, direction }` are stored on the table panel, validated on normalization, and autosaved/exported. Sorting and filtering are a view over the stored rows; they do not reorder or delete row data. Row deletion maps to the underlying row object, and structural table edits schedule autosave.
+- **Why:** Tables need basic inspection tools, and persisting the view preserves the user’s place.
+- **Consequences:** Filtered rows are hidden from editing until cleared. A deleted sort column clears or shifts the sort. The table view state is part of project data and import/export but does not change the canonical row order.
+
+## D-075 — @ card mentions and focused context
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Typing @ in the composer opens an autocomplete of workspace cards (up to six); Enter, Tab, or click inserts `@Title`. On send, card titles are matched longest-first and non-overlapping, and a focused-card Markdown context block is appended to the API user message while the visible chat text stays unchanged. The context is stored in session history and counted in the history budget. The system prompt instructs the model to use focused cards and to update a focused card by returning a panel with the same title and type.
+- **Why:** Users need a lightweight way to point the assistant at a specific card without copying content.
+- **Consequences:** Duplicate card titles resolve to the first card; exact titles are required. Focus context is capped at roughly 6,000 characters and is session-only. Card content is sent to OpenRouter with the message; no server memory is added.
+
+## D-076 — Assistant card updates, highlighting, and per-card revert
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** When an assistant reply panel’s title matches a focused card, update that card in place while preserving its ID and snapshot the previous panel. Activate the card’s pane and card and highlight the updated tab and card for about 2.2 seconds. New assistant cards record a create change. The card menu exposes Revert assistant change for updates (restores the snapshot) and Remove assistant card for new cards (deletes with undo). Manual edits clear the pending assistant change. Assistant change snapshots are session-only and are not serialized.
+- **Why:** Focused edits should not create duplicate cards, users should see what changed, and a single unwanted assistant change should be reversible without undoing everything.
+- **Consequences:** Only the latest assistant change per card is retained. Updates require the model to return the same title and type. Highlights are transient and session-only. The jump label reports updates when no new cards are created.

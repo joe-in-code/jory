@@ -388,6 +388,41 @@
     z-index: 3;
   }
   .composer-inner { max-width: 640px; margin: 0 auto; }
+  .mention-menu {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 6px);
+    z-index: 6;
+    width: min(640px, calc(100% - 60px));
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 5px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #19191e, #121216);
+    box-shadow: 0 22px 60px -24px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05);
+    transform: translateX(-50%);
+  }
+  .mention-menu[hidden] { display: none !important; }
+  .mention-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .mention-item:hover, .mention-item.is-active { color: var(--text); background: rgba(229,196,172,.09); }
+  .mention-icon { display: inline-flex; color: var(--text-3); }
+  .mention-icon svg { width: 13px; height: 13px; }
+  .mention-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .mention-kind { color: var(--text-3); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
   .composer-attachments {
     display: flex;
     flex-wrap: wrap;
@@ -1167,7 +1202,7 @@
   .empty-cell { padding: 16px 8px 12px !important; color: var(--text-3); font-size: 12px; font-style: italic; border-bottom: 0 !important; }
 
   .th-edit {
-    padding: 7px 23px 7px 7px;
+    padding: 7px 43px 7px 7px;
     border-radius: 7px;
     outline: none;
     font-size: 9.5px;
@@ -1185,6 +1220,38 @@
   .th-edit:hover { color: var(--text-2); }
   .th-edit:focus { background: rgba(255,255,255,.045); color: var(--text-2); }
   .data-table th { position: relative; }
+  .th-sort {
+    position: absolute;
+    top: 50%;
+    right: 23px;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    opacity: .32;
+    color: var(--text-3);
+  }
+  .th-sort svg { width: 11px; height: 11px; transition: transform .16s var(--ease); }
+  .th-sort:hover, .th-sort:focus-visible { opacity: 1; color: var(--text-2); }
+  .th-sort.is-active { opacity: 1; color: var(--accent); }
+  .th-sort.is-desc svg { transform: rotate(180deg); }
+  .table-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .table-filter {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 8px;
+    background: rgba(255,255,255,.03);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: border-color .18s var(--ease), background .18s var(--ease);
+  }
+  .table-filter::placeholder { color: var(--text-3); }
+  .table-filter:focus { border-color: rgba(229,196,172,.4); background: rgba(255,255,255,.045); }
+  .table-clear { flex: 0 0 auto; }
   .col-del {
     position: absolute;
     top: 50%;
@@ -1909,6 +1976,13 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
   }
   .pane-tab.is-dragging { opacity: .35; cursor: grabbing; }
+  .pane-tab.is-assistant-changed { color: var(--accent); background: rgba(229,196,172,.08); }
+  .pane-card.is-assistant-changed { animation: assistantCardChange 1.8s var(--ease) both; }
+  @keyframes assistantCardChange {
+    0% { box-shadow: inset 0 0 0 0 rgba(229,196,172,0); }
+    22% { box-shadow: inset 0 0 0 2px rgba(229,196,172,.42); }
+    100% { box-shadow: inset 0 0 0 0 rgba(229,196,172,0); }
+  }
   .tab-icon { display: inline-flex; flex: 0 0 12px; }
   .tab-icon svg { width: 12px; height: 12px; opacity: .72; }
   .pane-tab-empty { color: var(--text-3); opacity: .55; cursor: default; }
@@ -2249,6 +2323,49 @@
     border-color: rgba(240,168,160,.55);
     background: rgba(122,40,40,.22);
   }
+  .drag-edge-menu {
+    position: fixed;
+    top: 10px;
+    right: 8px;
+    bottom: 10px;
+    z-index: 80;
+    width: 68px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .drag-edge-menu[hidden] { display: none !important; }
+  .drag-edge-target {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .drag-edge-target span {
+    font-size: 8.5px;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+  .drag-edge-target svg { width: 20px; height: 20px; flex: 0 0 20px; }
+  .drag-edge-target.is-active {
+    transform: none;
+    box-shadow: inset 0 0 0 1px rgba(229,196,172,.18);
+  }
+  .drag-edge-delete.is-active {
+    color: #f0a8a0;
+    border-color: rgba(240,168,160,.55);
+    background: rgba(122,40,40,.22);
+  }
+  @media (max-width: 860px) {
+    .drag-edge-menu { top: 6px; right: 4px; bottom: 6px; width: 58px; gap: 6px; }
+    .drag-edge-target { padding: 8px 4px; gap: 6px; }
+    .drag-edge-target svg { width: 18px; height: 18px; flex-basis: 18px; }
+  }
   @keyframes dropTargetIn {
     0% { opacity: 0; transform: translateY(5px) scale(.98); }
     100% { opacity: 1; transform: none; }
@@ -2353,6 +2470,25 @@
     font-weight: 540;
   }
   .popover-sub { color: var(--text-3); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; }
+  .popover-head-sub { margin-top: 4px; padding-top: 11px; border-top: 1px solid rgba(255,255,255,.06); }
+  .new-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .new-card-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 8px;
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 8px;
+    background: rgba(255,255,255,.018);
+    color: var(--text-3);
+    font: inherit;
+    font-size: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: color .16s, background .16s, border-color .16s;
+  }
+  .new-card-btn:hover, .new-card-btn:focus-visible { color: var(--text); background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); }
+  .new-card-btn svg { width: 13px; height: 13px; flex: 0 0 13px; }
   .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .preset-btn {
     display: flex;
@@ -2691,17 +2827,18 @@
     <div class="composer-area">
       <div class="composer-inner">
         <div class="composer-attachments" id="composerAttachments" role="list" aria-label="Attached images and files" hidden></div>
+        <div class="mention-menu" id="mentionMenu" role="listbox" aria-label="Workspace cards" hidden></div>
         <form class="composer" id="composer">
           <button class="attach" id="attachBtn" type="button" aria-label="Attach images or text files" title="Attach images or text files">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 12.5 14 7a3.2 3.2 0 0 1 4.5 4.5l-7 7a5.2 5.2 0 0 1-7.4-7.4l6.8-6.8"/></svg>
           </button>
-          <textarea id="input" rows="1" placeholder="Talk to Jory…" aria-label="Message Jory"></textarea>
+          <textarea id="input" rows="1" placeholder="Talk to Jory…" aria-label="Message Jory" aria-autocomplete="list" aria-controls="mentionMenu" aria-expanded="false"></textarea>
           <button class="send" id="send" type="submit" aria-label="Send message" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
           </button>
         </form>
         <div class="composer-hint">
-          <span>Jory organizes as you talk</span>
+          <span>Jory organizes as you talk · Type @ to reference a card</span>
           <span>Enter to send · Shift + Enter for a new line</span>
         </div>
       </div>
@@ -2778,6 +2915,25 @@
           <small>Let panes use the whole project.</small>
         </span>
       </label>
+      <div class="popover-head popover-head-sub">
+        <span>New card</span>
+      </div>
+      <div class="new-card-grid" id="newCardGrid">
+        <button class="new-card-btn" type="button" data-card-type="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h6.5L19 7.75v11.5A1.75 1.75 0 0 1 17.25 21H7.75A1.75 1.75 0 0 1 6 19.25V4.75Z"/><path d="M14 3v5h5"/></svg><span>Note</span></button>
+        <button class="new-card-btn" type="button" data-card-type="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="4"/><path d="m8 11.8 2.3 2.3 4.8-5"/></svg><span>Checklist</span></button>
+        <button class="new-card-btn" type="button" data-card-type="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h8M10 18h10"/><path d="m3.5 5.8 1.4 1.4 2.4-2.6M3.5 11.8l1.4 1.4 2.4-2.6M3.5 17.8l1.4 1.4 2.4-2.6"/></svg><span>Tasks</span></button>
+        <button class="new-card-btn" type="button" data-card-type="table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/></svg><span>Table</span></button>
+      </div>
+      <div class="popover-foot">
+        <button class="popover-action" id="addColumnBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M12 4.5v15"/><path d="M15.5 12h4M17.5 10v4"/></svg>
+          <span>Add column</span>
+        </button>
+        <button class="popover-action" id="addRowBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 12h17"/><path d="M12 15.5v4M10 17.5h4"/></svg>
+          <span>Add row</span>
+        </button>
+      </div>
       <div class="popover-foot">
         <button class="popover-action" id="exportBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
@@ -2805,6 +2961,7 @@
           <h2 class="empty-title">Thoughts, made visible.</h2>
           <p class="empty-copy">Structured content created during your conversation appears here.</p>
           <span class="empty-tip"><span class="tiny-dot"></span>Try “Plan a camping trip”</span>
+          <button class="empty-link" id="emptyAddCard" type="button">Add a card</button>
           <button class="empty-link" id="emptyImport" type="button">Import a saved project</button>
         </div>
       </div>
@@ -2827,6 +2984,21 @@
   </section>
 </div>
 
+<div class="drag-edge-menu" id="dragEdgeMenu" aria-hidden="true" hidden>
+  <div class="drag-drop-target drag-edge-target" id="dragMaximizeTarget">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 21h5v-5M3 8l6-6M21 16l-6 6"/></svg>
+    <span>Maximize</span>
+  </div>
+  <div class="drag-drop-target drag-edge-target" id="dragSaveTarget">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h10l4 4v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M8 3.5v5h7v-5"/><path d="M8 13h8v6H8z"/></svg>
+    <span>Save</span>
+  </div>
+  <div class="drag-drop-target drag-edge-target drag-edge-delete" id="dragEdgeDeleteTarget">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M6.6 7l.8 10.9A1.5 1.5 0 0 0 8.9 19.3h6.2a1.5 1.5 0 0 0 1.5-1.4L17.4 7"/><path d="M10 11v4.5M14 11v4.5"/></svg>
+    <span>Delete</span>
+  </div>
+</div>
+
 <input id="importFile" type="file" accept=".jory,application/json" hidden>
 <input id="attachmentInput" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,.txt,.md,.markdown,.csv,.json,.log,.html,.htm,.css,.js,.mjs,.cjs,.ts,.tsx,.jsx,.xml,.yaml,.yml,.toml,.ini,.py,.rb,.go,.rs,.java,.c,.h,.cpp,.hpp,.cs,.php,.sh,.ps1,.sql,.env" hidden>
 
@@ -2834,6 +3006,7 @@
   <button class="menu-item" type="button" data-action="move" role="menuitem">Move to…</button>
   <button class="menu-item" type="button" data-action="rename" role="menuitem">Rename card</button>
   <button class="menu-item" type="button" data-action="collapse" role="menuitem">Collapse card</button>
+  <button class="menu-item" type="button" data-action="revert-assistant" role="menuitem" hidden>Revert assistant change</button>
   <button class="menu-item danger" type="button" data-action="delete" role="menuitem">Delete card</button>
   <div class="menu-sep" role="separator"></div>
   <button class="menu-item" type="button" data-action="minimize" role="menuitem">Minimize pane</button>
@@ -2988,6 +3161,7 @@
     composer: $('#composer'),
     composerArea: $('.composer-area'),
     composerAttachments: $('#composerAttachments'),
+    mentionMenu: $('#mentionMenu'),
     attachBtn: $('#attachBtn'),
     attachmentInput: $('#attachmentInput'),
     send: $('#send'),
@@ -2997,6 +3171,10 @@
     dragDropTargets: $('#dragDropTargets'),
     dragTrayTarget: $('#dragTrayTarget'),
     dragTrashTarget: $('#dragTrashTarget'),
+    dragEdgeMenu: $('#dragEdgeMenu'),
+    dragMaximizeTarget: $('#dragMaximizeTarget'),
+    dragSaveTarget: $('#dragSaveTarget'),
+    dragEdgeDeleteTarget: $('#dragEdgeDeleteTarget'),
     outerDropPreview: $('#outerDropPreview'),
     empty: $('#emptyState'),
     count: $('#panelCount'),
@@ -3013,6 +3191,10 @@
     layoutBtn: $('#layoutBtn'),
     layoutPopover: $('#layoutPopover'),
     presetGrid: $('#presetGrid'),
+    newCardGrid: $('#newCardGrid'),
+    addColumnBtn: $('#addColumnBtn'),
+    addRowBtn: $('#addRowBtn'),
+    emptyAddCard: $('#emptyAddCard'),
     projectTabs: $('#projectTabs'),
     newProjectBtn: $('#newProjectBtn'),
     projectMenuBtn: $('#projectMenuBtn'),
@@ -3076,6 +3258,7 @@ Conversation vs. structure:
 - Cards are for genuinely structured, reusable content. Create up to 12 cards when the answer has multiple distinct structures. Do not force a card for a simple or purely conversational reply.
 - If you want a precise card shape, you may optionally wrap a structure in the tags below. The app will use the tag and will also show the content in chat. Ordinary Markdown is preferred.
 - Structured requests such as flight searches, itineraries, comparisons, tables, budgets, packing lists, and plans always create cards, even without "add to workspace".
+- The user may mention workspace cards as @Card title. When focused card context appears in the message, use the existing card and do not recreate it unless asked. If asked to update a focused card, return a panel with the same title and type so the app replaces that card.
 - For a short, broad, or opening request — especially the suggested prompts — lead with a confident, complete answer. Make reasonable assumptions and provide specific defaults instead of asking a clarifying question first.
 - For a broad trip or project request, cover the useful categories the user would expect - for a trip, transport, lodging, itinerary, food, budget, and practical tips - rather than stopping at one table.
 - You may end with one useful refinement question, but only after the full answer. Never reply with only a question when a useful response is possible.
@@ -3483,7 +3666,11 @@ Match the depth of the request. A broad trip or project request deserves a compl
         while (next.length < width) next.push('');
         return next;
       });
-      return { id: nextId('panel'), type: 'table', title, headers, rows };
+      const sortData = data.sort || null;
+      const sort = sortData && Number.isInteger(sortData.column) && sortData.column >= 0 && sortData.column < headers.length && (sortData.direction === 'asc' || sortData.direction === 'desc')
+        ? { column: sortData.column, direction: sortData.direction }
+        : null;
+      return { id: nextId('panel'), type: 'table', title, headers, rows, filter: String(data.filter || '').slice(0, 120), sort };
     }
     if (type === 'image') {
       return {
@@ -3710,7 +3897,8 @@ Match the depth of the request. A broad trip or project request deserves a compl
     };
   }
 
-  function addPanels(panels) {
+  function addPanels(panels, options) {
+    const opts = options || {};
     if (!panels || !panels.length) return [];
     pushHistory('Add cards');
     const records = panels.map(data => createCardRecord(data));
@@ -3737,12 +3925,149 @@ Match the depth of the request. A broad trip or project request deserves a compl
       state.workspace.maximized = null;
     }
 
-    markFreshCards(records.map(record => record.id));
-    renderWorkspace();
-    showCraftStatus(records.length, 1600 + Math.max(0, records.length - 1) * 90);
-    animatePlacedTabs(records);
+    if (opts.fresh === false) {
+      renderWorkspace();
+    } else {
+      markFreshCards(records.map(record => record.id));
+      renderWorkspace();
+      showCraftStatus(records.length, 1600 + Math.max(0, records.length - 1) * 90);
+      animatePlacedTabs(records);
+    }
     scheduleSave();
     return records;
+  }
+
+  function uniqueCardTitle(base) {
+    const used = new Set(Object.values(state.cards).map(record => String(record.panel.title || '').toLowerCase()));
+    let title = base;
+    let index = 2;
+    while (used.has(title.toLowerCase())) {
+      title = base + ' ' + index;
+      index++;
+    }
+    return title;
+  }
+
+  function manualCardData(type) {
+    if (type === 'note') return { type: 'note', title: uniqueCardTitle('Untitled note'), text: '' };
+    if (type === 'checklist') return { type: 'checklist', title: uniqueCardTitle('Untitled checklist'), items: [] };
+    if (type === 'tasks') return { type: 'tasks', title: uniqueCardTitle('Untitled tasks'), headers: ['Task', 'Status', 'Priority', 'Due Date'], rows: [] };
+    if (type === 'table') return { type: 'table', title: uniqueCardTitle('Untitled table'), headers: ['Column 1', 'Column 2'], rows: [] };
+    return null;
+  }
+
+  function addManualCard(type) {
+    const data = manualCardData(type);
+    if (!data) return;
+    addPanels([data], { fresh: false });
+    closeLayoutPopover(false);
+    showToast((KINDS[type] || 'Card') + ' card added');
+    setTimeout(scrollWorkspace, 0);
+  }
+
+  function addPaneSplit(orientation) {
+    if (!collectReferencedCardIds().length) {
+      addManualCard('note');
+      return;
+    }
+    let targetPaneId = state.workspace.activePaneId;
+    if (!targetPaneId || !paneInTree(targetPaneId)) targetPaneId = firstLeafPaneId(state.workspace.root);
+    if (!targetPaneId) return;
+    pushHistory(orientation === 'row' ? 'Add column' : 'Add row');
+    const newPane = makePane([]);
+    const targetLeaf = leafNode(targetPaneId);
+    const newLeaf = leafNode(newPane.id);
+    const replacement = splitNode(orientation, [targetLeaf, newLeaf], 0.5);
+    state.workspace.root = replaceLeafInTree(state.workspace.root, targetPaneId, replacement);
+    state.workspace.activePaneId = newPane.id;
+    state.workspace.maximized = null;
+    renderWorkspace();
+    scheduleSave();
+    closeLayoutPopover(false);
+    focusWorkspace();
+    showToast(orientation === 'row' ? 'Column added' : 'Row added');
+  }
+
+  function highlightAssistantChanges(records) {
+    records.forEach(record => {
+      const tab = document.querySelector('.pane-tab[data-card-id="' + record.id + '"]');
+      [record.el, tab].forEach(node => {
+        if (!node) return;
+        node.classList.remove('is-assistant-changed');
+        void node.offsetWidth;
+        node.classList.add('is-assistant-changed');
+        setTimeout(() => node.classList.remove('is-assistant-changed'), 2200);
+      });
+    });
+  }
+
+  function applyAssistantPanels(panels, focusedRecords) {
+    if (!panels || !panels.length) return { created: [], updated: [] };
+    const focusedByTitle = new Map();
+    (focusedRecords || []).forEach(record => {
+      const key = String(record.panel.title || '').trim().toLowerCase();
+      if (key && !focusedByTitle.has(key)) focusedByTitle.set(key, record);
+    });
+    const updates = [];
+    const creates = [];
+    panels.forEach(data => {
+      const key = String(data.title || '').trim().toLowerCase();
+      const target = key ? focusedByTitle.get(key) : null;
+      if (target && state.cards[target.id]) {
+        updates.push({ data, target });
+        focusedByTitle.delete(key);
+      } else {
+        creates.push(data);
+      }
+    });
+
+    const updated = [];
+    if (updates.length) {
+      pushHistory('Update cards');
+      updates.forEach(({ data, target }) => {
+        const before = JSON.parse(JSON.stringify(target.panel));
+        const next = normalizePanel(data);
+        next.id = target.id;
+        target.panel = next;
+        target.el = buildCardElement(target);
+        target.assistantChange = { before: before, at: Date.now() };
+        Object.values(state.workspace.panes).forEach(pane => {
+          if (pane.cardIds.includes(target.id)) {
+            pane.activeId = target.id;
+            state.workspace.activePaneId = pane.id;
+            if (state.workspace.maximized && state.workspace.maximized !== pane.id) state.workspace.maximized = null;
+          }
+        });
+        updated.push(target);
+      });
+      renderWorkspace();
+      scheduleSave();
+    }
+
+    const created = creates.length ? addPanels(creates) : [];
+    created.forEach(record => {
+      record.assistantChange = { before: null, at: Date.now() };
+    });
+    if (updated.length) highlightAssistantChanges(updated);
+    return { created, updated };
+  }
+
+  function revertAssistantChange(cardId) {
+    const record = state.cards[cardId];
+    if (!record || !record.assistantChange) return;
+    const change = record.assistantChange;
+    record.assistantChange = null;
+    if (change.before) {
+      pushHistory('Revert assistant change');
+      record.panel = change.before;
+      record.el = buildCardElement(record);
+      renderWorkspace();
+      scheduleSave();
+      focusWorkspace();
+      showToast('Assistant change reverted');
+    } else {
+      deleteCard(cardId);
+    }
   }
 
   function animatePlacedTabs(records) {
@@ -4159,6 +4484,14 @@ Match the depth of the request. A broad trip or project request deserves a compl
       const empty = el('div', 'pane-empty');
       empty.innerHTML = SVG.plus;
       empty.append(el('span', '', 'Drop a card here'));
+      const add = el('button', 'ghost-btn', 'Add a card');
+      add.type = 'button';
+      add.addEventListener('click', event => {
+        event.stopPropagation();
+        setActivePane(pane.id);
+        addManualCard('note');
+      });
+      empty.append(add);
       view.append(empty);
       return;
     }
@@ -4713,6 +5046,22 @@ Match the depth of the request. A broad trip or project request deserves a compl
   }
 
   function renderTable(body, panel, refresh) {
+    if (!panel.filter) panel.filter = '';
+    if (!panel.sort) panel.sort = null;
+
+    const tools = el('div', 'table-tools');
+    const filter = document.createElement('input');
+    filter.type = 'search';
+    filter.className = 'table-filter';
+    filter.placeholder = 'Filter rows…';
+    filter.value = panel.filter || '';
+    filter.setAttribute('aria-label', 'Filter table rows');
+    const clear = el('button', 'ghost-btn table-clear', 'Clear');
+    clear.type = 'button';
+    clear.hidden = !panel.filter;
+    tools.append(filter, clear);
+    body.append(tools);
+
     const scroll = el('div', 'table-scroll');
     const table = el('table', 'data-table');
     table.style.minWidth = Math.max(420, panel.headers.length * 132) + 'px';
@@ -4735,11 +5084,29 @@ Match the depth of the request. A broad trip or project request deserves a compl
       });
       edit.addEventListener('blur', () => { if (!edit.textContent.trim()) edit.innerHTML = ''; });
       th.append(edit);
+
+      const sorted = panel.sort && panel.sort.column === columnIndex;
+      const sortButton = iconButton('th-sort' + (sorted ? ' is-active' : '') + (sorted && panel.sort.direction === 'desc' ? ' is-desc' : ''), SVG.expand, 'Sort by ' + (header || 'column'));
+      sortButton.addEventListener('click', event => {
+        event.stopPropagation();
+        if (!panel.sort || panel.sort.column !== columnIndex) panel.sort = { column: columnIndex, direction: 'asc' };
+        else if (panel.sort.direction === 'asc') panel.sort.direction = 'desc';
+        else panel.sort = null;
+        scheduleSave();
+        refresh();
+      });
+      th.append(sortButton);
+
       if (panel.headers.length > 1) {
         const del = iconButton('row-del col-del', SVG.x, 'Delete column');
         del.addEventListener('click', () => {
           panel.headers.splice(columnIndex, 1);
           panel.rows.forEach(row => row.splice(columnIndex, 1));
+          if (panel.sort) {
+            if (panel.sort.column === columnIndex) panel.sort = null;
+            else if (panel.sort.column > columnIndex) panel.sort.column--;
+          }
+          scheduleSave();
           refresh();
         });
         th.append(del);
@@ -4752,28 +5119,63 @@ Match the depth of the request. A broad trip or project request deserves a compl
     thead.append(headRow);
 
     const tbody = document.createElement('tbody');
-    panel.rows.forEach((row, rowIndex) => {
-      const tr = document.createElement('tr');
-      panel.headers.forEach((_, columnIndex) => {
-        tr.append(textCell(row[columnIndex], '—', value => { row[columnIndex] = value; }));
+    const renderRows = () => {
+      tbody.innerHTML = '';
+      let rows = panel.rows.map(row => ({ row }));
+      const query = String(panel.filter || '').trim().toLowerCase();
+      if (query) {
+        rows = rows.filter(item => item.row.some(cell => String(cell || '').toLowerCase().includes(query)));
+      }
+      if (panel.sort) {
+        const { column, direction } = panel.sort;
+        rows.sort((a, b) => {
+          const av = String(a.row[column] || '').trim();
+          const bv = String(b.row[column] || '').trim();
+          return av.localeCompare(bv, undefined, { numeric: true, sensitivity: 'base' }) * (direction === 'desc' ? -1 : 1);
+        });
+      }
+      rows.forEach(item => {
+        const row = item.row;
+        const tr = document.createElement('tr');
+        panel.headers.forEach((_, columnIndex) => {
+          tr.append(textCell(row[columnIndex], '—', value => { row[columnIndex] = value; }));
+        });
+        const delCell = el('td', 'cell-del');
+        const del = iconButton('row-del', SVG.x, 'Delete row');
+        del.addEventListener('click', () => {
+          const index = panel.rows.indexOf(row);
+          if (index >= 0) panel.rows.splice(index, 1);
+          scheduleSave();
+          renderRows();
+        });
+        delCell.append(del);
+        tr.append(delCell);
+        tbody.append(tr);
       });
-      const delCell = el('td', 'cell-del');
-      const del = iconButton('row-del', SVG.x, 'Delete row');
-      del.addEventListener('click', () => {
-        panel.rows.splice(rowIndex, 1);
-        refresh();
-      });
-      delCell.append(del);
-      tr.append(delCell);
-      tbody.append(tr);
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = el('td', 'empty-cell', panel.rows.length ? 'No rows match the filter.' : 'No rows yet — add one below.');
+        td.colSpan = panel.headers.length + 1;
+        tr.append(td);
+        tbody.append(tr);
+      }
+    };
+    renderRows();
+
+    filter.addEventListener('input', () => {
+      panel.filter = filter.value;
+      clear.hidden = !panel.filter;
+      renderRows();
+      scheduleSave();
     });
-    if (!panel.rows.length) {
-      const tr = document.createElement('tr');
-      const td = el('td', 'empty-cell', 'No rows yet — add one below.');
-      td.colSpan = panel.headers.length + 1;
-      tr.append(td);
-      tbody.append(tr);
-    }
+    clear.addEventListener('click', () => {
+      filter.value = '';
+      panel.filter = '';
+      clear.hidden = true;
+      renderRows();
+      scheduleSave();
+      filter.focus();
+    });
 
     table.append(thead, tbody);
     scroll.append(table);
@@ -4784,7 +5186,11 @@ Match the depth of the request. A broad trip or project request deserves a compl
     addRow.type = 'button';
     addRow.innerHTML = SVG.plus + '<span>Add row</span>';
     addRow.addEventListener('click', () => {
+      panel.filter = '';
+      filter.value = '';
+      clear.hidden = true;
       panel.rows.push(panel.headers.map(() => ''));
+      scheduleSave();
       refresh();
     });
     const addColumn = el('button', 'ghost-btn');
@@ -4793,6 +5199,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     addColumn.addEventListener('click', () => {
       panel.headers.push('Column ' + (panel.headers.length + 1));
       panel.rows.forEach(row => row.push(''));
+      scheduleSave();
       refresh();
     });
     foot.append(addRow, addColumn);
@@ -5308,11 +5715,11 @@ Match the depth of the request. A broad trip or project request deserves a compl
 
   function toApiMessage(message, includeImages) {
     const attachments = Array.isArray(message.attachments) ? message.attachments : [];
-    if (message.role !== 'user' || !attachments.length) {
-      return { role: message.role, content: message.content };
-    }
+    if (message.role !== 'user') return { role: message.role, content: message.content };
     const textBlocks = [];
     if (message.content) textBlocks.push(message.content);
+    if (message.focus) textBlocks.push(message.focus);
+    if (!attachments.length) return { role: 'user', content: textBlocks.join('\n\n') };
     attachments.forEach(attachment => {
       if (attachment.type === 'text' && attachment.text) {
         textBlocks.push('Attached file "' + attachment.name + '":\n' + attachment.text);
@@ -5338,7 +5745,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     let images = 0;
     for (let i = state.history.length - 1; i >= 0; i--) {
       const message = state.history[i];
-      const length = String(message.content || '').length + attachmentCharacterCount(message);
+      const length = String(message.content || '').length + String(message.focus || '').length + attachmentCharacterCount(message);
       if (trimmed.length && characters + length > API.maxHistoryChars) break;
       const messageImages = Array.isArray(message.attachments)
         ? message.attachments.filter(attachment => attachment.type === 'image').length
@@ -6414,6 +6821,20 @@ Match the depth of the request. A broad trip or project request deserves a compl
     focusWorkspace();
   }
 
+  function maximizeCardPane(cardId, paneId) {
+    const pane = state.workspace.panes[paneId];
+    if (!pane || !paneInTree(paneId)) return;
+    if (pane.cardIds.includes(cardId)) pane.activeId = cardId;
+    if (state.workspace.maximized === paneId) {
+      renderWorkspace();
+      scheduleSave();
+      focusWorkspace();
+      return;
+    }
+    toggleMaximizePane(paneId);
+    showToast('Pane maximized');
+  }
+
   function restoreFullLayout() {
     if (!state.workspace.maximized) return;
     pushHistory('Restore layout');
@@ -6804,15 +7225,19 @@ Match the depth of the request. A broad trip or project request deserves a compl
   function showDragTargets() {
     if (!els.dragDropTargets) return;
     els.dragDropTargets.hidden = false;
-    els.dragTrayTarget.classList.remove('is-active');
-    els.dragTrashTarget.classList.remove('is-active');
+    if (els.dragEdgeMenu) els.dragEdgeMenu.hidden = false;
+    [els.dragTrayTarget, els.dragTrashTarget, els.dragMaximizeTarget, els.dragSaveTarget, els.dragEdgeDeleteTarget].forEach(target => {
+      if (target) target.classList.remove('is-active');
+    });
   }
 
   function hideDragTargets() {
     if (!els.dragDropTargets) return;
     els.dragDropTargets.hidden = true;
-    els.dragTrayTarget.classList.remove('is-active');
-    els.dragTrashTarget.classList.remove('is-active');
+    if (els.dragEdgeMenu) els.dragEdgeMenu.hidden = true;
+    [els.dragTrayTarget, els.dragTrashTarget, els.dragMaximizeTarget, els.dragSaveTarget, els.dragEdgeDeleteTarget].forEach(target => {
+      if (target) target.classList.remove('is-active');
+    });
     hideOuterPreview();
   }
 
@@ -6886,16 +7311,26 @@ Match the depth of the request. A broad trip or project request deserves a compl
         const dropAction = drag.dropAction;
         const outerZone = drag.outerZone;
         const ghost = drag.ghost;
-        const trashRect = dropAction === 'delete' && els.dragTrashTarget
-          ? els.dragTrashTarget.getBoundingClientRect()
+        const edgeDelete = dropAction === 'edge-delete';
+        const trashTarget = edgeDelete ? els.dragEdgeDeleteTarget : els.dragTrashTarget;
+        const trashRect = (dropAction === 'delete' || edgeDelete) && trashTarget
+          ? trashTarget.getBoundingClientRect()
           : null;
-        clearDragVisuals({ keepGhost: dropAction === 'delete' });
-        if (dropAction === 'delete') {
+        clearDragVisuals({ keepGhost: dropAction === 'delete' || edgeDelete });
+        if (dropAction === 'delete' || edgeDelete) {
           shredAndDelete(cardId, ghost, trashRect);
           return;
         }
         if (dropAction === 'minimize') {
           minimizeCardToTray(cardId);
+          return;
+        }
+        if (dropAction === 'edge-maximize') {
+          maximizeCardPane(cardId, sourcePaneId);
+          return;
+        }
+        if (dropAction === 'edge-save') {
+          saveProjectNow({ notify: true });
           return;
         }
         if (outerZone) {
@@ -6945,11 +7380,29 @@ Match the depth of the request. A broad trip or project request deserves a compl
     $$('.drop-zone.is-active', els.layoutRoot).forEach(zone => zone.classList.remove('is-active'));
     if (els.dragTrayTarget) els.dragTrayTarget.classList.remove('is-active');
     if (els.dragTrashTarget) els.dragTrashTarget.classList.remove('is-active');
+    [els.dragMaximizeTarget, els.dragSaveTarget, els.dragEdgeDeleteTarget].forEach(target => {
+      if (target) target.classList.remove('is-active');
+    });
     hideOuterPreview();
     dragState.targetPaneId = null;
     dragState.zone = null;
     dragState.dropAction = null;
     dragState.outerZone = null;
+
+    const edgeTargets = [
+      ['edge-maximize', els.dragMaximizeTarget],
+      ['edge-save', els.dragSaveTarget],
+      ['edge-delete', els.dragEdgeDeleteTarget]
+    ];
+    for (let index = 0; index < edgeTargets.length; index++) {
+      const action = edgeTargets[index][0];
+      const target = edgeTargets[index][1];
+      if (target && pointInRect(event.clientX, event.clientY, target.getBoundingClientRect())) {
+        dragState.dropAction = action;
+        target.classList.add('is-active');
+        return;
+      }
+    }
 
     if (els.dragTrashTarget && pointInRect(event.clientX, event.clientY, els.dragTrashTarget.getBoundingClientRect())) {
       dragState.dropAction = 'delete';
@@ -7044,6 +7497,13 @@ Match the depth of the request. A broad trip or project request deserves a compl
     if (renameItem) renameItem.disabled = !record || isChatCard;
     const collapseItem = els.cardMenu.querySelector('[data-action="collapse"]');
     if (collapseItem) collapseItem.textContent = 'Minimize card';
+    const revertItem = els.cardMenu.querySelector('[data-action="revert-assistant"]');
+    if (revertItem) {
+      const canRevert = !!(record && record.assistantChange);
+      revertItem.hidden = !canRevert;
+      revertItem.disabled = !canRevert;
+      revertItem.textContent = canRevert && !record.assistantChange.before ? 'Remove assistant card' : 'Revert assistant change';
+    }
     const deleteItem = els.cardMenu.querySelector('[data-action="delete"]');
     if (deleteItem) {
       deleteItem.textContent = isChatCard ? 'Undock chat' : 'Delete card';
@@ -7087,6 +7547,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     if (action === 'move' && record) openMoveDialog(cardId, paneId, returnFocus);
     else if (action === 'rename' && record && record.panel.type !== 'chat') startRenameCard(cardId, returnFocus && returnFocus.dataset ? returnFocus : null);
     else if (action === 'collapse' && record) minimizeCardToTray(cardId);
+    else if (action === 'revert-assistant' && record) revertAssistantChange(cardId);
     else if (action === 'delete' && record) {
       if (record.panel.type === 'chat') undockChat();
       else deleteCard(cardId);
@@ -8214,6 +8675,160 @@ Match the depth of the request. A broad trip or project request deserves a compl
       : { type: 'text', name: attachment.name, mime: attachment.mime, text: attachment.text });
   }
 
+  let mentionState = { records: [], index: 0, start: 0 };
+
+  function cardMentionCandidates() {
+    return Object.values(state.cards)
+      .filter(record => record && record.panel && record.panel.type !== 'chat' && record.panel.title)
+      .sort((a, b) => String(a.panel.title).localeCompare(String(b.panel.title)));
+  }
+
+  function closeMentionMenu() {
+    if (!els.mentionMenu) return;
+    els.mentionMenu.hidden = true;
+    els.mentionMenu.innerHTML = '';
+    mentionState.records = [];
+    mentionState.index = 0;
+    els.input.setAttribute('aria-expanded', 'false');
+  }
+
+  function mentionQueryAtCaret() {
+    const value = els.input.value;
+    const caret = els.input.selectionStart;
+    const before = value.slice(0, caret);
+    const match = before.match(/(?:^|\s)@([^@\n]*)$/);
+    if (!match) return null;
+    return { query: match[1], start: caret - match[1].length - 1 };
+  }
+
+  function renderMentionMenu() {
+    const records = mentionState.records;
+    if (!records.length) {
+      closeMentionMenu();
+      return;
+    }
+    els.mentionMenu.innerHTML = '';
+    records.forEach((record, index) => {
+      const button = el('button', 'mention-item' + (index === mentionState.index ? ' is-active' : ''));
+      button.type = 'button';
+      button.setAttribute('role', 'option');
+      button.setAttribute('aria-selected', String(index === mentionState.index));
+      const icon = el('span', 'mention-icon');
+      icon.innerHTML = SVG[record.panel.type] || SVG.note;
+      button.append(icon, el('span', 'mention-title', record.panel.title), el('span', 'mention-kind', KINDS[record.panel.type] || 'Card'));
+      button.addEventListener('mousedown', event => event.preventDefault());
+      button.addEventListener('click', () => selectMention(record));
+      els.mentionMenu.append(button);
+    });
+    els.mentionMenu.hidden = false;
+    els.input.setAttribute('aria-expanded', 'true');
+  }
+
+  function updateMentionMenu() {
+    if (!els.mentionMenu || state.busy) {
+      closeMentionMenu();
+      return;
+    }
+    const at = mentionQueryAtCaret();
+    if (!at) {
+      closeMentionMenu();
+      return;
+    }
+    const query = at.query.trim().toLowerCase();
+    const records = cardMentionCandidates()
+      .filter(record => String(record.panel.title).toLowerCase().includes(query))
+      .slice(0, 6);
+    mentionState.records = records;
+    mentionState.start = at.start;
+    mentionState.index = Math.min(mentionState.index, Math.max(0, records.length - 1));
+    if (!records.length) {
+      closeMentionMenu();
+      return;
+    }
+    renderMentionMenu();
+  }
+
+  function selectMention(record) {
+    if (!record) return;
+    const at = mentionQueryAtCaret();
+    if (!at) return;
+    const value = els.input.value;
+    const caret = els.input.selectionStart;
+    const insert = '@' + record.panel.title + ' ';
+    els.input.value = value.slice(0, at.start) + insert + value.slice(caret);
+    const next = at.start + insert.length;
+    els.input.setSelectionRange(next, next);
+    closeMentionMenu();
+    resizeInput();
+    syncComposer();
+    els.input.focus();
+  }
+
+  function handleMentionKey(event) {
+    if (!els.mentionMenu || els.mentionMenu.hidden) return false;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const count = mentionState.records.length;
+      if (!count) return false;
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      mentionState.index = (mentionState.index + delta + count) % count;
+      renderMentionMenu();
+      return true;
+    }
+    if (event.key === 'Enter' || event.key === 'Tab') {
+      if (!mentionState.records.length) return false;
+      selectMention(mentionState.records[mentionState.index]);
+      return true;
+    }
+    if (event.key === 'Escape') {
+      closeMentionMenu();
+      return true;
+    }
+    return false;
+  }
+
+  function focusedCardRecords(text) {
+    const source = String(text || '');
+    const lower = source.toLowerCase();
+    const byTitle = new Map();
+    cardMentionCandidates().forEach(record => {
+      const key = String(record.panel.title || '').toLowerCase();
+      if (key && !byTitle.has(key)) byTitle.set(key, record);
+    });
+    const titles = Array.from(byTitle.keys()).sort((a, b) => b.length - a.length);
+    const ranges = [];
+    titles.forEach(title => {
+      const needle = '@' + title;
+      let index = lower.indexOf(needle);
+      while (index >= 0) {
+        const end = index + needle.length;
+        if (!ranges.some(range => index < range[1] && end > range[0])) {
+          ranges.push([index, end]);
+        }
+        index = lower.indexOf(needle, index + 1);
+      }
+    });
+    const seen = new Set();
+    const records = [];
+    ranges.sort((a, b) => a[0] - b[0]).forEach(range => {
+      const record = byTitle.get(lower.slice(range[0], range[1]).slice(1));
+      if (record && !seen.has(record.id)) {
+        seen.add(record.id);
+        records.push(record);
+      }
+    });
+    return records;
+  }
+
+  function focusedCardContext(records) {
+    if (!records || !records.length) return '';
+    const blocks = records.map(record => {
+      const panel = record.panel;
+      const body = String(panelToMarkdown(panel) || '').trim().slice(0, 2200);
+      return '### ' + (KINDS[panel.type] || 'Card') + ': ' + panel.title + '\n' + body;
+    });
+    return 'Focused workspace cards (from @ mentions):\n\n' + blocks.join('\n\n').slice(0, 6000);
+  }
+
   function syncComposer() {
     const hasText = els.input.value.trim().length > 0;
     els.send.disabled = (!hasText && composerAttachments.length === 0) || state.busy;
@@ -8260,7 +8875,9 @@ Match the depth of the request. A broad trip or project request deserves a compl
     }
     syncComposer();
 
-    state.history.push({ role: 'user', content: text, attachments: copyAttachmentsForHistory(attachments) });
+    const focusedRecords = focusedCardRecords(text);
+    const focusContext = focusedCardContext(focusedRecords);
+    state.history.push({ role: 'user', content: text, focus: focusContext, attachments: copyAttachmentsForHistory(attachments) });
     const typingRow = addTyping();
 
     try {
@@ -8283,15 +8900,25 @@ Match the depth of the request. A broad trip or project request deserves a compl
 
       state.history.push({ role: 'assistant', content: rawResponse });
       const assistantRow = addAssistantMessage(chatText, panels.length);
-      const created = panels.length ? addPanels(panels) : [];
-      if (created.length) {
+      const changeResult = panels.length ? applyAssistantPanels(panels, focusedRecords) : { created: [], updated: [] };
+      const created = changeResult.created;
+      const updated = changeResult.updated;
+      if (created.length || updated.length) {
         const jump = assistantRow.querySelector('.msg-jump');
+        if (jump && updated.length) {
+          const total = created.length + updated.length;
+          jump.firstElementChild.textContent = updated.length === total
+            ? updated.length + (updated.length === 1 ? ' card updated in project' : ' cards updated in project')
+            : total + (total === 1 ? ' card changed in project' : ' cards changed in project');
+        }
         if (jump) {
           jump.classList.add('is-sending');
           setTimeout(() => jump.classList.remove('is-sending'), 1800);
         }
-        await wait(360);
-        flyCardsToWorkspace(assistantRow, created);
+        if (created.length) {
+          await wait(360);
+          flyCardsToWorkspace(assistantRow, created);
+        }
         setTimeout(scrollWorkspace, 1600);
       }
     } catch (error) {
@@ -8319,13 +8946,22 @@ Match the depth of the request. A broad trip or project request deserves a compl
   els.input.addEventListener('input', () => {
     resizeInput();
     syncComposer();
+    updateMentionMenu();
   });
 
   els.input.addEventListener('keydown', event => {
+    if (handleMentionKey(event)) {
+      event.preventDefault();
+      return;
+    }
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       submitComposer();
     }
+  });
+
+  els.input.addEventListener('blur', () => {
+    setTimeout(closeMentionMenu, 120);
   });
 
   els.attachBtn.addEventListener('click', () => {
@@ -8389,18 +9025,6 @@ Match the depth of the request. A broad trip or project request deserves a compl
     els.composerArea.classList.remove('is-dragover');
   });
 
-  els.input.addEventListener('input', () => {
-    resizeInput();
-    syncComposer();
-  });
-
-  els.input.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      sendMessage(els.input.value);
-    }
-  });
-
   els.connectionBtn.addEventListener('click', () => openSettings());
   els.heroConnect.addEventListener('click', () => openSettings());
   els.closeSettings.addEventListener('click', () => closeSettings());
@@ -8452,6 +9076,13 @@ Match the depth of the request. A broad trip or project request deserves a compl
   }
 
   els.layoutBtn.addEventListener('click', toggleLayoutPopover);
+  els.newCardGrid.addEventListener('click', event => {
+    const button = event.target.closest('[data-card-type]');
+    if (button) addManualCard(button.dataset.cardType);
+  });
+  els.addColumnBtn.addEventListener('click', () => addPaneSplit('row'));
+  els.addRowBtn.addEventListener('click', () => addPaneSplit('column'));
+  els.emptyAddCard.addEventListener('click', () => addManualCard('note'));
   els.workspaceWideInput.addEventListener('change', () => {
     applyWorkspaceWidth(els.workspaceWideInput.checked, true);
   });
@@ -8621,6 +9252,13 @@ Match the depth of the request. A broad trip or project request deserves a compl
 
   els.layoutRoot.addEventListener('input', scheduleSave);
   els.layoutRoot.addEventListener('change', scheduleSave);
+  const clearAssistantChange = event => {
+    const card = event.target && event.target.closest ? event.target.closest('.pane-card') : null;
+    const record = card && state.cards[card.dataset.panelId];
+    if (record && record.assistantChange) record.assistantChange = null;
+  };
+  els.layoutRoot.addEventListener('input', clearAssistantChange);
+  els.layoutRoot.addEventListener('change', clearAssistantChange);
   els.layoutRoot.addEventListener('click', scheduleSave);
   els.layoutRoot.tabIndex = -1;
 
