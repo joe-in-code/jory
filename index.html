@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://openrouter.ai; font-src 'self' data:; base-uri 'none'; form-action 'self';">
-<title>Jory — Start here.</title>
+<title>Jory — Welcome</title>
 <style>
   :root {
     color-scheme: dark;
@@ -89,7 +89,7 @@
     position: relative;
     z-index: 2;
     display: grid;
-    grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+    grid-template-columns: minmax(0, 68%) minmax(0, 32%);
     height: 100dvh;
   }
 
@@ -501,6 +501,7 @@
   .project-menu[hidden] { display: none !important; }
 
   .workspace-scroll {
+    position: relative;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -516,6 +517,12 @@
     place-items: center;
     padding: 24px 32px 80px;
     animation: fadeIn .7s var(--ease) both;
+  }
+  .empty-state.is-leaving {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
   }
   .empty-inner { text-align: center; max-width: 348px; }
   .orbit { position: relative; width: 124px; height: 124px; margin: 0 auto 27px; }
@@ -1379,8 +1386,10 @@
   /* ===== Workspace layout engine ===== */
   .app {
     display: grid;
-    grid-template-columns: minmax(340px, 0.46fr) 8px minmax(360px, 0.54fr);
+    grid-template-columns: minmax(340px, 0.68fr) 8px minmax(360px, 0.32fr);
   }
+  .app.is-shell-animating { transition: grid-template-columns .58s var(--ease); }
+  body.is-resizing-shell .app { transition: none !important; }
   .workspace-pane { position: relative; border-left: 0; }
   .chat-head-actions { display: flex; align-items: center; gap: 6px; }
   .chat-dock-btn {
@@ -1736,7 +1745,30 @@
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    animation: cardIn .34s var(--ease) both;
+    animation: none;
+  }
+  .pane-card.is-lifting {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    animation: cardLift .68s var(--ease) both;
+    animation-delay: var(--lift-delay, 0ms);
+    will-change: transform, opacity, filter;
+  }
+  .pane-card.is-lifting::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(115deg, transparent 20%, rgba(229,196,172,.14) 48%, transparent 76%);
+    transform: translateX(-120%);
+    animation: cardSweep .7s var(--ease) both;
+    animation-delay: calc(var(--lift-delay, 0ms) + 70ms);
+  }
+  .pane-tab.is-lifting {
+    animation: tabLift .5s var(--ease) both;
+    animation-delay: var(--lift-delay, 0ms);
   }
   .pane-card.panel { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .pane-card .panel-body { padding: 15px 18px 22px; }
@@ -1856,6 +1888,50 @@
   .tray-chip .tray-restore svg { width: 10px; height: 10px; }
   .tray-chip:hover .tray-restore { color: var(--accent); }
 
+  .drag-drop-targets {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(16px + var(--tray-offset, 0px));
+    z-index: 70;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 18px;
+    pointer-events: none;
+  }
+  .drag-drop-targets[hidden] { display: none !important; }
+  .drag-drop-target {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 1px dashed rgba(255,255,255,.16);
+    border-radius: 12px;
+    background: rgba(10,10,12,.84);
+    backdrop-filter: blur(8px);
+    color: var(--text-3);
+    font-size: 10px;
+    font-weight: 540;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    transition: color .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease), transform .18s var(--ease);
+    animation: dropTargetIn .22s var(--ease) backwards;
+  }
+  .drag-drop-target svg { width: 16px; height: 16px; flex: 0 0 16px; }
+  .drag-drop-target.is-active {
+    color: var(--accent);
+    border-color: rgba(229,196,172,.5);
+    background: rgba(229,196,172,.1);
+    transform: translateY(-2px);
+  }
+  .drag-trash-target { position: absolute; right: 18px; bottom: 0; }
+  .drag-trash-target.is-active {
+    color: #f0a8a0;
+    border-color: rgba(240,168,160,.55);
+    background: rgba(122,40,40,.22);
+  }
+
   .layout-placeholder {
     min-height: 0;
     display: flex;
@@ -1892,6 +1968,11 @@
   }
   .tab-ghost svg { width: 12px; height: 12px; opacity: .7; }
   .tab-ghost span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-ghost.is-shredding {
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px);
+    filter: saturate(.4);
+  }
 
   body.is-dragging-tab, body.is-dragging-tab * { cursor: grabbing !important; user-select: none !important; }
   body.is-resizing-x, body.is-resizing-x * { cursor: col-resize !important; user-select: none !important; }
@@ -2115,7 +2196,24 @@
   .toast button:hover { background: rgba(229,196,172,.09); }
   .toast.is-leaving { animation: toastOut .2s var(--ease) forwards; }
 
-  @keyframes cardIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes cardLift {
+    0% { opacity: 0; transform: translateY(18px) scale(.974); filter: blur(2.5px); }
+    55% { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes cardSweep {
+    0% { opacity: 0; transform: translateX(-120%); }
+    18% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(120%); }
+  }
+  @keyframes tabLift {
+    0% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes dropTargetIn {
+    0% { opacity: 0; transform: translateY(5px) scale(.98); }
+    100% { opacity: 1; transform: none; }
+  }
   @keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes toastIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes toastOut { to { opacity: 0; transform: translateY(6px) scale(.985); } }
@@ -2244,7 +2342,7 @@
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
         </div>
         <div class="hero-name">Jory</div>
-        <h1>Start here.</h1>
+        <h1>Welcome</h1>
         <p class="hero-copy">Jory is an AI companion that intuitively turns your thoughts into visual projects.</p>
         <div class="suggestions" aria-label="Suggested prompts">
           <button class="suggestion" type="button" data-prompt="Plan my week">Plan my week</button>
@@ -2277,7 +2375,7 @@
     </div>
   </section>
 
-  <div class="shell-divider" id="shellDivider" role="separator" aria-orientation="vertical" aria-label="Resize chat and project" aria-valuemin="20" aria-valuemax="80" aria-valuenow="46" tabindex="0" title="Drag to resize · Double-click for an even split">
+  <div class="shell-divider" id="shellDivider" role="separator" aria-orientation="vertical" aria-label="Resize chat and project" aria-valuemin="20" aria-valuemax="80" aria-valuenow="68" tabindex="0" title="Drag to resize · Double-click to reset">
     <span class="shell-grip" aria-hidden="true"></span>
   </div>
 
@@ -2376,6 +2474,16 @@
       <div class="workspace-layout" id="layoutRoot" role="group" aria-label="Project layout" hidden></div>
       <div class="card-tray" id="cardTray" role="toolbar" aria-label="Minimized cards" hidden></div>
       <div class="dock-rail" id="dockRail" role="toolbar" aria-label="Minimized panes" hidden></div>
+    </div>
+    <div class="drag-drop-targets" id="dragDropTargets" aria-hidden="true" hidden>
+      <div class="drag-drop-target drag-tray-target" id="dragTrayTarget">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+        <span>Minimize</span>
+      </div>
+      <div class="drag-drop-target drag-trash-target" id="dragTrashTarget">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M6.6 7l.8 10.9A1.5 1.5 0 0 0 8.9 19.3h6.2a1.5 1.5 0 0 0 1.5-1.4L17.4 7"/><path d="M10 11v4.5M14 11v4.5"/></svg>
+        <span>Delete</span>
+      </div>
     </div>
     <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
   </section>
@@ -2543,6 +2651,9 @@
     layoutRoot: $('#layoutRoot'),
     cardTray: $('#cardTray'),
     dockRail: $('#dockRail'),
+    dragDropTargets: $('#dragDropTargets'),
+    dragTrayTarget: $('#dragTrayTarget'),
+    dragTrashTarget: $('#dragTrashTarget'),
     empty: $('#emptyState'),
     count: $('#panelCount'),
     workspaceScroll: $('#workspaceScroll'),
@@ -2645,6 +2756,7 @@ Rules:
 - Only include an image tag when the user supplies an image URL or specifically asks for a visual. Never invent URLs.
 - Do not repeat structured detail in the chat reply; put it in the panel.
 - If the user asks for a poem, story, reflection, or explanation, give the actual work in the chat and do not create panels.
+- The starter prompts "Plan my week", "Organize a project", "Take meeting notes", "Plan a camping trip", and "Brainstorm ideas" must always produce at least one panel. Never answer a starter prompt with only a question or a request for details; use sensible defaults or leave fields empty for the user to fill in.
 - Answer in the user's language.
 
 Examples of good routing:
@@ -2656,6 +2768,19 @@ Examples of good routing:
 - "Compare three CRM options" → short reply + comparison table.
 
 Keep chat text under about 180 words, excluding panel content.`;
+
+  const STARTER_PANELS = {
+    'plan my week': { type: 'tasks', title: 'This week', headers: ['Task', 'Status', 'Priority', 'Due Date'], rows: [] },
+    'organize a project': { type: 'tasks', title: 'Project plan', headers: ['Task', 'Status', 'Priority', 'Due Date'], rows: [] },
+    'take meeting notes': { type: 'note', title: 'Meeting notes', text: 'Date: \nAttendees: \nAgenda: \nDecisions: \nAction items: ' },
+    'plan a camping trip': { type: 'checklist', title: 'Camping checklist', items: [] },
+    'brainstorm ideas': { type: 'note', title: 'Ideas', text: '' }
+  };
+
+  function starterPanelFor(text) {
+    const template = STARTER_PANELS[String(text || '').trim().toLowerCase()];
+    return template ? JSON.parse(JSON.stringify(template)) : null;
+  }
 
   const state = {
     busy: false,
@@ -2691,14 +2816,21 @@ Keep chat text under about 180 words, excluding panel content.`;
   let projectRenameCommitted = false;
   const HISTORY_LIMIT = 30;
   const CHAT_CARD_ID = 'chat-card';
-  const CHAT_RATIO_KEY = 'jory.chat.ratio.v1';
+  const CHAT_RATIO_KEY = 'jory.chat.ratio.v2';
+  const START_CHAT_RATIO_KEY = 'jory.chat.startRatio.v1';
   const WORKSPACE_WIDTH_KEY = 'jory.workspace.wide.v1';
   const PROJECT_NAME_MAX = 60;
   const PROJECT_FILE_FORMAT = 'jory.project';
   const PROJECT_FILE_VERSION = 2;
-  const DEFAULT_CHAT_RATIO = 0.46;
+  const DEFAULT_CHAT_RATIO = 0.34;
+  const DEFAULT_START_CHAT_RATIO = 0.68;
   let chatRatio = DEFAULT_CHAT_RATIO;
+  let startChatRatio = DEFAULT_START_CHAT_RATIO;
   let workspaceWide = true;
+  let lastShellMode = null;
+  let suppressShellAnimation = false;
+  let shellTransitionTimer = null;
+  let emptyFadeTimer = null;
   const nextId = prefix => prefix + '-' + (uid++);
   const newProjectId = () => {
     try {
@@ -2854,6 +2986,39 @@ Keep chat text under about 180 words, excluding panel content.`;
     scrollChat();
   }
 
+  function hideEmptyState(animate) {
+    if (els.empty.hidden || els.empty.classList.contains('is-leaving')) return;
+    clearTimeout(emptyFadeTimer);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!animate || reduceMotion) {
+      els.empty.hidden = true;
+      return;
+    }
+    els.empty.classList.add('is-leaving');
+    const animation = els.empty.animate([
+      { opacity: 1, transform: 'translateY(0) scale(1)' },
+      { opacity: 0, transform: 'translateY(8px) scale(.995)' }
+    ], { duration: 320, easing: 'cubic-bezier(.22,.68,0,1)', fill: 'both' });
+    const finish = () => {
+      if (!els.empty.classList.contains('is-leaving')) return;
+      els.empty.hidden = true;
+      els.empty.classList.remove('is-leaving');
+      animation.cancel();
+    };
+    animation.onfinish = finish;
+    emptyFadeTimer = setTimeout(finish, 360);
+  }
+
+  function showEmptyState() {
+    if (!els.empty.hidden && !els.empty.classList.contains('is-leaving')) return;
+    clearTimeout(emptyFadeTimer);
+    els.empty.getAnimations().forEach(animation => animation.cancel());
+    els.empty.classList.remove('is-leaving');
+    els.empty.hidden = false;
+    els.empty.style.opacity = '';
+    els.empty.style.transform = '';
+  }
+
   function updateWorkspace() {
     if (!Array.isArray(state.workspace.minimizedCards)) state.workspace.minimizedCards = [];
     const count = collectReferencedCardIds().length;
@@ -2861,7 +3026,8 @@ Keep chat text under about 180 words, excluding panel content.`;
     const minimizedCards = state.workspace.minimizedCards.filter(cardId => state.cards[cardId]).length;
     els.count.hidden = !hasCards;
     els.count.textContent = hasCards ? count + (count === 1 ? ' card' : ' cards') : '';
-    els.empty.hidden = hasCards;
+    if (hasCards) hideEmptyState(!suppressShellAnimation);
+    else showEmptyState();
     els.workspacePane.classList.toggle('has-cards', hasCards);
     els.layoutRoot.hidden = !hasCards;
     els.wsActions.hidden = !hasCards;
@@ -2880,6 +3046,7 @@ Keep chat text under about 180 words, excluding panel content.`;
       if (!els.layoutPopover.hidden) closeLayoutPopover(false);
       if (!els.cardMenu.hidden) closeCardMenu(false);
     }
+    applyChatRatio(hasCards ? chatRatio : startChatRatio, false);
   }
 
   function ensureItemIds(items) {
@@ -3094,15 +3261,47 @@ Keep chat text under about 180 words, excluding panel content.`;
     pushHistory('Add cards');
     const paneId = ensurePaneForNewCards();
     const pane = state.workspace.panes[paneId];
-    panels.forEach(data => {
+    const records = panels.map((data, index) => {
       const record = createCardRecord(data);
+      markCardLifting(record, index);
       pane.cardIds.push(record.id);
       pane.activeId = record.id;
+      return record;
     });
     state.workspace.maximized = null;
     state.workspace.activePaneId = paneId;
     renderWorkspace();
+    animateLiftedTabs(records);
     scheduleSave();
+  }
+
+  function markCardLifting(record, index) {
+    if (!record || !record.el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    record.el.style.setProperty('--lift-delay', (index * 70) + 'ms');
+    record.el.classList.add('is-lifting');
+  }
+
+  function animateLiftedTabs(records) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    records.forEach((record, index) => {
+      const tab = document.querySelector('.pane-tab[data-card-id="' + record.id + '"]');
+      const delay = 900 + index * 70;
+      if (tab) {
+        tab.style.setProperty('--lift-delay', (index * 70) + 'ms');
+        tab.classList.add('is-lifting');
+      }
+      setTimeout(() => {
+        if (record.el) {
+          record.el.classList.remove('is-lifting');
+          record.el.style.removeProperty('--lift-delay');
+        }
+        if (tab) {
+          tab.classList.remove('is-lifting');
+          tab.style.removeProperty('--lift-delay');
+        }
+      }, delay);
+    });
   }
 
   function renderWorkspace() {
@@ -5252,32 +5451,58 @@ Keep chat text under about 180 words, excluding panel content.`;
     return { min, max };
   }
 
+  function workspaceHasStructuredCards() {
+    return collectReferencedCardIds().length > 0;
+  }
+
+  function currentChatRatio() {
+    return workspaceHasStructuredCards() ? chatRatio : startChatRatio;
+  }
+
   function applyChatRatio(value, persist) {
+    const hasCards = workspaceHasStructuredCards();
+    const modeChanged = lastShellMode !== null && lastShellMode !== hasCards;
+    if (modeChanged && !suppressShellAnimation && !els.app.classList.contains('is-chat-docked')) {
+      els.app.classList.add('is-shell-animating');
+      clearTimeout(shellTransitionTimer);
+      shellTransitionTimer = setTimeout(() => els.app.classList.remove('is-shell-animating'), 620);
+    }
+    lastShellMode = hasCards;
+    const fallback = hasCards ? DEFAULT_CHAT_RATIO : DEFAULT_START_CHAT_RATIO;
+    const numeric = Number(value);
+    const target = Number.isFinite(numeric) && numeric > 0 ? numeric : fallback;
     const bounds = chatRatioBounds();
-    chatRatio = Math.min(bounds.max, Math.max(bounds.min, Number(value) || DEFAULT_CHAT_RATIO));
+    const ratio = Math.min(bounds.max, Math.max(bounds.min, target));
+    if (hasCards) chatRatio = ratio;
+    else startChatRatio = ratio;
     els.shellDivider.setAttribute('aria-valuemin', String(Math.round(bounds.min * 100)));
     els.shellDivider.setAttribute('aria-valuemax', String(Math.round(bounds.max * 100)));
-    els.shellDivider.setAttribute('aria-valuenow', String(Math.round(chatRatio * 100)));
-    els.shellDivider.setAttribute('aria-valuetext', Math.round(chatRatio * 100) + '% chat, ' + Math.round((1 - chatRatio) * 100) + '% project');
+    els.shellDivider.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+    els.shellDivider.setAttribute('aria-valuetext', Math.round(ratio * 100) + '% chat, ' + Math.round((1 - ratio) * 100) + '% project');
     if (els.app.classList.contains('is-chat-docked')) {
       els.app.style.gridTemplateColumns = 'minmax(0, 1fr)';
     } else {
-      els.app.style.gridTemplateColumns = 'minmax(340px, ' + chatRatio + 'fr) 8px minmax(360px, ' + (1 - chatRatio) + 'fr)';
+      els.app.style.gridTemplateColumns = 'minmax(340px, ' + ratio + 'fr) 8px minmax(360px, ' + (1 - ratio) + 'fr)';
     }
     if (persist) {
-      try { localStorage.setItem(CHAT_RATIO_KEY, String(chatRatio)); } catch (error) {}
+      try { localStorage.setItem(hasCards ? CHAT_RATIO_KEY : START_CHAT_RATIO_KEY, String(ratio)); } catch (error) {}
     }
   }
 
   function loadChatRatio() {
     let stored = null;
+    let startStored = null;
     try { stored = localStorage.getItem(CHAT_RATIO_KEY); } catch (error) {}
+    try { startStored = localStorage.getItem(START_CHAT_RATIO_KEY); } catch (error) {}
     const parsed = Number(stored);
-    applyChatRatio(Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_CHAT_RATIO, false);
+    const startParsed = Number(startStored);
+    chatRatio = Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_CHAT_RATIO;
+    startChatRatio = Number.isFinite(startParsed) && startParsed > 0 ? startParsed : DEFAULT_START_CHAT_RATIO;
+    applyChatRatio(currentChatRatio(), false);
   }
 
   function resetChatRatio() {
-    applyChatRatio(0.5, true);
+    applyChatRatio(workspaceHasStructuredCards() ? DEFAULT_CHAT_RATIO : DEFAULT_START_CHAT_RATIO, true);
   }
 
   function applyWorkspaceWidth(value, persist) {
@@ -5304,7 +5529,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     const bounds = chatRatioBounds();
     const appWidth = Math.max(els.app.getBoundingClientRect().width - 8, 1);
     const startX = event.clientX;
-    const startRatio = chatRatio;
+    const startRatio = currentChatRatio();
     document.body.classList.add('is-resizing-shell');
 
     const move = moveEvent => {
@@ -5318,7 +5543,7 @@ Keep chat text under about 180 words, excluding panel content.`;
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
-      applyChatRatio(chatRatio, true);
+      applyChatRatio(currentChatRatio(), true);
     };
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', end);
@@ -5329,9 +5554,10 @@ Keep chat text under about 180 words, excluding panel content.`;
     if (els.app.classList.contains('is-chat-docked')) return;
     const bounds = chatRatioBounds();
     const step = event.shiftKey ? 0.05 : 0.015;
-    let next = chatRatio;
-    if (event.key === 'ArrowLeft') next = chatRatio - step;
-    else if (event.key === 'ArrowRight') next = chatRatio + step;
+    const start = currentChatRatio();
+    let next = start;
+    if (event.key === 'ArrowLeft') next = start - step;
+    else if (event.key === 'ArrowRight') next = start + step;
     else if (event.key === 'Home') next = bounds.min;
     else if (event.key === 'End') next = bounds.max;
     else if (event.key === 'Enter' || event.key === ' ') {
@@ -5384,7 +5610,7 @@ Keep chat text under about 180 words, excluding panel content.`;
       if (els.chatPane.parentElement !== els.app) {
         els.app.insertBefore(els.chatPane, els.shellDivider);
       }
-      applyChatRatio(chatRatio, false);
+      applyChatRatio(currentChatRatio(), false);
     }
   }
 
@@ -5465,7 +5691,8 @@ Keep chat text under about 180 words, excluding panel content.`;
       active: false,
       ghost: null,
       targetPaneId: null,
-      zone: null
+      zone: null,
+      dropAction: null
     };
 
     const move = moveEvent => {
@@ -5490,7 +5717,20 @@ Keep chat text under about 180 words, excluding panel content.`;
         suppressTabClick();
         const targetPaneId = drag.targetPaneId;
         const zone = drag.zone;
-        clearDragVisuals();
+        const dropAction = drag.dropAction;
+        const ghost = drag.ghost;
+        const trashRect = dropAction === 'delete' && els.dragTrashTarget
+          ? els.dragTrashTarget.getBoundingClientRect()
+          : null;
+        clearDragVisuals({ keepGhost: dropAction === 'delete' });
+        if (dropAction === 'delete') {
+          shredAndDelete(cardId, ghost, trashRect);
+          return;
+        }
+        if (dropAction === 'minimize') {
+          minimizeCardToTray(cardId);
+          return;
+        }
         if (targetPaneId && zone) moveCard(cardId, sourcePaneId, targetPaneId, zone);
       } else {
         clearDragVisuals();
@@ -5515,6 +5755,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     dragState.active = true;
     dragState.tab.classList.add('is-dragging');
     document.body.classList.add('is-dragging-tab');
+    showDragTargets();
     const record = state.cards[dragState.cardId];
     const ghost = el('div', 'tab-ghost');
     ghost.setAttribute('aria-hidden', 'true');
@@ -5531,8 +5772,22 @@ Keep chat text under about 180 words, excluding panel content.`;
     dragState.ghost.style.transform = 'translate(' + event.clientX + 'px, ' + event.clientY + 'px) translate(-50%, -50%) rotate(-1.2deg)';
     $$('.pane', els.layoutRoot).forEach(paneEl => paneEl.classList.remove('is-drop-target'));
     $$('.drop-zone.is-active', els.layoutRoot).forEach(zone => zone.classList.remove('is-active'));
+    if (els.dragTrayTarget) els.dragTrayTarget.classList.remove('is-active');
+    if (els.dragTrashTarget) els.dragTrashTarget.classList.remove('is-active');
     dragState.targetPaneId = null;
     dragState.zone = null;
+    dragState.dropAction = null;
+
+    if (els.dragTrashTarget && pointInRect(event.clientX, event.clientY, els.dragTrashTarget.getBoundingClientRect())) {
+      dragState.dropAction = 'delete';
+      els.dragTrashTarget.classList.add('is-active');
+      return;
+    }
+    if (els.dragTrayTarget && pointInRect(event.clientX, event.clientY, els.dragTrayTarget.getBoundingClientRect())) {
+      dragState.dropAction = 'minimize';
+      els.dragTrayTarget.classList.add('is-active');
+      return;
+    }
 
     let target = null;
     layoutIndex.panes.forEach((paneEl, paneId) => {
@@ -5568,13 +5823,55 @@ Keep chat text under about 180 words, excluding panel content.`;
     if (zoneEl) zoneEl.classList.add('is-active');
   }
 
-  function clearDragVisuals() {
+  function clearDragVisuals(options) {
+    const opts = options || {};
     if (dragState && dragState.tab) dragState.tab.classList.remove('is-dragging');
-    if (dragState && dragState.ghost) dragState.ghost.remove();
+    if (dragState && dragState.ghost && !opts.keepGhost) dragState.ghost.remove();
     document.body.classList.remove('is-dragging-tab');
     $$('.pane', els.layoutRoot).forEach(paneEl => paneEl.classList.remove('is-drop-target'));
     $$('.drop-zone.is-active', els.layoutRoot).forEach(zone => zone.classList.remove('is-active'));
+    hideDragTargets();
     dragState = null;
+  }
+
+  function showDragTargets() {
+    if (!els.dragDropTargets) return;
+    els.dragDropTargets.hidden = false;
+    els.dragTrayTarget.classList.remove('is-active');
+    els.dragTrashTarget.classList.remove('is-active');
+  }
+
+  function hideDragTargets() {
+    if (!els.dragDropTargets) return;
+    els.dragDropTargets.hidden = true;
+    els.dragTrayTarget.classList.remove('is-active');
+    els.dragTrashTarget.classList.remove('is-active');
+  }
+
+  function pointInRect(x, y, rect) {
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  }
+
+  function shredAndDelete(cardId, ghost, trashRect) {
+    const finish = () => {
+      if (ghost) ghost.remove();
+      if (state.cards[cardId]) deleteCard(cardId);
+    };
+    if (!ghost || !trashRect || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+    ghost.classList.add('is-shredding');
+    const ghostRect = ghost.getBoundingClientRect();
+    const base = ghost.style.transform || '';
+    const dx = (trashRect.left + trashRect.width / 2) - (ghostRect.left + ghostRect.width / 2);
+    const dy = (trashRect.top + trashRect.height / 2) - (ghostRect.top + ghostRect.height / 2);
+    ghost.animate([
+      { transform: base + ' translate(0, 0) scale(1)', opacity: 1, offset: 0 },
+      { transform: base + ' translate(' + dx * 0.5 + 'px,' + dy * 0.5 + 'px) scale(.84)', opacity: .86, offset: .45 },
+      { transform: base + ' translate(' + dx + 'px,' + (dy + 12) + 'px) scale(.36)', opacity: 0, offset: 1 }
+    ], { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    setTimeout(finish, 600);
   }
 
   function openCardMenu(x, y, cardId, paneId, trigger) {
@@ -6265,6 +6562,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     const opts = options || {};
     const record = opts.record || await readStoredProject(projectId).catch(() => null);
     if (!record) throw new Error('Project not found.');
+    if (opts.initial) suppressShellAnimation = true;
     workspaceReady = false;
     resetProjectState();
     state.projectId = record.id;
@@ -6276,6 +6574,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     renderWorkspace();
     renderProjectTabs();
     workspaceReady = true;
+    if (opts.initial) suppressShellAnimation = false;
     writeProjectMeta('activeProjectId', record.id).catch(() => {});
     scheduleSave();
     if (!opts.initial && !opts.quiet) {
@@ -6665,18 +6964,20 @@ Keep chat text under about 180 words, excluding panel content.`;
       typingRow.remove();
       const rawResponse = cleanModelOutput(responseText);
       const parsed = parseTags(rawResponse);
+      const starter = parsed.panels.length ? null : starterPanelFor(text);
+      const panels = starter ? [starter] : parsed.panels;
       const fallback = "Done — I've shaped that into your project.";
-      const chatText = parsed.chat || (parsed.panels.length ? fallback : rawResponse);
+      const chatText = parsed.chat || (panels.length ? fallback : rawResponse);
 
-      if (!chatText && !parsed.panels.length) {
+      if (!chatText && !panels.length) {
         throw new Error('Jory returned a response with no readable content.');
       }
 
       state.history.push({ role: 'assistant', content: rawResponse });
-      addAssistantMessage(chatText, parsed.panels.length);
-      if (parsed.panels.length) addPanels(parsed.panels);
+      addAssistantMessage(chatText, panels.length);
+      if (panels.length) addPanels(panels);
 
-      if (parsed.panels.length) {
+      if (panels.length) {
         await wait(180);
         scrollWorkspace();
       }
@@ -6915,7 +7216,7 @@ Keep chat text under about 180 words, excluding panel content.`;
   window.addEventListener('resize', () => {
     closeCardMenu(false);
     closeLayoutPopover(false);
-    if (!els.app.classList.contains('is-chat-docked')) applyChatRatio(chatRatio, false);
+    if (!els.app.classList.contains('is-chat-docked')) applyChatRatio(currentChatRatio(), false);
   });
   window.addEventListener('pagehide', () => {
     clearTimeout(saveTimer);

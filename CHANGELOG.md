@@ -9,7 +9,75 @@ Jory uses semver-style versioning for a single-file prototype:
 
 The newest entry appears first. Every iteration must add a dated entry and update `VERSION`. Version numbers 0.1.0 through 0.2.0 were assigned retroactively when the log was introduced; the work itself happened in the same build session on 2026-12-05.
 
-**Current version:** `0.8.0`
+**Current version:** `0.9.2`
+
+---
+
+## 0.9.2 — 2026-12-06 — Restored drag-down minimize and delete targets
+
+**Type:** Patch
+
+### Added
+- Pane-tab drag now reveals a centered Minimize target and a right-aligned Delete target at the bottom of the project pane, offset above the card tray.
+- Dropping on Minimize moves the card to the bottom tray; dropping on Delete plays a shred animation and deletes the card with undo.
+- The targets highlight when hovered, take precedence over the pane’s drop zones, and hide on release or cancel.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered target visibility during drag, active-state highlighting, drag-to-minimize and tray restore, drag-to-delete with shred cleanup and toast, target hiding after drop, and the existing right-edge split and center-tab drops.
+- Headless Chromium with `prefers-reduced-motion: reduce` deleted immediately without shred travel or a leftover ghost.
+
+**Decisions:** D-056.
+
+---
+
+## 0.9.1 — 2026-12-06 — Smoother start-to-project transition and card lift
+
+**Type:** Patch
+
+### Changed
+- The chat/project split now animates between the 68% start mode and the one-third content mode instead of snapping. Divider drags stay immediate, and the initial project load skips the animation.
+- The workspace empty state now crossfades into the project layout when the first card arrives.
+- Newly created cards and their pane tabs lift in with a staggered entrance, a short blur, and a soft shimmer. The lift runs only for new cards, not whenever the workspace re-renders.
+- Reduced motion hides the empty state immediately, skips the card lift, and effectively removes the split transition.
+
+### Fixed
+- Removed the old card entrance animation that replayed on structural re-renders and was too subtle to read as a lift.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium sampled the split animating across roughly 580ms in both directions, the empty state fading before hiding, `cardLift` and `tabLift` running and cleaning up, the reverse transition after deleting the last card, and project switching without an intermediate bounce.
+- Headless Chromium with `prefers-reduced-motion: reduce` confirmed the empty state hides immediately, the card lift does not run, and the split transition duration collapses to near zero.
+
+**Decisions:** D-055.
+
+---
+
+## 0.9.0 — 2026-12-06 — Welcome-first start screen and guaranteed starter cards
+
+**Type:** Minor
+
+### Added
+- Content-aware shell split: the chat pane takes the majority (default 68%) while the active project is empty, then settles to about one-third once the project has cards, and returns to the start split when the last card is removed.
+- Deterministic fallback cards for the five start-screen prompts when a successful model reply contains no panels.
+
+### Changed
+- The start-screen heading is now “Welcome”; the document title is `Jory — Welcome`.
+- The system prompt now requires the five starter prompts to produce at least one panel and forbids answering them with only a question or a request for details.
+- The chat/project divider double-click now resets the split to the current mode’s default instead of an even split.
+- The content split now defaults to one-third and uses a new persisted key; the start split has its own persisted key.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium at desktop width covered the welcome heading, the 68% empty-project split, the 34% split after cards, starter fallback card creation for a chat-only model reply, switching to a new empty project (split returns to 68%), a non-starter chat-only prompt creating no card, and restoring the card and split on switch-back.
+- No new external dependencies; the CSP is unchanged.
+
+### Known limitations
+- The starter fallback creates an empty or templated card when the model supplies no structure; card content still depends on the model.
+- The split change is desktop-only; the stacked mobile layout still ignores the ratio.
+- The live OpenRouter path is not exercised by automated tests; the starter fallback was verified with a mocked completion.
+
+**Decisions:** D-052 through D-054.
 
 ---
 

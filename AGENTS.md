@@ -67,7 +67,9 @@ Use semver-style versions:
 - Panes must retain a usable minimum size; dividers and junctions must support pointer drag, keyboard adjustment, double-click even, ARIA values, and focus rings.
 - Preserve the dark-only premium visual language, responsive shell, and accessible keyboard behavior. Layout controls stay hidden until the project has content.
 - The empty-state and first-screen experience must stay simple; layout chrome is progressive disclosure, not a permanent control panel.
-- The outer chat/project boundary is resizable with a keyboard-accessible divider. The ratio is a non-secret local preference; keep minimum widths for both panes.
+- The outer chat/project boundary is resizable with a keyboard-accessible divider. The ratio is a non-secret local preference; keep minimum widths for both panes. While the active project has no cards, chat takes the majority of the shell; once cards exist it settles to about one-third and the project takes the larger area.
+- Programmatic shell ratio changes between the empty and content modes animate; divider drags and the initial load stay immediate. Newly created cards lift in once with a staggered entrance, and structural re-renders must not replay entrance animations. Respect `prefers-reduced-motion`.
+- The start-screen heading is “Welcome.” Keep the empty-project chat dominant and the project pane usable.
 - The project workspace has a full-width default and a contained alternative. Expose the choice in the Layout popover and persist it as a non-secret local preference; it is not part of `.jory`.
 - The chat may be docked into the project as a transient “Chat” card and undocked back to the shell. Docking is undoable within the session but is not persisted; chat content never enters IndexedDB or `.jory` exports.
 - Minimizing a card removes it from its pane and places it in the bottom card tray. Minimized cards must not occupy a panel. Restore returns the card to the active pane (or a newly created pane) and activates its tab.
@@ -84,6 +86,7 @@ Use semver-style versions:
 - A unified junction handle is used when both children of a split are perpendicular splits with matching ratios. It adjusts the shared crossing.
 - Minimized panes become dock chips and retain their cards. Maximized panes hide the tree but never destroy it.
 - Cards minimize independently by leaving the pane for the bottom card tray; they can be restored from a tray chip. The tray state is part of the layout, undo snapshots, autosave, and `.jory` portability.
+- Dragging a pane tab downward reveals Minimize and Delete targets at the bottom of the project pane. Minimize sends the card to the tray; Delete shreds the ghost and deletes the card with undo. These pointer targets must not remove the pane edge/center drops or the keyboard Move dialog.
 - Layout undo snapshots the tree, pane assignments, minimized cards, and docked panes. Do not remove card content from memory when a card leaves the visible layout; restore it on undo.
 - The docked chat is a transient card. Filter it out of project serialization and export, including when it is minimized to the tray, and restore the chat shell on reload/import.
 - Autosave each project independently to IndexedDB and support `.jory` export/import. Treat imported files as untrusted; validate and remap IDs before committing.
@@ -94,6 +97,8 @@ Use semver-style versions:
 ## AI and request rules
 
 - The system prompt in `index.html` defines voice, content routing, panel formats, and output constraints. Read it before changing model behavior.
+- The five start-screen prompts (“Plan my week,” “Organize a project,” “Take meeting notes,” “Plan a camping trip,” “Brainstorm ideas”) must always create at least one card. Keep the system-prompt rule and the client fallback in `sendMessage` in sync.
+- The starter-prompt fallback creates a card, not a canned chat reply; it must not mask a failed API call. Failures still surface the error path.
 - Do not show raw panel markup in chat; parse it before rendering.
 - Do not use stored canned responses as a silent fallback for a failed LLM call. Surface the error and offer connection settings.
 - Keep conversation history in memory and bounded; do not add server-side memory or a database without a new decision.
@@ -124,6 +129,10 @@ Use semver-style versions:
 - If a real browser is available, smoke-test: connect sheet, key save/unlock/forget, first-message pending flow, a chat-only prompt, a structured prompt that creates cards, and an API failure.
 - For layout work, also test: drag with all five zones, keyboard Move, each preset, divider drag/keyboard/double-click, junction drag/keyboard/double-click, tab activation/maximize, pane minimize/restore, undo/redo, autosave reload, and `.jory` export/import at desktop and mobile widths.
 - Also test the chat/project divider (drag/keyboard/double-click), chat dock/undock and its transient persistence behavior, per-card minimize to the tray and restore, migration of legacy collapsed cards, mobile docked chat, and the full-width/contained project toggle including reload persistence.
+- Test the adaptive shell: an empty project uses the dominant chat split, adding a card moves chat to roughly one-third, removing the last card restores the start split, and switching between empty and populated projects updates the split.
+- Test the start-to-project motion: the split eases rather than snaps, the empty state crossfades into the layout, newly created cards and tabs lift once and clean up, structural re-renders do not replay the lift, and reduced motion suppresses the transition and lift.
+- Test drag-down targets: they appear on drag, highlight on hover, minimize to the tray, delete with undo, hide after release, and preserve the edge/center drops. Reduced motion skips the shred travel.
+- Test the starter prompts: each of the five prompts creates at least one card even when the model returns only chat text, while ordinary chat prompts still create no card.
 - Test the project library: create, rename, switch, save, delete, last-project guard, duplicate-name suffixing, per-project content isolation, active-project restore after reload, and project-tab keyboard behavior.
 - Test storage and portability: a legacy `jory-workspace` autosave must migrate once into “My project” and be rewritten as `jory.project` v2; `.jory` export/import must round-trip; a legacy `jory.workspace` v1 export must import as a new project.
 - Use a local HTTP server rather than `file://` when testing IndexedDB persistence and CSP behavior.

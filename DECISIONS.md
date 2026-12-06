@@ -2,8 +2,8 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.8.0`
-- **Last updated:** 2026-12-05
+- **Current version:** `0.9.2`
+- **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
 
@@ -72,6 +72,11 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-049 | Project library storage, active project, and legacy migration | Accepted |
 | D-050 | `jory.project` version 2 format and import-as-new-project | Accepted |
 | D-051 | Project-model limitations and resolved clean-start question | Accepted |
+| D-052 | Adaptive start/content chat width | Accepted |
+| D-053 | Welcome heading and document title | Accepted |
+| D-054 | Starter prompts always create a card | Accepted |
+| D-055 | Animated start-to-project transition and card lift | Accepted |
+| D-056 | Drag-down Minimize and Delete targets | Accepted |
 
 ---
 
@@ -494,8 +499,44 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Why:** These choices keep a single-file, serverless prototype with predictable local persistence and avoid introducing per-project chat memory, a second backend, or unnecessary UI complexity.
 - **Consequences:** Revisit per-project chat, tab reordering, encrypted projects, or a confirmation modal only with a new decision and version entry. The repository memory and README no longer describe the clean-start question as open.
 
+## D-052 — Adaptive start/content chat width
 
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Make the chat/project split depend on whether the active project has structured cards. While a project is empty (including the welcome/start screen), the chat pane takes the majority of the shell at a default 68% with the project pane narrowed but above its 360px minimum. Once the active project has at least one card, the chat pane settles to roughly one-third (default 0.34) and the project gets the larger area. Both modes keep the existing 340px chat and 360px project minimums, the keyboard-accessible divider, and window-bounds clamping. Divider drags persist per mode under `jory.chat.startRatio.v1` and `jory.chat.ratio.v2`; the previous `jory.chat.ratio.v1` key is retired so the new one-third content default applies. Double-click resets the current mode to its default. The content-state transition runs on every workspace update, so switching projects or adding/removing the last card changes the split automatically.
+- **Why:** The welcome experience should fill the screen, while structured project content should become the primary surface once it exists. A content-aware split avoids a manual step and keeps chat as a companion column during project work.
+- **Consequences:** A manual resize in one mode does not change the other. Narrow desktop widths clamp the start pane toward a simple majority, and the stacked layout below 860px is unchanged. The retired v1 ratio preference is not migrated.
 
+## D-053 — Welcome heading and document title
 
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Replace the start-screen heading “Start here.” with “Welcome” and change the document title to `Jory — Welcome`. Keep the existing hero copy, icon, and suggested prompts.
+- **Why:** The requested wording is warmer and pairs with the chat pane taking the majority of the start screen.
+- **Consequences:** Only copy changes; there is no functional or storage impact.
+
+## D-054 — Starter prompts always create a card
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Treat the five start-screen prompts — “Plan my week”, “Organize a project”, “Take meeting notes”, “Plan a camping trip”, and “Brainstorm ideas” — as guaranteed card-producing prompts. Add an explicit system-prompt rule that they must produce at least one panel and must not answer with only a question or a request for details. Add a client-side fallback in the reply path: if a successful model reply yields zero parsed panels and the user text matches a starter prompt, add a deterministic default card (tasks for the week and project prompts, a meeting-notes template note, an empty camping checklist, and an empty ideas note). Matching is by trimmed, case-insensitive text so the fallback also applies to a prompt held while the user connects a key. The fallback does not run for non-starter prompts or failed API calls.
+- **Why:** The model sometimes replied to a starter prompt with a clarifying question and created no structure, which contradicts the start-screen promise that prompts become cards.
+- **Consequences:** A starter prompt can produce an empty or templated card when the model supplies no structure; the card is editable and autosaves normally. Ordinary chat prompts retain the existing conversation-versus-structure routing. The system prompt and client fallback must stay in sync if the starter prompt set changes.
+
+## D-055 — Animated start-to-project transition and card lift
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Animate the shell’s `grid-template-columns` between the empty-project (68% chat) and content (one-third chat) modes with a roughly 580ms ease-out transition. Divider drags and the initial project load remain immediate; a transition guard class is applied only when the content mode actually changes. Crossfade the workspace empty state into the project layout with a 320ms fade and overlay during the first-card transition. Newly created cards and their pane tabs use a staggered lift entrance with a short blur and a soft shimmer; the lift is applied only to cards created by `addPanels`, not to every workspace re-render. `prefers-reduced-motion` skips the crossfade, the card lift, and effectively removes the split transition.
+- **Why:** The previous split change snapped from a wide chat pane to one-third in a single frame, and the empty state disappeared instantly, making the first card feel abrupt. The old card entrance was also subtle and replayed whenever the workspace re-rendered. A deliberate transition and a one-time lift make the moment read as structure being created rather than a layout jump.
+- **Consequences:** Loading or switching to an existing project does not replay the card-lift entrance for every card; only newly created cards animate. Structural re-renders no longer restart card animations. The split transition uses CSS Grid track interpolation, which current Chromium supports; reduced-motion users get a near-instant layout. The initial load snaps to the saved mode to avoid a delayed layout shift.
+
+## D-056 — Drag-down Minimize and Delete targets
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Restore the drag-down actions from the feature/Chat line. When a pane-tab drag becomes active, show a centered Minimize target and a right-aligned Delete target at the bottom of the workspace pane, offset above any visible card tray. Hovering either target highlights it and makes it the drop action, taking precedence over the pane’s five drop zones. Dropping on Minimize sends the card to the card tray; dropping on Delete shreds the drag ghost toward the target and deletes the card with undo. Target visibility and active state are cleared on drop, cancel, or pointer release. Windows with `prefers-reduced-motion` skip the shred travel and delete immediately. The existing edge and center pane drops and the keyboard Move dialog remain unchanged.
+- **Why:** The drag-down minimize and delete targets existed in the previous feature line but were missing from the project branch, leaving pointer users without the quickest way to minimize or remove a card.
+- **Consequences:** The targets are pointer-only and are not focusable; keyboard users continue to use the card menu and Move dialog. The bottom-center and bottom-right regions of the workspace now belong to the Minimize and Delete targets while dragging, so the pane’s bottom drop zone is reachable elsewhere along the bottom edge. The delete flow keeps the tab ghost alive through the shred animation before removing the card.
 
 

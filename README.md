@@ -2,7 +2,7 @@
 
 Jory is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual project cards.
 
-**Current version:** `0.8.0`
+**Current version:** `0.9.2`
 
 ## Run
 
@@ -26,9 +26,12 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 - Focus, Duo, Studio, Quad, and Columns presets.
 - Divider and junction controls with keyboard, pointer, and double-click support.
 - Pane tabs, maximize/restore, pane minimize to dock chips, and per-card minimize to a bottom card tray.
+- Drag a card tab downward to Minimize it to the tray or drop it on Delete to remove it with an undo toast.
 - Layout undo/redo, per-project IndexedDB autosave, and `.jory` project export/import.
 - Explicit `Ctrl/Cmd+S` project save alongside the autosave debounce.
-- Resizable chat/project shell boundary with a persisted local ratio.
+- Resizable chat/project shell boundary that gives chat the majority while a project is empty and settles to about one-third once cards exist; each mode has a persisted local ratio.
+- Animated start-to-project split, empty-state crossfade, and staggered card/tab lift for newly created cards.
+- Start-screen prompts always create a project card, with a deterministic fallback when the model returns no structure.
 - Dock/Undock chat as a transient project card.
 - Full-width project layout default with a contained option in the Layout popover.
 
@@ -91,4 +94,7 @@ Every iteration must update the decision log, changelog, and version.
 
 - Extract the inline script and run `node --check`.
 - Headless Chromium has covered project creation, rename and duplicate-name handling, tab switching, project-specific content, autosave and reload, active-project restore, project-menu save, `.jory` export, modern import, legacy `jory.workspace` import, deletion, and the last-project guard at desktop width.
+- Headless Chromium has also covered the Welcome heading, the dominant empty-project split, the one-third project-work split, the startup-prompt card fallback against a mocked chat-only reply, and the absence of fallback cards for ordinary chat prompts.
+- Headless Chromium sampled the animated split in both directions, the empty-state crossfade, card/tab lift cleanup, the reverse transition after removing the last card, and reduced-motion behavior.
+- Headless Chromium covered the drag-down Minimize and Delete targets, tray restore, shred cleanup, target hiding, and the existing edge and center pane drops.
 - Use a real browser and a valid OpenRouter key for final live API smoke testing.
