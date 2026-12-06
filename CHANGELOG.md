@@ -11,7 +11,31 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.15.0`
+**Current version:** `0.16.0`
+
+---
+
+## 0.16.0 - 2026-12-06 - Hello hero and a customizable companion name
+
+**Type:** Minor
+
+### Added
+- A Companion name field in the Connect sheet, with Save name and Save & connect support. The name is stored as a non-secret local preference, defaults to Jory, and is limited to 24 characters.
+
+### Changed
+- The start-screen heading is now “Hello,” and the hero copy is “Are we exploring, creating, or focusing today?”
+- The default user-facing brand returns to Jory. The configured name now drives the document title, header brand, hero name, chat accessibility label and composer placeholder, composer hint, settings title and server hint, thinking label, OpenRouter `X-Title`, system-prompt identity, and empty-response error.
+- Internal `kristy.*` storage and preference keys, the `kristy-projects` database, the `kristy.project` v2 format, and the `.kristy` export extension remain unchanged for compatibility.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered the Jory/Hello defaults, saving “Nova” from the Connect sheet, all branded surfaces updating, persistence across reload, resetting to Jory, the dynamic system prompt identity, the `X-Title` header, a successful mocked request, and a clean console.
+
+### Known limitations
+- The companion name is local to this browser and is not synced; changing it does not rename exports, databases, or storage keys.
+- The name is sent to OpenRouter as the model identity and `X-Title`; it is not a secret.
+
+**Decisions:** D-082.
 
 ---
 

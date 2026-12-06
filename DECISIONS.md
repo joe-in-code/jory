@@ -1,15 +1,15 @@
-# Kristy — Decision Log
+# Jory — Decision Log
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.15.0`
+- **Current version:** `0.16.0`
 - **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
 
 ## How this log works
 
-1. Read this file before changing Kristy.
+1. Read this file before changing Jory.
 2. Add a new `D-XXX` entry for every material decision during an iteration.
 3. Do not delete or silently rewrite history. If a decision changes, add a new entry and mark the old one `Superseded` or `Amended`, referencing the replacement.
 4. Update the index and `Last updated` date.
@@ -87,7 +87,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-064 | `jory.project` version 2 format and import-as-new-project | Accepted |
 | D-065 | Project-model limitations and resolved clean-start question | Accepted |
 | D-066 | Adaptive start/content chat width | Accepted |
-| D-067 | Welcome heading and document title | Accepted |
+| D-067 | Welcome heading and document title | Amended by D-082 |
 | D-068 | Starter prompts always create a card | Accepted |
 | D-069 | Animated start-to-project transition and card lift | Accepted |
 | D-070 | Drag-down Minimize and Delete targets | Accepted |
@@ -100,8 +100,9 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-077 | Meta commentary stays in chat as promotable card suggestions | Accepted |
 | D-078 | Edge add controls for columns and rows | Accepted |
 | D-079 | Guided create-card flow | Accepted |
-| D-080 | Kristy rebrand and the crystallized spark mark | Accepted |
+| D-080 | Kristy rebrand and the crystallized spark mark | Superseded by D-082 |
 | D-081 | Kristy-native storage with Jory compatibility | Accepted |
+| D-082 | Hello hero and customizable Jory companion name | Accepted |
 
 ---
 
@@ -650,7 +651,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-067 — Welcome heading and document title
 
 - **Date:** 2026-12-06
-- **Status:** Accepted
+- **Status:** Amended by D-082
 - **Decision:** Replace the start-screen heading “Start here.” with “Welcome” and change the document title to `Jory — Welcome`. Keep the existing hero copy, icon, and suggested prompts.
 - **Why:** The requested wording is warmer and pairs with the chat pane taking the majority of the start screen.
 - **Consequences:** Only copy changes; there is no functional or storage impact.
@@ -756,7 +757,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-080 — Kristy rebrand and the crystallized spark mark
 
 - **Date:** 2026-12-06
-- **Status:** Accepted
+- **Status:** Superseded by D-082
 - **Decision:** Rename the product from Jory to Kristy across every user-facing surface: document title and favicon, header brand, hero name and copy, composer placeholder and hint, connect sheet, system prompt, thinking label, OpenRouter attribution, errors, and project import/export copy. Hero copy becomes “Kristy is an AI companion that turns conversation into clear, structured projects.” Replace the single four-point sparkle with a faceted spark: keep the same four-point silhouette so the identity remains continuous, cut it with a wide vertical and horizontal facet gap matching the project-pane axes, light the upper-right facet, add a thin rim light, and reuse the mark in the header, hero, project empty state, connect sheet, and assistant avatar. The favicon uses a simplified solid spark so it survives at tab size. The mark reads as a spark (conversation), a faceted crystal (clarity, from the name Kristy), and a four-pane project layout (structure).
 - **Why:** The product’s promise is that conversation crystallizes into structure, and the name should carry that promise. The old sparkle was generic “AI magic”; the facet cut makes the logo specific to the pane model while preserving the recognizable spark.
 - **Consequences:** The mark is one inline SVG symbol reused through `<use>`, with no external asset or CSP change. The warm accent, dark tile, and serif hero remain, so the rebrand reads as an evolution rather than a new product. The OpenRouter `X-Title` header now reports Kristy.
@@ -768,3 +769,12 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** New writes use the `kristy-projects` IndexedDB database, `kristy.*` local and session preference keys, the `kristy.project` format version 2, and the `.kristy` extension. On first load, copy the legacy `jory-projects` library into `kristy-projects` once, preserving project IDs and the active project, and leave the legacy library intact. Read legacy `jory.*` model, vault, session, and ratio values as fallbacks; clear legacy auth copies when saving or forgetting a key. Accept legacy `jory.project` version 2 and `jory.workspace` version 1 files on import and keep `.jory` in the import accept list. Export only the new format and extension. `jory-workspace` remains the last-resort autosave migration source.
 - **Why:** A rebrand must not strand existing local projects, files, or saved settings. New-brand identifiers keep the product coherent going forward, while one-way migration preserves user data without continuing to write the old brand.
 - **Consequences:** Legacy identifiers remain in the code only as read and migration paths. Two IndexedDB libraries can exist side by side during the transition. Exports written by Kristy are not readable by older Jory builds, which is expected for a forward rename. Migration runs before the project library loads and is guarded by a `meta` marker so copied records are not duplicated.
+
+## D-082 — Hello hero and customizable Jory companion name
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Supersedes:** D-080
+- **Decision:** Return the default user-facing brand to Jory and make the companion name configurable. Store the name as a non-secret local preference at `companion.name.v1`, normalized to 1–24 characters with control characters and repeated whitespace stripped; an empty value falls back to Jory. The Connect sheet exposes a Companion name field with Save name, and Save & connect also applies it. The configured name drives the document title (`Name — Hello`), header brand, hero name, chat aria label and composer placeholder, composer hint, settings title and server hint, thinking label, OpenRouter `X-Title`, system-prompt identity and name example, and the empty-response error. Change the hero heading from “Welcome” to “Hello” and the hero copy to “Are we exploring, creating, or focusing today?” Keep the crystallized spark mark, all `kristy.*` storage and preference keys, the `kristy-projects` database, the `kristy.project` format version 2, and the `.kristy` export extension unchanged as compatibility contracts.
+- **Why:** The companion should read as Jory by default and let the user give it another name without editing code or moving data. “Welcome” plus a fixed descriptive sentence felt generic; a direct question better matches the conversation-first premise.
+- **Consequences:** The name is visible locally and sent to OpenRouter as the model identity and `X-Title`; it is not a secret and is never encrypted. Renaming does not migrate projects or rename files, so exports still use `.kristy` and existing data keeps working. The hero copy is static and does not interpolate the name. The spark mark keeps its internal SVG IDs.

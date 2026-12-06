@@ -1,20 +1,20 @@
-# AGENTS.md — Kristy project memory and working rules
+# AGENTS.md — Jory project memory and working rules
 
 ## Project
 
-Kristy is a single-file, dark-mode AI companion prototype. It begins as a conversation and automatically materializes structured project cards from the conversation. Multiple projects are tabs in one local project library.
+Jory is a single-file, dark-mode AI companion prototype. It begins as a conversation and automatically materializes structured project cards from the conversation. Multiple projects are tabs in one local project library.
 
 - **Entry point:** `index.html` (vanilla HTML/CSS/JS; no build step).
 - **AI layer:** OpenRouter Chat Completions with a user-supplied API key (BYOK).
 - **Default model:** `openai/gpt-4o-mini`; any OpenRouter model ID can be entered in the connect sheet.
 - **Current version:** see `VERSION`.
-- **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Kristy server. The optional encrypted API-key vault, non-secret model preference, chat/project split ratio, and full-width project preference may also persist. Attachments are sent only to OpenRouter with the current request.
+- **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Jory server. The optional encrypted API-key vault, non-secret model preference, companion name, chat/project split ratio, and full-width project preference may also persist. Attachments are sent only to OpenRouter with the current request.
 
 ## Repository state — handoff
 
 - `README.md` is the project entry summary for humans and fresh agent sessions.
 - `main` is the integrated line: the layout checkpoint, multimodal chat with crafted-card animation, and the tabbed project library.
-- `feature/Projects` contains the project tabs, rename/save/delete, project library, `.kristy` import/export, welcome-first start screen, motion polish, and drag-down targets. It is merged into `main`.
+- `feature/Projects` contains the project tabs, rename/save/delete, project library, `.kristy` import/export, start screen, motion polish, and drag-down targets. It is merged into `main`.
 - `feature/Chat` contains multimodal chat attachments and crafted-card animation. It is merged into `main`.
 - `feature/layout` is the layout checkpoint with the layout work, chat docking, card tray, and earlier handoff documentation.
 - `features/Global` is parked on the layout checkpoint.
@@ -22,11 +22,11 @@ Kristy is a single-file, dark-mode AI companion prototype. It begins as a conver
 
 ## Project model
 
-The former clean-start question is resolved. Kristy keeps a local project library: projects are keyed by random ID, the active project ID is persisted, and startup restores the last active project. Projects are tabs. “New project” creates an empty project without overwriting the current one; importing a project also creates a new tab. Each project autosaves independently. The legacy single-workspace autosave migrates once into “My project.” Chat history remains session-global and is not project-scoped.
+The former clean-start question is resolved. Jory keeps a local project library: projects are keyed by random ID, the active project ID is persisted, and startup restores the last active project. Projects are tabs. “New project” creates an empty project without overwriting the current one; importing a project also creates a new tab. Each project autosaves independently. The legacy single-workspace autosave migrates once into “My project.” Chat history remains session-global and is not project-scoped.
 
 ## Persistent project memory — mandatory
 
-Before changing Kristy, read:
+Before changing Jory, read:
 
 1. `DECISIONS.md` — the durable decision log.
 2. `CHANGELOG.md` — the version log.
@@ -71,7 +71,8 @@ Use semver-style versions:
 - The empty-state and first-screen experience must stay simple; layout chrome is progressive disclosure, not a permanent control panel.
 - The outer chat/project boundary is resizable with a keyboard-accessible divider. The ratio is a non-secret local preference; keep minimum widths for both panes. While the active project has no cards, chat takes the majority of the shell; once cards exist it settles to about one-third and the project takes the larger area.
 - Programmatic shell ratio changes between the empty and content modes animate; divider drags and the initial load stay immediate. Newly created cards lift in once with a staggered entrance, and structural re-renders must not replay entrance animations. Respect `prefers-reduced-motion`.
-- The start-screen heading is “Welcome.” Keep the empty-project chat dominant and the project pane usable.
+- The start-screen heading is “Hello” with the copy “Are we exploring, creating, or focusing today?” Keep the empty-project chat dominant and the project pane usable.
+- The companion name defaults to Jory and is customizable in the Connect sheet. Persist it as the non-secret local preference `companion.name.v1`, normalized to 1–24 characters and falling back to Jory when empty. The name drives the document title, header brand, hero name, chat aria label and composer placeholder, composer hint, settings title and server hint, thinking label, OpenRouter `X-Title`, system-prompt identity, and empty-response error. Renaming must not migrate projects or rename storage, databases, or `.kristy` exports.
 - The project workspace has a full-width default and a contained alternative. Expose the choice in the Layout popover and persist it as a non-secret local preference; it is not part of `.kristy`.
 - The chat may be docked into the project as a transient “Chat” card and undocked back to the shell. Docking is undoable within the session but is not persisted; chat content never enters IndexedDB or `.kristy` exports.
 - Minimizing a card removes it from its pane and places it in the bottom card tray. Minimized cards must not occupy a panel. Restore returns the card to the active pane (or a newly created pane) and activates its tab.
@@ -102,7 +103,7 @@ Use semver-style versions:
 - Autosave each project independently to IndexedDB and support `.kristy` export/import. Treat imported files as untrusted; validate and remap IDs before committing.
 - The project file format is `kristy.project` version 2 and the export extension is `.kristy`. The IndexedDB database is `kristy-projects`, with a `projects` store keyed by random project ID and a `meta` store for the active project ID. The legacy `jory-projects` library is copied once into `kristy-projects` and left intact; legacy `jory-workspace` version 2 data is read once into a “My project” project and left intact. Legacy Jory `jory.project` version 2 and `jory.workspace` version 1 files remain importable. Importing creates a new project rather than replacing the active one.
 - Project IDs must not be derived from the volatile layout ID counter; use `crypto.randomUUID()` with a timestamp/random fallback so a reload cannot reuse a stored key.
-- Keep file, storage, and UI naming Kristy-native. Legacy Jory database, preference, and export identifiers are read-only compatibility contracts; do not reintroduce borrowed external project naming.
+- Keep internal storage, database, and file-format identifiers compatible. User-facing branding defaults to Jory and is customizable; `kristy.*` keys, `kristy-projects`, `kristy.project` v2, and `.kristy` exports remain compatibility contracts. Legacy Jory database, preference, and export identifiers are read-only compatibility paths; do not reintroduce borrowed external project naming.
 
 ## AI and request rules
 
@@ -149,6 +150,7 @@ Use semver-style versions:
   - run `node --check` on the extracted JavaScript.
 - Confirm `DECISIONS.md`, `CHANGELOG.md`, and `VERSION` agree with the current implementation.
 - If a real browser is available, smoke-test: connect sheet, key save/unlock/forget, first-message pending flow, a chat-only prompt, a structured prompt that creates cards, and an API failure.
+- Test the start screen and identity: the Hello heading and question copy, the default Jory name, saving a custom companion name, every branded surface updating, persistence across reload, clearing the preference restoring Jory, and the system prompt and `X-Title` using the custom name against a mocked OpenRouter endpoint.
 - For chat input, test picker, paste, and drag/drop attachments; image and text-file previews; removal; size/type/count rejection; attachment-only sends; the pending connect flow with attachments; user-message thumbnails and file chips; and the exact `text` plus `image_url` request parts against a mocked OpenRouter endpoint.
 - For card crafting, verify freshly generated tabs and the active card receive the crafting classes and that imports, reloads, and workspace switches do not animate.
 - For structured routing, test a rich Markdown trip response and confirm multiple note/table/checklist cards are extracted while the full Markdown answer remains in chat. Test a Markdown table, a general list, a packing list, a tagged response, and a creative response. Confirm raw HTML stays inert and the jump count matches.

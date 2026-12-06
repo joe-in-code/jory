@@ -7,9 +7,9 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://openrouter.ai; font-src 'self' data:; base-uri 'none'; form-action 'self';">
-<meta name="description" content="Kristy turns conversation into clear, structured projects.">
+<meta name="description" content="Jory is an AI companion that turns conversation into clear, structured projects.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23141417'/%3E%3Cpath fill='%23e5c4ac' d='M12 2.4c.42 5.15 4.55 9.28 9.7 9.7-5.15.42-9.28 4.55-9.7 9.7-.42-5.15-4.55-9.28-9.7-9.7 5.15-.42 9.28-4.55 9.7-9.7Z'/%3E%3C/svg%3E">
-<title>Kristy — Welcome</title>
+<title>Jory — Hello</title>
 <style>
   :root {
     color-scheme: dark;
@@ -2962,13 +2962,13 @@
   </defs>
 </svg>
 <div class="app">
-  <section class="chat-pane" aria-label="Chat with Kristy">
+  <section class="chat-pane" aria-label="Chat with Jory">
     <header class="top chat-top">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" focusable="false"><use href="#kristy-mark"/></svg>
         </div>
-        <span class="brand-name">Kristy</span>
+        <span class="brand-name">Jory</span>
       </div>
       <div class="chat-head-actions">
         <button class="connection-btn" id="connectionBtn" type="button" aria-label="Connect to OpenRouter">
@@ -2987,9 +2987,9 @@
         <div class="hero-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" focusable="false"><use href="#kristy-mark"/></svg>
         </div>
-        <div class="hero-name">Kristy</div>
-        <h1>Welcome</h1>
-        <p class="hero-copy">Kristy is an AI companion that turns conversation into clear, structured projects.</p>
+        <div class="hero-name">Jory</div>
+        <h1>Hello</h1>
+        <p class="hero-copy">Are we exploring, creating, or focusing today?</p>
         <div class="suggestions" aria-label="Suggested prompts">
           <button class="suggestion" type="button" data-prompt="Plan my week">Plan my week</button>
           <button class="suggestion" type="button" data-prompt="Organize a project">Organize a project</button>
@@ -3013,13 +3013,13 @@
           <button class="attach" id="attachBtn" type="button" aria-label="Attach images or text files" title="Attach images or text files">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 12.5 14 7a3.2 3.2 0 0 1 4.5 4.5l-7 7a5.2 5.2 0 0 1-7.4-7.4l6.8-6.8"/></svg>
           </button>
-          <textarea id="input" rows="1" placeholder="Talk to Kristy…" aria-label="Message Kristy" aria-autocomplete="list" aria-controls="mentionMenu" aria-expanded="false"></textarea>
+          <textarea id="input" rows="1" placeholder="Talk to Jory…" aria-label="Message Jory" aria-autocomplete="list" aria-controls="mentionMenu" aria-expanded="false"></textarea>
           <button class="send" id="send" type="submit" aria-label="Send message" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
           </button>
         </form>
         <div class="composer-hint">
-          <span>Kristy shapes your thinking as you talk · Type @ to reference a card</span>
+          <span id="composerHint">Jory shapes your thinking as you talk · Type @ to reference a card</span>
           <span>Enter to send · Shift + Enter for a new line</span>
         </div>
       </div>
@@ -3260,7 +3260,7 @@
         <svg viewBox="0 0 24 24"><use href="#kristy-mark"/></svg>
       </div>
       <div class="modal-titles">
-        <h2 id="settingsTitle">Connect Kristy</h2>
+        <h2 id="settingsTitle">Connect Jory</h2>
         <p id="settingsSub">Bring your own OpenRouter key. It stays in this browser.</p>
       </div>
       <button class="icon-btn" id="closeSettings" type="button" aria-label="Close settings">
@@ -3284,12 +3284,21 @@
       </div>
 
       <div class="field-block">
+        <label class="input-label" for="companionNameInput">Companion name</label>
+        <div class="inline-action">
+          <input class="text-input" id="companionNameInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Jory" aria-label="Companion name">
+          <button class="btn-ghost" id="saveCompanionName" type="button">Save name</button>
+        </div>
+        <p class="input-hint">Used in the header, start screen, chat, and settings. Stored only in this browser.</p>
+      </div>
+
+      <div class="field-block">
         <label class="input-label" for="apiKeyInput">OpenRouter API key</label>
         <div class="input-wrap">
           <input class="text-input" id="apiKeyInput" type="password" placeholder="sk-or-v1-…" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button class="show-key" id="toggleKeyVisibility" type="button" aria-label="Show API key">Show</button>
         </div>
-        <p class="input-hint">Sent only from this browser to OpenRouter. No Kristy server sees it.</p>
+        <p class="input-hint" id="openRouterHint">Sent only from this browser to OpenRouter. No Jory server sees it.</p>
       </div>
 
       <div class="field-block">
@@ -3357,6 +3366,9 @@
     hero: $('#hero'),
     messages: $('#messages'),
     input: $('#input'),
+    composerHint: $('#composerHint'),
+    brandName: $('.brand-name'),
+    heroName: $('.hero-name'),
     composer: $('#composer'),
     composerArea: $('.composer-area'),
     composerAttachments: $('#composerAttachments'),
@@ -3434,6 +3446,10 @@
     apiKeyInput: $('#apiKeyInput'),
     toggleKeyVisibility: $('#toggleKeyVisibility'),
     modelInput: $('#modelInput'),
+    companionNameInput: $('#companionNameInput'),
+    saveCompanionName: $('#saveCompanionName'),
+    openRouterHint: $('#openRouterHint'),
+    settingsTitle: $('#settingsTitle'),
     rememberSession: $('#rememberSession'),
     encryptVault: $('#encryptVault'),
     passFields: $('#passFields'),
@@ -3461,7 +3477,8 @@
     vault: 'jory.vault.v1'
   };
 
-  const SYSTEM_PROMPT = `You are Kristy, an AI companion that turns thoughts into clear, visual projects.
+  function buildSystemPrompt() {
+    return `You are ${companionName}, an AI companion that turns thoughts into clear, visual projects.
 
 Voice: calm, perceptive, premium, and genuinely helpful. You are a thinking partner, not an enterprise assistant. Never mention that you are an AI model, never discuss prompts or policies, and never open with filler. Answer the user's actual request directly, with the depth and specificity a high-quality assistant would provide. For broad requests, give a complete, detailed answer with concrete options, tradeoffs, examples, and next steps. Do not artificially shorten useful content.
 
@@ -3519,7 +3536,7 @@ Examples of good routing:
 - "Plan a camping trip" → complete reply + packing checklist + trip notes + campground comparison table.
 - "Take meeting notes" → complete reply + one meeting notes panel with date, attendees, agenda, decisions, action items.
 - "Plan my week" → complete reply + tasks panel for the week.
-- "Write a poem about Kristy" → the poem in the chat only.
+- "Write a poem about ${companionName}" → the poem in the chat only.
 - "What should I cook tonight?" → discussion in the chat, no panels.
 - "Compare three CRM options" → complete reply + comparison table.
 - "Find flights from Knoxville to NYC, Dec 20-27" → complete reply + a flight options table card.
@@ -3528,6 +3545,7 @@ Examples of good routing:
 - "Brainstorm ideas" → complete reply + an ideas table or checklist with a useful general set.
 
 Match the depth of the request. A broad trip or project request deserves a complete, specific answer, not a short summary. Use up to 12 cards when the answer has multiple distinct structures.`;
+  }
 
   const STARTER_PANELS = {
     'plan my week': { type: 'tasks', title: 'This week', headers: ['Task', 'Status', 'Priority', 'Due Date'], rows: [] },
@@ -3542,6 +3560,9 @@ Match the depth of the request. A broad trip or project request deserves a compl
     return template ? JSON.parse(JSON.stringify(template)) : null;
   }
 
+  const DEFAULT_COMPANION_NAME = 'Jory';
+  const COMPANION_NAME_KEY = 'companion.name.v1';
+  const COMPANION_NAME_MAX = 24;
   const state = {
     busy: false,
     apiKey: null,
@@ -3566,6 +3587,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
   let pendingPrompt = null;
   let pendingAttachments = [];
   let composerAttachments = [];
+  let companionName = DEFAULT_COMPANION_NAME;
   const ATTACHMENT_LIMIT = 4;
   const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
   const MAX_TOTAL_IMAGE_BYTES = 12 * 1024 * 1024;
@@ -3762,7 +3784,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     const row = el('div', 'msg msg-assistant');
     row.append(makeAvatar());
     const dots = el('div', 'typing-dots');
-    dots.setAttribute('aria-label', 'Kristy is thinking');
+    dots.setAttribute('aria-label', companionName + ' is thinking');
     dots.innerHTML = '<span></span><span></span><span></span>';
     row.append(dots);
     els.messages.append(row);
@@ -5961,6 +5983,55 @@ Match the depth of the request. A broad trip or project request deserves a compl
     return JSON.parse(new TextDecoder().decode(plaintext));
   }
 
+  function normalizeCompanionName(value) {
+    const cleaned = String(value || '')
+      .replace(/[\u0000-\u001f\u007f]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, COMPANION_NAME_MAX)
+      .trim();
+    return cleaned || DEFAULT_COMPANION_NAME;
+  }
+
+  function applyCompanionName() {
+    const name = companionName;
+    document.title = name + ' — Hello';
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute('content', name + ' is an AI companion that turns conversation into clear, structured projects.');
+    if (els.brandName) els.brandName.textContent = name;
+    if (els.heroName) els.heroName.textContent = name;
+    if (els.chatPane) els.chatPane.setAttribute('aria-label', 'Chat with ' + name);
+    if (els.input) {
+      els.input.placeholder = 'Talk to ' + name + '…';
+      els.input.setAttribute('aria-label', 'Message ' + name);
+    }
+    if (els.composerHint) els.composerHint.textContent = name + ' shapes your thinking as you talk · Type @ to reference a card';
+    if (els.settingsTitle) els.settingsTitle.textContent = 'Connect ' + name;
+    if (els.openRouterHint) els.openRouterHint.textContent = 'Sent only from this browser to OpenRouter. No ' + name + ' server sees it.';
+    if (els.companionNameInput && document.activeElement !== els.companionNameInput) {
+      els.companionNameInput.value = name;
+    }
+  }
+
+  function setCompanionName(value, options) {
+    const next = normalizeCompanionName(value);
+    const changed = next !== companionName;
+    companionName = next;
+    try { localStorage.setItem(COMPANION_NAME_KEY, companionName); } catch (error) {}
+    applyCompanionName();
+    if (options && options.toast) {
+      showToast(changed ? 'Companion name updated' : 'Companion name is already ' + companionName);
+    }
+    return changed;
+  }
+
+  function loadCompanionName() {
+    let stored = null;
+    try { stored = localStorage.getItem(COMPANION_NAME_KEY); } catch (error) {}
+    companionName = normalizeCompanionName(stored || DEFAULT_COMPANION_NAME);
+    applyCompanionName();
+  }
+
   function loadAuth() {
     try {
       const storedModel = getStoredValue(API.model, LEGACY_API.model);
@@ -6012,6 +6083,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     clearSettingsError();
 
     const sessionKey = getSessionValueWithFallback(API.sessionKey, LEGACY_API.sessionKey);
+    els.companionNameInput.value = companionName;
     els.apiKeyInput.value = '';
     els.apiKeyInput.type = 'password';
     els.toggleKeyVisibility.textContent = 'Show';
@@ -6068,8 +6140,16 @@ Match the depth of the request. A broad trip or project request deserves a compl
     }
   }
 
+  function saveCompanionName() {
+    const next = normalizeCompanionName(els.companionNameInput.value);
+    els.companionNameInput.value = next;
+    setCompanionName(next, { toast: true });
+  }
+
   async function saveSettings() {
     clearSettingsError();
+    const nextName = normalizeCompanionName(els.companionNameInput.value);
+    if (nextName !== companionName) setCompanionName(nextName);
     const enteredKey = els.apiKeyInput.value.trim();
     const key = enteredKey || state.apiKey;
     if (!key) {
@@ -6245,7 +6325,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       trimmed.unshift(message);
       characters += length;
     }
-    return [{ role: 'system', content: SYSTEM_PROMPT }, ...trimmed.map(message => toApiMessage(message, imageEligible.get(message)))];
+    return [{ role: 'system', content: buildSystemPrompt() }, ...trimmed.map(message => toApiMessage(message, imageEligible.get(message)))];
   }
 
   async function requestCompletion() {
@@ -6258,7 +6338,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + state.apiKey,
-          'X-Title': 'Kristy'
+          'X-Title': companionName
         },
         body: JSON.stringify({
           model: state.model,
@@ -9454,7 +9534,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       const chatText = parsed.display || rawResponse || (panels.length || suggestions.length ? fallback : '');
 
       if (!chatText && !panels.length && !suggestions.length) {
-        throw new Error('Kristy returned a response with no readable content.');
+        throw new Error(companionName + ' returned a response with no readable content.');
       }
 
       state.history.push({ role: 'assistant', content: rawResponse });
@@ -9622,6 +9702,13 @@ Match the depth of the request. A broad trip or project request deserves a compl
     els.passFields.hidden = !els.encryptVault.checked;
   });
   els.saveSettings.addEventListener('click', saveSettings);
+  els.saveCompanionName.addEventListener('click', saveCompanionName);
+  els.companionNameInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      saveCompanionName();
+    }
+  });
   els.unlockBtn.addEventListener('click', unlockSavedKey);
   els.unlockPass.addEventListener('keydown', event => {
     if (event.key === 'Enter') {
@@ -9876,6 +9963,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     }
   });
 
+  loadCompanionName();
   loadAuth();
   loadChatRatio();
   loadWorkspaceWidth();

@@ -1,12 +1,12 @@
-# Kristy
+# Jory
 
-Kristy is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual project cards.
+Jory is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual project cards.
 
 ## Brand mark
 
-The Kristy mark keeps the four-point spark of a thought and cuts it along the vertical and horizontal axes of the project layout, with one facet lit. It reads at once as a spark (conversation), a faceted crystal (clarity), and a four-pane workspace (structure).
+The Jory mark keeps the four-point spark of a thought and cuts it along the vertical and horizontal axes of the project layout, with one facet lit. It reads at once as a spark (conversation), a faceted crystal (clarity), and a four-pane workspace (structure).
 
-**Current version:** `0.15.0`
+**Current version:** `0.16.0`
 
 ## Run
 
@@ -18,11 +18,13 @@ python -m http.server 8765
 
 Then open `http://127.0.0.1:8765/index.html`. Use a local HTTP server for IndexedDB and CSP behavior.
 
-Kristy uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRouter API key and model ID, and save. The default model is `openai/gpt-4o-mini`.
+Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRouter API key and model ID, and save. The default model is `openai/gpt-4o-mini`.
 
 ## Current capabilities
 
 - Conversation-first chat with a simulated thinking state and OpenRouter Chat Completions.
+- A “Hello” start screen with the question “Are we exploring, creating, or focusing today?”
+- The companion is Jory by default. A Companion name field in the Connect sheet renames it across the title, header, hero, chat, settings, thinking label, model identity, and OpenRouter title. The name is a non-secret local preference.
 - Multimodal input: attach images and text-based files by picker, paste, or drag-and-drop. Images are sent as OpenRouter `image_url` content parts; text files are inlined as context.
 - Automatic project cards from model tags and Markdown: note, checklist, tasks, table, and image.
 - Rich, standard Markdown answers in chat, including headings, paragraphs, emphasis, lists, tables, blockquotes, links, images, and fenced code.
@@ -68,7 +70,7 @@ Kristy uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenR
 ## Security and persistence
 
 - API keys are never committed or logged. Storage is memory by default, optional tab-scoped session storage, or an optional AES-GCM encrypted device vault with a passphrase.
-- Requests go directly from the browser to OpenRouter. There is no Kristy server.
+- Requests go directly from the browser to OpenRouter. There is no Jory server.
 - Chat and chat docking are session-only.
 - Attachments are session-only. Images and text excerpts are sent only to OpenRouter with the request; they are not written to IndexedDB, included in `.kristy`, or logged.
 - Attachment limits: 4 per message; 8 MB per image and 12 MB total images; 1 MB, 16,000 characters per text file, and 24,000 characters of text files per message. SVG and unsupported types are rejected.
@@ -93,7 +95,7 @@ Every iteration must update the decision log, changelog, and version.
 ## Branch map
 
 - `main` — integrated line: layout checkpoint, multimodal chat with crafted-card animation, and the tabbed project library.
-- `feature/Projects` — project tabs, project library, `.kristy` import/export, welcome-first start screen, motion polish, and drag-down targets. Merged into `main`.
+- `feature/Projects` — project tabs, project library, `.kristy` import/export, start screen, motion polish, and drag-down targets. Merged into `main`.
 - `feature/Chat` — multimodal chat attachments and crafted-card animation. Merged into `main`.
 - `feature/layout` — layout checkpoint with the layout, shell, chat docking, card tray, and handoff documentation.
 - `features/Global` — parked on the layout checkpoint. No feature work yet.
@@ -116,6 +118,7 @@ Every iteration must update the decision log, changelog, and version.
 - @ mentions require an exact card title, and duplicate titles resolve to the first card.
 - Assistant updates require the model to return the same title and type; only the latest assistant change per card can be reverted, and snapshots/highlights are session-only.
 - Assistant commentary about an @mentioned card stays in chat as a suggestion until clicked or dragged; suggestions are session-only and are not persisted or exported before promotion.
+- The companion name is local to this browser and is not synced. Renaming does not rename projects, exports, databases, or storage keys; exports still use the `.kristy` extension.
 - The meta-comment title heuristic can keep a commentary-shaped card in chat even when the user may have wanted it saved immediately.
 - The right and bottom edge add controls create full-axis panes and are pointer targets; keyboard users can tab to them.
 - The shred animation delays deletion briefly; reduced motion deletes immediately.
@@ -136,11 +139,12 @@ Every iteration must update the decision log, changelog, and version.
 - Headless Chromium with a mocked OpenRouter endpoint has covered image and text-file attachments, `text` plus `image_url` content parts, attachment-only pending sends after connecting, previews and removal, user-message thumbnails/file chips, and the fresh-card crafting classes.
 - Headless Chromium has covered Focus/Duo/Studio/Quad dealing, later cards distributing across existing panes, drag-to-tray minimization, drag-to-trash shredding with Undo, and full-axis edge-pane drops.
 - Headless Chromium has covered rich Markdown responses producing note/table/checklist cards while rendering the full answer in chat, chat-only and poem responses not producing fallback cards, tagged responses, inert raw HTML, code fences, source-to-workspace flight ghosts, and landing pulses on every tab.
-- Headless Chromium has covered the Welcome heading, the dominant empty-project split, the one-third project-work split, the starter-prompt card fallback, the animated split in both directions, the empty-state crossfade, and reduced-motion behavior.
+- Headless Chromium has covered the Hello heading and question copy, the dominant empty-project split, the one-third project-work split, the starter-prompt card fallback, the animated split in both directions, the empty-state crossfade, and reduced-motion behavior.
 - Headless Chromium covered the drag-down Minimize and Delete targets, target hiding, and the existing edge and center pane drops.
 - Headless Chromium covered the far-right drag menu: visibility before/during/after drag, top/middle/bottom order, hover highlighting, maximize + restore, project-save toast, delete shredding with Undo, and post-drop hiding.
 - Headless Chromium covered manual note/table creation, add column/row, empty-pane card addition, table filtering, clearing, sorting, and reload persistence.
 - Headless Chromium covered the guided Create flow, typed table creation, right and bottom edge adds, and typed cards in the new panes.
 - Headless Chromium covered @ autocomplete, focused-card API context, in-place assistant card updates, highlight classes, update revert, and removal of a new assistant card.
 - Headless Chromium covered focused-card meta commentary staying in chat as a chip, click and drag promotion into the project, and explicit same-title updates still applying automatically.
+- Headless Chromium covered the Jory/Hello defaults, renaming to a custom companion name, all branded surfaces updating, persistence across reload, resetting to Jory, the dynamic system prompt identity, and the `X-Title` header.
 - Use a real browser and a valid OpenRouter key for final live API and vision smoke testing.
