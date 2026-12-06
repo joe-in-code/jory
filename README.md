@@ -6,7 +6,7 @@ Jory is a single-file, dark-mode AI companion. It begins as a conversation and t
 
 The Jory mark keeps the four-point spark of a thought and cuts it along the vertical and horizontal axes of the project layout, with one facet lit. It reads at once as a spark (conversation), a faceted crystal (clarity), and a four-pane workspace (structure).
 
-**Current version:** `0.20.0`
+**Current version:** `0.22.0`
 
 ## Run
 
@@ -32,7 +32,7 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 - The Conversations pane keeps a searchable local archive of conversation summaries and restores text-only transcripts into chat.
 - The chat header has a Recent inputs popover with the last 20 user inputs; clicking one returns it to the composer.
 - Clear workspace archives the conversation, saves the project, starts a fresh empty project when needed, and returns to Hello.
-- A “Hello” start screen with the question “Are we exploring, creating, or focusing today?”
+- A “Hello,” start screen with the question “Are we exploring, Creating, or Focusing today?” The top third holds the spark mark, greeting, and question; the middle holds seven mode pills and a hover/tap radial of mode-specific primers; the composer sits at the bottom with the “Start a conversation…” placeholder and a New chat control. New chat returns to Hello without touching project cards or the shell.
 - The companion is Jory by default. A Companion name field in the Connect sheet renames it across the title, header, hero, chat, settings, thinking label, model identity, and OpenRouter title. The name is a non-secret local preference.
 - Multimodal input: attach images and text-based files by picker, paste, or drag-and-drop. Images are sent as OpenRouter `image_url` content parts; text files are inlined as context.
 - Automatic project cards from model tags and Markdown: note, checklist, tasks, table, and image.
@@ -61,8 +61,9 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 - Layout undo/redo, per-project IndexedDB autosave, and `.kristy` project export/import (legacy `.jory` files still import).
 - Explicit `Ctrl/Cmd+S` project save alongside the autosave debounce.
 - Resizable shell splits. The root split that separates Chat from Workspace gives chat the majority while a project is empty and settles to about one-third once cards exist; custom nested splits keep their own ratios.
-- Animated start-to-project split, empty-state crossfade, and staggered card/tab lift for newly created cards.
-- The Hello launcher shows the spark mark beside the heading, the Chat / Create / Learn / Research / Work mode row, and six starter prompts. Start-screen prompts always create a project card, with a deterministic fallback when the model returns no structure. Work filters the project-oriented prompts.
+- Animated start-to-project split, empty-state crossfade, staggered card/tab lift, and a two-second ghost rise that sequences multiple cards in microseconds.
+- The Hello launcher’s seven mode pills are Create, Learn, Research, Work, Discover, Shop, and Services. Hovering or tapping a mode opens a soft segmented radial starter wheel centered on that pill; ellipsis primers seed the composer with the caret at the ellipsis without sending, complete primers send immediately, Create offers Table/Note/List/Tasks, and Work offers Open my projects and Start a new project. The wheel uses translucent wedges, a soft amber hover/focus, a dimmed backdrop, and a transparent hub that keeps the selected pill in place, plus keyboard navigation and Escape/outside-click close. The six legacy starter prompts remain in the prompt and fallback for typed use but are no longer displayed.
+- New chat sits beside the composer. It archives the current conversation, clears the session transcript, composer text, attachments, and mode filter, then returns to Hello. It leaves project cards, the active project, and the shell layout untouched.
 - The Workspace header has a Clear action that saves the active project, archives the conversation, starts a fresh empty project when needed, and returns to Hello.
 - Dock/Undock chat as a transient project card.
 - Full-width project layout default with a contained option in the Layout popover.
@@ -130,6 +131,7 @@ Every iteration must update the decision log, changelog, and version.
 - Conversation archives and recent inputs are local and unencrypted. Archives store text only; attachments and focus context are not included, and restoring a conversation does not recreate project cards.
 - Clear workspace leaves the old project in the library as a separate tab; it does not delete saved content. The new empty project becomes active.
 - Space dragging is disabled on narrow viewports; use the space handle menu there. Mobile renders the four spaces as a flat stack.
+- On narrow chat panes the seven mode pills wrap, and the radial switch to a compact wheel. The radial is modal and dims the interface while open. For a pill too close to a viewport edge, the wheel center shifts inward just enough to keep the whole ring visible.
 - Deeply nested space layouts can produce small panes; drag the split dividers or collapse a space to make room. The Workspace follows the active project rather than a separate conversation card set.
 - Disk autosave writes only while the linked file handle still grants read/write permission. Unsupported browsers fall back to export/import. The page-hide save is best-effort; a tab terminated immediately after a change may lose the last debounced write.
 - Cards currently belong to the active project. Conversation-owned card storage and save-to-project promotion are not implemented; cards can be downloaded individually.
@@ -169,5 +171,7 @@ Every iteration must update the decision log, changelog, and version.
 - Headless Chromium covered the menu stack, personality persistence and system-prompt injection, Workspace Clear, row/column docking, and project-library collapse.
 - Headless Chromium covered hover pane handles, row/column dock actions, drag-snap docking and its overlay, chat/project search filtering, stubbed disk save and open, and a clean console.
 - Headless Chromium covered the 0.20.0 recursive Spaces shell: header and rail collapse/expand, click-hold anchor drags, left/right and top/bottom anchoring, collapsed-rail reordering, per-split divider keyboard resize, menu anchoring relative to Workspace, chat dock/undock, legacy preference migration, reload persistence, mobile flat stacking, and a clean console.
+- Headless Chromium covered the 0.21.0 Hello launcher: the one-third identity block, six mode pills, one-line suggestion row on desktop, Discover filtering, the New chat reset, and the two-second ghost flight with a 250-microsecond multi-card stagger.
+- Headless Chromium covered the 0.22.0 radial launcher: seven mode pills, hover/tap opening, the translucent soft wedge wheel centered on the selected pill, transparent hub, ellipsis seeds with caret placement, complete prompt sending, Create card types, Work project actions, outside-click close, keyboard focus, the fixed composer placeholder, mobile fit, and a clean console.
 - Headless Chromium verified the 0.19.1 empty-pane save/load path, per-type sanitization of a malformed imported card, failed and successful disk imports, the all-panes-collapsed guard, and a clean console.
 - Use a real browser and a valid OpenRouter key for final live API and vision smoke testing.

@@ -11,7 +11,65 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.20.0`
+**Current version:** `0.22.0`
+
+---
+
+## 0.22.0 - 2026-12-06 - Radial mode starters
+
+**Type:** Minor
+
+### Added
+- Seven mode pills: Create, Learn, Research, Work, Discover, Shop, and Services.
+- Hover or tap a mode to open a radial starter menu with its primers.
+- Ellipsis primers seed the composer with the caret at the ellipsis and are not submitted; complete primers send immediately. Create exposes Table, Note, List, and Tasks and opens the guided card creator; Work exposes Open my projects and Start a new project as app actions.
+- The radial is a soft segmented wheel centered on the selected pill, with translucent wedges, a soft amber hover/focus, a dimmed backdrop, and a transparent hub that keeps the selected pill in place. Arrow/Home/End navigation, Escape and outside-click close, and reduced-motion handling apply.
+
+### Changed
+- Removed the Chat mode pill and the second row of suggested prompts.
+- The six legacy starter prompts remain in the system prompt and fallback for typed use, but are no longer displayed on the Hello screen.
+- Added a subtle “Hover or tap a mode for starters” hint under the mode row.
+- The composer placeholder is always “Start a conversation…” and no longer follows the companion name.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium verified seven modes, hover and tap opening, every radial primer list, the translucent soft wedge wheel centered on the selected pill, ellipsis seeding with caret placement, complete prompt sending, Create type selection, the Work project actions, outside-click close, keyboard focus, the fixed composer placeholder, desktop and mobile fit, and a clean console.
+
+### Known limitations
+- The radial is modal and dims the interface while open.
+- The wheel centers on the selected pill; pills near a viewport edge shift the center inward just enough to keep the whole ring visible.
+- Ellipsis primers wait in the composer until the user completes and sends them.
+
+**Decisions:** D-100, D-101.
+
+---
+
+## 0.21.0 - 2026-12-06 - Hello launcher hierarchy, New chat, and ghost timing
+
+**Type:** Minor
+
+### Added
+- A distinct Hello layout: the top third holds the spark mark, “Hello,”, and the question; the middle centers six mode pills above a subordinate suggestion-chip row; the composer sits at the bottom.
+- `Discover` joins Chat, Create, Learn, Research, and Work. Suggestions filter by mode, and Discover maps to existing starter prompts.
+- A New chat control beside the composer. It archives the current conversation, clears the chat transcript, composer text, attachments, mode filter, and pending prompt, and restores Hello without touching project cards, the active project, or the shell layout.
+
+### Changed
+- The hero remains in the DOM while hidden so New chat can restore it; a restored conversation or first message hides it immediately or with the existing collapse animation.
+- The suggestion chips are smaller, tighter, and lower-contrast than the mode pills. Both rows stay on one line on a desktop chat pane and wrap responsively on narrow panes.
+- The source-to-workspace ghost flight now runs for two seconds. Multiple ghosts start in creation order with a 250-microsecond stagger; tab landing pulses, the crafting status, and the workspace scroll follow the longer flight.
+
+### Fixed
+- Restored UTF-8 punctuation and arrows in `index.html` after a tooling pass double-encoded them; document titles, placeholders, separators, and menu labels now render correctly.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium verified the one-third identity block, six mode pills, one-line desktop suggestion row, Discover filtering, New chat reset and focus, the retained hero, two-second ghost duration and 0.25ms multi-card delays, mobile wrapping, and a clean console.
+
+### Known limitations
+- The mode and suggestion rows wrap on narrow chat panes and mobile.
+- The 250-microsecond stagger is ordered but effectively simultaneous.
+
+**Decisions:** D-098, D-099.
 
 ---
 

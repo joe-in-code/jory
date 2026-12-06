@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.20.0`
+- **Current version:** `0.22.0`
 - **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -118,6 +118,10 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-095 | Mention boundaries and off-pane update visibility | Accepted |
 | D-096 | Recursive Spaces shell with relative anchoring | Accepted |
 | D-097 | Drop Menu and Tray remain contextual overlays | Accepted |
+| D-098 | Hello launcher hierarchy and New chat | Accepted |
+| D-099 | Two-second ghost flight with microsecond multi-card stagger | Accepted |
+| D-100 | Radial mode starters; seven mode pills | Amended by D-101 |
+| D-101 | Ellipsis primer seeds and a fixed composer placeholder | Accepted |
 
 ---
 
@@ -920,3 +924,39 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Keep the far-right card-drag Drop Menu and the bottom minimized-card Tray as contextual overlays rather than shell Spaces. They do not participate in the shell split tree, collapse/expand behavior, or relative anchoring. Their existing card-drag and restore behavior is unchanged.
 - **Why:** Both surfaces are transient and depend on an active card drag or minimized cards. Making them first-class Spaces would require persistent headers/rails and new activation rules, and the requested scope explicitly deferred those changes.
 - **Consequences:** The Spaces tree contains only Chat, Conversations, Projects, and Workspace. Revisit this decision if persistent Drop Menu or Tray rails are requested.
+
+## D-098 — Hello launcher hierarchy and New chat
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-091
+- **Decision:** Restructure the Hello launcher into a top-third identity block (spark mark, “Hello,”, and the question), a centered middle region with six mode pills (Chat, Create, Learn, Research, Work, Discover) and a subordinate suggestion-chip row, and the composer at the bottom with a New chat control. The suggestion chips remain the six starter prompts and filter by mode tags; Discover maps to existing prompts rather than adding new starter prompts. Suggestion chips are smaller and lower-contrast than the pills. New chat archives the current conversation, clears the session transcript, composer text, attachments, mode filter, and pending prompt, then restores the Hello launcher without changing project cards, the active project, or the shell layout. Keep the hero element in the DOM while hidden so New chat can restore it, and cancel or clear its hide animation on restore.
+- **Why:** The previous launcher stacked the heading, modes, chips, and connect hint inside one hero, which blurred the hierarchy. There was also no New chat action near the composer.
+- **Consequences:** The mode row has six entries. Discover is a filter, not a separate prompt set. New chat is chat-only and leaves workspace content and shell state untouched. Mobile wraps the mode and suggestion rows; the desktop chat pane keeps both on one line. Restoring a conversation or sending the first message hides the retained hero immediately or with the existing collapse animation.
+
+## D-099 — Two-second ghost flight with microsecond multi-card stagger
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-057
+- **Decision:** Set the source-to-workspace ghost flight duration to 2000ms. Multiple ghosts start in creation order with a 250-microsecond (0.25ms) stagger. Schedule tab landing pulses after the two-second flight, extend the “Crafting N cards” status to cover it, and scroll the workspace after the flight. Clean up ghosts at 2400ms. Reduced motion skips the flight and its timing.
+- **Why:** The requested motion was a slower ghost rise with multiple cards following in sequence at microsecond intervals.
+- **Consequences:** The start-to-project sequence is visibly longer, and the crafting status and tab landing pulses wait for it. The stagger is ordered but effectively simultaneous because it is below a millisecond. Do not block card creation or layout rendering on the longer animation.
+
+## D-100 — Radial mode starters; seven mode pills
+
+- **Date:** 2026-12-06
+- **Status:** Amended by D-101
+- **Amends:** D-098
+- **Decision:** Replace the visible Chat pill and the suggestion-chip row with seven mode pills: Create, Learn, Research, Work, Discover, Shop, and Services. Hovering a pill on desktop or clicking/tapping it opens a modal radial starter wheel centered on that pill. The wheel is a soft segmented donut with translucent wedges, a soft amber hover/focus, a dimmed interface backdrop, and a transparent hub that keeps the selected pill in place. For a pill too close to a viewport edge, clamp the center inward just enough to keep the whole wheel visible. Clicking a prompt primer sends it to chat. Create exposes Table, Note, List, and Tasks and opens the guided card creator; Work exposes Open my projects and Start a new project as app actions. Click or Enter opens the wheel and focuses the first wedge; arrow keys and Home/End navigate; Escape and outside click close; Tab closes. The six legacy starter prompts remain in the system prompt and fallback for typed use but are no longer displayed. Shop and Services join the mode set.
+- **Why:** The requested interaction was a radial menu of primers around the mode pills, with Create card types, Shop and Services, no Chat pill, no suggestion-chip row, hover reveal, click-to-send, translucent soft wedges, a softer hover, and the wheel centered on the pill that opened it.
+- **Consequences:** The launcher has no generic suggestion row. The wheel is modal and dims the interface while open; hover reveals it on desktop and tap opens it on touch. Prompt primers are sent as-is, including their ellipses; Create and Work options open client flows or project actions instead of sending text. The wheel centers on the selected pill; when that pill is near a viewport edge, the center shifts inward so no wedge or label is clipped, and the pill remains in place in the mode row. The transparent hub keeps the selected pill visible for centered wheels.
+
+## D-101 — Ellipsis primer seeds and a fixed composer placeholder
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-082, D-100
+- **Decision:** When a radial prompt primer contains an ellipsis (`…` or `...`), remove the ellipsis, insert the remaining seed into the composer, focus the input, place the caret where the ellipsis was, and do not submit. Complete primers without an ellipsis still send immediately. The composer placeholder is always “Start a conversation…” and no longer follows the companion name; the name still drives the other branded surfaces. The seeded composer leaves the Hello screen and hero visible until the user sends.
+- **Why:** The user asked that ellipsis seeds land in the composer with the caret at the completion point so the sentence can be finished without corrective typing, and that the placeholder read “Start a conversation…”.
+- **Consequences:** Ellipsis seeds are editable and are not sent until the user presses Enter; the send button enables as soon as the seed is present. The placeholder remains fixed after renaming the companion. Complete primers and the Create and Work client actions are unchanged.

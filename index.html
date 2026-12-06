@@ -9,7 +9,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://openrouter.ai; font-src 'self' data:; base-uri 'none'; form-action 'self';">
 <meta name="description" content="Jory is an AI companion that turns conversation into clear, structured projects.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23141417'/%3E%3Cpath fill='%23e5c4ac' d='M12 2.4c.42 5.15 4.55 9.28 9.7 9.7-5.15.42-9.28 4.55-9.7 9.7-.42-5.15-4.55-9.28-9.7-9.7 5.15-.42 9.28-4.55 9.7-9.7Z'/%3E%3C/svg%3E">
-<title>Jory â€” Hello</title>
+<title>Jory — Hello</title>
 <style>
   :root {
     color-scheme: dark;
@@ -170,7 +170,7 @@
   }
 
   .hero {
-    max-width: 640px;
+    max-width: 720px;
     margin: 0 auto;
     padding: clamp(38px, 7.5vh, 78px) 30px 30px;
     text-align: center;
@@ -219,26 +219,107 @@
     color: var(--text-2);
     text-wrap: balance;
   }
-  .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .suggestion {
-    appearance: none;
-    border: 1px solid var(--line);
-    background: rgba(255,255,255,.022);
-    color: var(--text-2);
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    letter-spacing: .005em;
+
+  .chat-scroll.is-hero { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+  .chat-scroll.is-hero .messages { display: none; }
+  .chat-scroll.is-hero .hero {
+    flex: 1;
+    width: 100%;
+    max-width: 720px;
+    min-height: 0;
+    padding: 0 16px;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .hero-top {
+    flex: 0 0 33.333%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: clamp(16px, 3.5vh, 42px);
+  }
+  .hero-top .hero-copy { margin-bottom: 0; }
+  .hero-middle {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 2.2vh, 24px);
+    padding: clamp(10px, 2vh, 22px) 0 clamp(14px, 2.6vh, 28px);
+  }
+  .hero-middle .hero-modes { margin: 0; }
+  .hero-middle .connect-hint { margin-top: 4px; }
+  .hero-radial-hint {
+    margin: 0;
+    color: var(--text-3);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .hero-radial {
+    position: fixed;
+    inset: 0;
+    z-index: 160;
+    pointer-events: none;
+  }
+  .hero-radial[hidden] { display: none !important; }
+  .hero-radial-backdrop {
+    position: fixed;
+    inset: 0;
+    pointer-events: auto;
+    background: rgba(7,7,9,.5);
+    backdrop-filter: blur(2px);
+    -webkit-mask-image: radial-gradient(circle at var(--hub-x, 50%) var(--hub-y, 50%), transparent 0 var(--hub-r, 62px), #000 calc(var(--hub-r, 62px) + 1px));
+    mask-image: radial-gradient(circle at var(--hub-x, 50%) var(--hub-y, 50%), transparent 0 var(--hub-r, 62px), #000 calc(var(--hub-r, 62px) + 1px));
+    animation: radialFadeIn .18s var(--ease) both;
+  }
+  .hero-radial-ring {
+    position: fixed;
+    pointer-events: none;
+    overflow: visible;
+    filter: drop-shadow(0 22px 44px rgba(0,0,0,.6)) blur(.2px);
+  }
+  .hero-radial-wedge {
+    pointer-events: auto;
     cursor: pointer;
-    transition: color .24s var(--ease), border-color .24s var(--ease), background .24s var(--ease), transform .24s var(--ease);
+    fill: url(#radialWedgeFill);
+    stroke: rgba(255,255,255,.055);
+    stroke-width: 1;
+    transition: fill .18s var(--ease), stroke .18s var(--ease);
+    outline: none;
   }
-  .suggestion:hover {
-    color: var(--text);
-    border-color: rgba(229,196,172,.28);
-    background: rgba(229,196,172,.065);
-    transform: translateY(-1px);
+  .hero-radial-wedge:hover,
+  .hero-radial-wedge.is-active {
+    fill: url(#radialWedgeActive);
+    stroke: rgba(255,211,151,.3);
   }
-  .suggestion:active { transform: translateY(0); }
+  .hero-radial-hub { fill: none; stroke: rgba(229,196,172,.2); stroke-width: 1; pointer-events: none; }
+  .hero-radial-labels { position: fixed; inset: 0; pointer-events: none; }
+  .hero-radial-label {
+    position: fixed;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    color: var(--text-2);
+    font-size: 10.5px;
+    line-height: 1.3;
+    pointer-events: none;
+    text-wrap: balance;
+    text-shadow: 0 1px 8px rgba(0,0,0,.55);
+    transition: color .18s var(--ease);
+  }
+  .hero-radial-label.is-active { color: var(--text); }
+  .hero-radial-icon { display: inline-flex; color: var(--accent); }
+  .hero-radial-icon svg { width: 13px; height: 13px; display: block; }
+  .hero-radial.is-mobile .hero-radial-label { font-size: 10px; }
+  @keyframes radialFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   .messages {
     width: 100%;
@@ -416,6 +497,29 @@
     z-index: 3;
   }
   .composer-inner { max-width: 640px; margin: 0 auto; }
+  .composer-toolbar { display: flex; justify-content: flex-end; padding: 0 4px 8px; }
+  .new-chat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255,255,255,.018);
+    color: var(--text-3);
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: .02em;
+    cursor: pointer;
+    transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+  }
+  .new-chat-btn:hover {
+    color: var(--text);
+    border-color: rgba(229,196,172,.28);
+    background: rgba(229,196,172,.06);
+  }
+  .new-chat-btn:disabled { opacity: .45; cursor: default; }
+  .new-chat-btn svg { width: 12px; height: 12px; }
   .mention-menu {
     position: absolute;
     left: 50%;
@@ -1737,8 +1841,7 @@
   @media (max-width: 460px) {
     .hero { padding-top: 8vh; }
     .hero-copy { font-size: 13.7px; }
-    .suggestions { gap: 7px; }
-    .suggestion { padding: 7px 12px; font-size: 12px; }
+
     .panels { padding-left: 12px; padding-right: 12px; }
     .panel-body { padding-left: 14px; padding-right: 14px; }
     .messages { padding-left: 16px; padding-right: 16px; }
@@ -1979,9 +2082,6 @@
   .app.is-shell-rows .hero h1 { font-size: clamp(34px, 3.4vw, 48px); }
   .app.is-shell-rows .hero-copy { margin-bottom: 14px; }
   .app.is-shell-rows .hero-modes { margin: 14px auto 10px; }
-  .app.is-shell-rows .hero .suggestions { margin-top: 16px; }
-  .app.is-shell-rows .suggestions { gap: 6px; }
-  .app.is-shell-rows .suggestion { padding: 6px 11px; font-size: 11.5px; }
   .app.is-shell-rows .connect-hint { display: none; }
 
   .pane-dock-overlay { position: fixed; inset: 0; z-index: 130; pointer-events: none; }
@@ -2026,7 +2126,7 @@
   .hero-heading h1 { margin: 0; }
   .hero-modes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 30px auto 0; }
   .hero-mode {
-    padding: 8px 16px;
+    padding: 8px 12px;
     border: 1px solid rgba(255,255,255,.13);
     border-radius: 999px;
     background: rgba(255,255,255,.035);
@@ -2041,9 +2141,7 @@
     transition: color .16s, background .16s, border-color .16s, box-shadow .16s;
   }
   .hero-mode:hover, .hero-mode:focus-visible { color: var(--text); border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.06); }
-  .hero-mode[aria-pressed="true"] { color: var(--text); background: rgba(229,196,172,.12); border-color: rgba(229,196,172,.42); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(229,196,172,.08); }
-  .hero .suggestions { margin-top: 26px; }
-  .suggestion[hidden] { display: none; }
+  .hero-mode.is-radial-open { color: var(--text); background: rgba(229,196,172,.12); border-color: rgba(229,196,172,.42); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(229,196,172,.08); }
 
   .shell-divider {
     position: relative;
@@ -3461,63 +3559,68 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 4.2 4.2"/></svg>
       <input id="chatSearchInput" type="search" placeholder="Search chat" aria-label="Search chat messages" autocomplete="off">
       <span id="chatSearchCount" aria-live="polite"></span>
-      <button id="chatSearchClose" type="button" aria-label="Close chat search" title="Close search">Ã—</button>
+      <button id="chatSearchClose" type="button" aria-label="Close chat search" title="Close search">×</button>
     </div>
 
-    <div class="chat-scroll" id="chatScroll">
+    <div class="chat-scroll is-hero" id="chatScroll">
       <div class="hero" id="hero">
-        <div class="hero-heading">
-          <div class="hero-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false"><use href="#kristy-mark"/></svg>
+        <div class="hero-top">
+          <div class="hero-heading">
+            <div class="hero-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><use href="#kristy-mark"/></svg>
+            </div>
+            <h1>Hello,</h1>
           </div>
-          <h1>Hello</h1>
+          <p class="hero-copy">Are we exploring, Creating, or Focusing today?</p>
         </div>
-        <p class="hero-copy">Are we exploring, creating, or focusing today?</p>
-        <div class="hero-modes" id="heroModes" role="group" aria-label="Explore a mode">
-          <button class="hero-mode" type="button" data-mode="chat" aria-pressed="false">Chat</button>
-          <button class="hero-mode" type="button" data-mode="create" aria-pressed="false">Create</button>
-          <button class="hero-mode" type="button" data-mode="learn" aria-pressed="false">Learn</button>
-          <button class="hero-mode" type="button" data-mode="research" aria-pressed="false">Research</button>
-          <button class="hero-mode" type="button" data-mode="work" aria-pressed="false">Work</button>
+        <div class="hero-middle">
+          <div class="hero-modes" id="heroModes" role="group" aria-label="Start with a mode">
+            <button class="hero-mode" type="button" data-mode="create" aria-haspopup="menu" aria-expanded="false" aria-controls="heroRadial">Create</button>
+            <button class="hero-mode" type="button" data-mode="learn" aria-haspopup="menu" aria-expanded="false" aria-controls="heroRadial">Learn</button>
+            <button class="hero-mode" type="button" data-mode="research" aria-haspopup="menu" aria-expanded="false" aria-controls="heroRadial">Research</button>
+            <button class="hero-mode" type="button" data-mode="work" aria-haspopup="menu" aria-expanded="false" aria-controls="heroRadial">Work</button>
+            <button class="hero-mode" type="button" data-mode="discover" aria-haspopup="menu" aria-expanded="false" aria-controls="heroRadial">Discover</button>
+            <button class="hero-mode" type="button" data-mode="shop" aria-haspopup="menu" aria-expanded="false" aria-controls="heroRadial">Shop</button>
+            <button class="hero-mode" type="button" data-mode="services" aria-haspopup="menu" aria-expanded="false" aria-controls="heroRadial">Services</button>
+          </div>
+          <p class="hero-radial-hint">Hover or tap a mode for starters</p>
+          <button class="connect-hint" id="heroConnect" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span>Connect your OpenRouter key to begin</span>
+          </button>
         </div>
-        <div class="suggestions" id="heroSuggestions" aria-label="Suggested prompts">
-          <button class="suggestion" type="button" data-prompt="Plan my week" data-modes="chat work">Plan my week</button>
-          <button class="suggestion" type="button" data-prompt="Organize my project" data-modes="create work">Organize my project</button>
-          <button class="suggestion" type="button" data-prompt="Take meeting notes" data-modes="learn work">Take meeting notes</button>
-          <button class="suggestion" type="button" data-prompt="Plan a trip" data-modes="create research">Plan a trip</button>
-          <button class="suggestion" type="button" data-prompt="Brainstorm ideas" data-modes="chat create">Brainstorm ideas</button>
-          <button class="suggestion" type="button" data-prompt="Reflect" data-modes="chat learn">Reflect</button>
-        </div>
-        <button class="connect-hint" id="heroConnect" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <span>Connect your OpenRouter key to begin</span>
-        </button>
       </div>
       <div class="messages" id="messages" aria-live="polite" aria-relevant="additions"></div>
     </div>
 
     <div class="composer-area">
       <div class="composer-inner">
+        <div class="composer-toolbar">
+          <button class="new-chat-btn" id="newChatBtn" type="button" aria-label="Start a new chat" title="Start a new chat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New chat</span>
+          </button>
+        </div>
         <div class="composer-attachments" id="composerAttachments" role="list" aria-label="Attached images and files" hidden></div>
         <div class="mention-menu" id="mentionMenu" role="listbox" aria-label="Workspace cards" hidden></div>
         <form class="composer" id="composer">
           <button class="attach" id="attachBtn" type="button" aria-label="Attach images or text files" title="Attach images or text files">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 12.5 14 7a3.2 3.2 0 0 1 4.5 4.5l-7 7a5.2 5.2 0 0 1-7.4-7.4l6.8-6.8"/></svg>
           </button>
-          <textarea id="input" rows="1" placeholder="Talk to Joryâ€¦" aria-label="Message Jory" aria-autocomplete="list" aria-controls="mentionMenu" aria-expanded="false"></textarea>
+          <textarea id="input" rows="1" placeholder="Start a conversation…" aria-label="Message Jory" aria-autocomplete="list" aria-controls="mentionMenu" aria-expanded="false"></textarea>
           <button class="send" id="send" type="submit" aria-label="Send message" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
           </button>
         </form>
         <div class="composer-hint">
-          <span id="composerHint">Jory shapes your thinking as you talk Â· Type @ to reference a card</span>
-          <span>Enter to send Â· Shift + Enter for a new line</span>
+          <span id="composerHint">Jory shapes your thinking as you talk · Type @ to reference a card</span>
+          <span>Enter to send · Shift + Enter for a new line</span>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="shell-divider" id="shellDivider" role="separator" aria-orientation="vertical" aria-label="Resize chat and conversations" aria-valuemin="20" aria-valuemax="80" aria-valuenow="68" tabindex="0" title="Drag to resize Â· Double-click to reset">
+  <div class="shell-divider" id="shellDivider" role="separator" aria-orientation="vertical" aria-label="Resize chat and conversations" aria-valuemin="20" aria-valuemax="80" aria-valuenow="68" tabindex="0" title="Drag to resize · Double-click to reset">
     <span class="shell-grip" aria-hidden="true"></span>
   </div>
 
@@ -3543,7 +3646,7 @@
     <div class="conversation-list" id="conversationList" role="list"></div>
   </section>
 
-  <div class="shell-divider" id="shellDividerTwo" role="separator" aria-orientation="vertical" aria-label="Resize conversations and projects" aria-valuemin="20" aria-valuemax="80" aria-valuenow="68" tabindex="0" title="Drag to resize Â· Double-click to reset">
+  <div class="shell-divider" id="shellDividerTwo" role="separator" aria-orientation="vertical" aria-label="Resize conversations and projects" aria-valuemin="20" aria-valuemax="80" aria-valuenow="68" tabindex="0" title="Drag to resize · Double-click to reset">
     <span class="shell-grip" aria-hidden="true"></span>
   </div>
 
@@ -3577,10 +3680,10 @@
         <button class="menu-item" type="button" data-project-action="clear" role="menuitem">Clear workspace</button>
         <button class="menu-item" type="button" data-project-action="rename" role="menuitem">Rename project</button>
         <div class="menu-sep" role="separator"></div>
-        <button class="menu-item" type="button" data-project-action="open-disk" role="menuitem">Open from diskâ€¦</button>
-        <button class="menu-item" type="button" data-project-action="save-disk" role="menuitem">Save to diskâ€¦</button>
-        <button class="menu-item" type="button" data-project-action="export" role="menuitem">Export projectâ€¦</button>
-        <button class="menu-item" type="button" data-project-action="import" role="menuitem">Import projectâ€¦</button>
+        <button class="menu-item" type="button" data-project-action="open-disk" role="menuitem">Open from disk…</button>
+        <button class="menu-item" type="button" data-project-action="save-disk" role="menuitem">Save to disk…</button>
+        <button class="menu-item" type="button" data-project-action="export" role="menuitem">Export project…</button>
+        <button class="menu-item" type="button" data-project-action="import" role="menuitem">Import project…</button>
         <div class="menu-sep" role="separator"></div>
         <button class="menu-item danger" type="button" data-project-action="delete" role="menuitem">Delete project</button>
       </div>
@@ -3589,7 +3692,7 @@
     <div class="project-tabs" id="projectTabs" role="tablist" aria-label="Projects"></div>
   </section>
 
-  <div class="shell-divider" id="shellDividerThree" role="separator" aria-orientation="vertical" aria-label="Resize projects and workspace" aria-valuemin="20" aria-valuemax="80" aria-valuenow="68" tabindex="0" title="Drag to resize Â· Double-click to reset">
+  <div class="shell-divider" id="shellDividerThree" role="separator" aria-orientation="vertical" aria-label="Resize projects and workspace" aria-valuemin="20" aria-valuemax="80" aria-valuenow="68" tabindex="0" title="Drag to resize · Double-click to reset">
     <span class="shell-grip" aria-hidden="true"></span>
   </div>
 
@@ -3712,7 +3815,7 @@
           </div>
           <h2 class="empty-title">Thoughts, made visible.</h2>
           <p class="empty-copy">Structured content created during your conversation appears here.</p>
-          <span class="empty-tip"><span class="tiny-dot"></span>Try â€œPlan a tripâ€</span>
+          <span class="empty-tip"><span class="tiny-dot"></span>Try “Plan a trip”</span>
           <button class="empty-link" id="emptyAddCard" type="button">Add a card</button>
           <button class="empty-link" id="emptyImport" type="button">Import a saved project</button>
         </div>
@@ -3743,6 +3846,12 @@
   </div>
 </div>
 
+<div class="hero-radial" id="heroRadial" role="menu" aria-label="Mode starters" hidden>
+  <div class="hero-radial-backdrop" id="heroRadialBackdrop" aria-hidden="true"></div>
+  <svg class="hero-radial-ring" id="heroRadialRing"></svg>
+  <div class="hero-radial-labels" id="heroRadialLabels" aria-hidden="true"></div>
+</div>
+
 <div class="drag-edge-menu" id="dragEdgeMenu" aria-hidden="true" hidden>
   <div class="drag-drop-target drag-edge-target" id="dragMaximizeTarget">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 21h5v-5M3 8l6-6M21 16l-6 6"/></svg>
@@ -3762,7 +3871,7 @@
 <input id="attachmentInput" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,.txt,.md,.markdown,.csv,.json,.log,.html,.htm,.css,.js,.mjs,.cjs,.ts,.tsx,.jsx,.xml,.yaml,.yml,.toml,.ini,.py,.rb,.go,.rs,.java,.c,.h,.cpp,.hpp,.cs,.php,.sh,.ps1,.sql,.env" hidden>
 
 <div class="context-menu" id="cardMenu" role="menu" aria-label="Card actions" hidden>
-  <button class="menu-item" type="button" data-action="move" role="menuitem">Move toâ€¦</button>
+  <button class="menu-item" type="button" data-action="move" role="menuitem">Move to…</button>
   <button class="menu-item" type="button" data-action="rename" role="menuitem">Rename card</button>
   <button class="menu-item" type="button" data-action="download" role="menuitem">Download card</button>
   <button class="menu-item" type="button" data-action="collapse" role="menuitem">Collapse card</button>
@@ -3775,7 +3884,7 @@
 
 <div class="context-menu app-menu" id="appMenu" role="menu" aria-label="Jory menu" hidden>
   <div class="app-menu-status" id="appMenuStatus"><span class="conn-dot" aria-hidden="true"></span><span id="appMenuStatusText">Offline</span></div>
-  <button class="menu-item" id="appConnectItem" type="button" data-app-action="connect" role="menuitem">Connect OpenRouterâ€¦</button>
+  <button class="menu-item" id="appConnectItem" type="button" data-app-action="connect" role="menuitem">Connect OpenRouter…</button>
   <div class="menu-sep" role="separator"></div>
   <label class="app-menu-label" for="appPersonalitySelect">Personality</label>
   <select class="app-menu-select" id="appPersonalitySelect" aria-label="Assistant personality">
@@ -3824,10 +3933,10 @@
         <span class="input-label" id="moveZoneLabel">Placement</span>
         <div class="move-zones" id="moveZones" role="radiogroup" aria-labelledby="moveZoneLabel">
           <button class="move-zone" type="button" data-zone="center" role="radio" aria-checked="true"><span class="move-zone-key">Tab</span><span>Inside pane</span></button>
-          <button class="move-zone" type="button" data-zone="left" role="radio" aria-checked="false"><span class="move-zone-key">â†</span><span>Left</span></button>
-          <button class="move-zone" type="button" data-zone="right" role="radio" aria-checked="false"><span class="move-zone-key">â†’</span><span>Right</span></button>
-          <button class="move-zone" type="button" data-zone="top" role="radio" aria-checked="false"><span class="move-zone-key">â†‘</span><span>Above</span></button>
-          <button class="move-zone" type="button" data-zone="bottom" role="radio" aria-checked="false"><span class="move-zone-key">â†“</span><span>Below</span></button>
+          <button class="move-zone" type="button" data-zone="left" role="radio" aria-checked="false"><span class="move-zone-key">←</span><span>Left</span></button>
+          <button class="move-zone" type="button" data-zone="right" role="radio" aria-checked="false"><span class="move-zone-key">→</span><span>Right</span></button>
+          <button class="move-zone" type="button" data-zone="top" role="radio" aria-checked="false"><span class="move-zone-key">↑</span><span>Above</span></button>
+          <button class="move-zone" type="button" data-zone="bottom" role="radio" aria-checked="false"><span class="move-zone-key">↓</span><span>Below</span></button>
         </div>
       </div>
       <p class="input-hint" id="moveHint"></p>
@@ -3884,7 +3993,7 @@
       <div class="field-block">
         <label class="input-label" for="apiKeyInput">OpenRouter API key</label>
         <div class="input-wrap">
-          <input class="text-input" id="apiKeyInput" type="password" placeholder="sk-or-v1-â€¦" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <input class="text-input" id="apiKeyInput" type="password" placeholder="sk-or-v1-…" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button class="show-key" id="toggleKeyVisibility" type="button" aria-label="Show API key">Show</button>
         </div>
         <p class="input-hint" id="openRouterHint">Sent only from this browser to OpenRouter. No Jory server sees it.</p>
@@ -3969,7 +4078,10 @@
     shellDividerThree: $('#shellDividerThree'),
     hero: $('#hero'),
     heroModes: $('#heroModes'),
-    heroSuggestions: $('#heroSuggestions'),
+    heroRadial: $('#heroRadial'),
+    heroRadialRing: $('#heroRadialRing'),
+    heroRadialBackdrop: $('#heroRadialBackdrop'),
+    heroRadialLabels: $('#heroRadialLabels'),
     messages: $('#messages'),
     input: $('#input'),
     composerHint: $('#composerHint'),
@@ -3999,6 +4111,7 @@
     composer: $('#composer'),
     composerArea: $('.composer-area'),
     composerAttachments: $('#composerAttachments'),
+    newChatBtn: $('#newChatBtn'),
     mentionMenu: $('#mentionMenu'),
     attachBtn: $('#attachBtn'),
     attachmentInput: $('#attachmentInput'),
@@ -4119,7 +4232,7 @@ Conversation vs. structure:
 - The user may mention workspace cards as @Card title. When focused card context appears in the message, use the existing card and do not recreate it unless asked. If asked to update a focused card, return a panel with the same title and type so the app replaces that card.
 - When the user asks you to comment on, react to, explain, or discuss an @mentioned card, answer in the chat only. Do not create a new card for the comment, do not wrap it in a panel, and never create meta cards titled like "Comment on ...", "Update ...", or "My thoughts on ...".
 - Only return a panel for an @mentioned card when the user explicitly asks to change or extend that card. Reuse its exact title and type so the app updates it in place.
-- For a short, broad, or opening request â€” especially the suggested prompts â€” lead with a confident, complete answer. Make reasonable assumptions and provide specific defaults instead of asking a clarifying question first.
+- For a short, broad, or opening request — especially the suggested prompts — lead with a confident, complete answer. Make reasonable assumptions and provide specific defaults instead of asking a clarifying question first.
 - For a broad trip or project request, cover the useful categories the user would expect - for a trip, transport, lodging, itinerary, food, budget, and practical tips - rather than stopping at one table.
 - You may end with one useful refinement question, but only after the full answer. Never reply with only a question when a useful response is possible.
 - When the user attaches an image or text file, treat it as context for the reply and use cards only when they genuinely help.
@@ -4160,17 +4273,17 @@ Rules:
 - Answer in the user's language.
 
 Examples of good routing:
-- "Plan a trip" â†’ complete reply + packing checklist + trip notes + campground comparison table.
-- "Take meeting notes" â†’ complete reply + one meeting notes panel with date, attendees, agenda, decisions, action items.
-- "Plan my week" â†’ complete reply + tasks panel for the week.
-- "Write a poem about ${companionName}" â†’ the poem in the chat only.
-- "What should I cook tonight?" â†’ discussion in the chat, no panels.
-- "Compare three CRM options" â†’ complete reply + comparison table.
-- "Find flights from Knoxville to NYC, Dec 20-27" â†’ complete reply + a flight options table card.
-- "Plan a three-day trip to Asheville" â†’ complete reply + itinerary note + packing checklist.
-- "Organize my project" â†’ complete reply + project note + starter checklist + tasks with placeholders.
-- "Reflect" â†’ complete reply + a reflection note with what happened, what I noticed, what to keep, what to change, and one next step.
-- "Brainstorm ideas" â†’ complete reply + an ideas table or checklist with a useful general set.
+- "Plan a trip" → complete reply + packing checklist + trip notes + campground comparison table.
+- "Take meeting notes" → complete reply + one meeting notes panel with date, attendees, agenda, decisions, action items.
+- "Plan my week" → complete reply + tasks panel for the week.
+- "Write a poem about ${companionName}" → the poem in the chat only.
+- "What should I cook tonight?" → discussion in the chat, no panels.
+- "Compare three CRM options" → complete reply + comparison table.
+- "Find flights from Knoxville to NYC, Dec 20-27" → complete reply + a flight options table card.
+- "Plan a three-day trip to Asheville" → complete reply + itinerary note + packing checklist.
+- "Organize my project" → complete reply + project note + starter checklist + tasks with placeholders.
+- "Reflect" → complete reply + a reflection note with what happened, what I noticed, what to keep, what to change, and one next step.
+- "Brainstorm ideas" → complete reply + an ideas table or checklist with a useful general set.
 
 Match the depth of the request. A broad trip or project request deserves a complete, specific answer, not a short summary. Use up to 12 cards when the answer has multiple distinct structures.
 
@@ -4251,6 +4364,9 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   const MAX_TEXT_BYTES = 1024 * 1024;
   const MAX_TEXT_CHARS = 16000;
   const MAX_TOTAL_TEXT_CHARS = 24000;
+  const CARD_FLIGHT_DURATION_MS = 2000;
+  const CARD_FLIGHT_STAGGER_US = 250;
+  const CARD_FLIGHT_STAGGER_MS = CARD_FLIGHT_STAGGER_US / 1000;
   const freshCards = new Map();
   let freshCardsTimer = null;
   let craftStatusTimer = null;
@@ -4312,7 +4428,11 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   let currentConversationId = null;
   let conversationQuery = '';
   let recentInputs = [];
-  let heroMode = null;
+  let heroHideAnimation = null;
+  let heroRadialMode = null;
+  let heroRadialPill = null;
+  let heroRadialOpenTimer = null;
+  let heroRadialCloseTimer = null;
   let paneMenuContext = null;
   let paneMenuHoverTimer = null;
   let paneDragState = null;
@@ -4400,19 +4520,59 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     }
   }
 
-  function hideHero() {
+  function showHero() {
     const hero = els.hero;
-    if (!hero || hero.dataset.hiding) return;
+    if (!hero) return;
+    closeHeroRadial(false);
+    if (heroHideAnimation) {
+      heroHideAnimation.cancel();
+      heroHideAnimation = null;
+    }
+    delete hero.dataset.hiding;
+    hero.hidden = false;
+    hero.style.cssText = '';
+    els.chatScroll.classList.add('is-hero');
+    scrollChat(false);
+  }
+
+  function hideHero(immediate) {
+    const hero = els.hero;
+    if (!hero || hero.hidden) return;
+    closeHeroRadial(false);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (immediate || reduced) {
+      if (heroHideAnimation) {
+        heroHideAnimation.cancel();
+        heroHideAnimation = null;
+      }
+      delete hero.dataset.hiding;
+      hero.hidden = true;
+      hero.style.cssText = '';
+      els.chatScroll.classList.remove('is-hero');
+      return;
+    }
+    if (hero.dataset.hiding) return;
     hero.dataset.hiding = '1';
     const style = getComputedStyle(hero);
     const height = hero.offsetHeight;
+    els.chatScroll.classList.remove('is-hero');
+    hero.style.display = 'flex';
+    hero.style.flexDirection = 'column';
+    hero.style.flex = '0 0 auto';
+    hero.style.height = height + 'px';
     hero.style.overflow = 'hidden';
+    hero.style.paddingTop = style.paddingTop;
+    hero.style.paddingBottom = style.paddingBottom;
     const anim = hero.animate([
       { height: height + 'px', opacity: 1, paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, marginBottom: style.marginBottom },
       { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', marginBottom: '0px' }
     ], { duration: 340, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    heroHideAnimation = anim;
     anim.onfinish = () => {
-      hero.remove();
+      hero.hidden = true;
+      hero.style.cssText = '';
+      heroHideAnimation = null;
+      delete hero.dataset.hiding;
       scrollChat(false);
     };
   }
@@ -4874,7 +5034,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     } else {
       markFreshCards(records.map(record => record.id));
       renderWorkspace();
-      showCraftStatus(records.length, 1600 + Math.max(0, records.length - 1) * 90);
+      showCraftStatus(records.length, CARD_FLIGHT_DURATION_MS + 350 + Math.max(0, records.length - 1) * CARD_FLIGHT_STAGGER_MS);
       animatePlacedTabs(records);
     }
     scheduleSave();
@@ -4957,7 +5117,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       button.classList.toggle('is-selected', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
-    els.createKicker.textContent = 'Create Â· ' + (KINDS[type] || 'Card');
+    els.createKicker.textContent = 'Create · ' + (KINDS[type] || 'Card');
     els.createTopic.hidden = false;
     els.createTopicInput.value = '';
     els.createTopicInput.placeholder = 'Name it, or leave blank';
@@ -5191,7 +5351,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   function appendSuggestedCards(container, panels) {
     if (!container || !panels || !panels.length) return;
     const block = el('div', 'msg-suggestions');
-    block.append(el('span', 'msg-suggestions-label', 'Kept in chat Â· ' + (panels.length === 1 ? 'click or drag to add' : 'click or drag any to add')));
+    block.append(el('span', 'msg-suggestions-label', 'Kept in chat · ' + (panels.length === 1 ? 'click or drag to add' : 'click or drag any to add')));
     const chips = el('div', 'msg-suggestion-chips');
     panels.forEach(panel => {
       const chip = el('button', 'msg-suggestion');
@@ -5267,7 +5427,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         if (!tab.isConnected) return;
         tab.classList.add('is-landed');
         setTimeout(() => tab.classList.remove('is-landed'), 620);
-      }, 1250 + index * 90);
+      }, CARD_FLIGHT_DURATION_MS + index * CARD_FLIGHT_STAGGER_MS);
     });
   }
 
@@ -5313,15 +5473,15 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         { transform: 'translate3d(' + midX + 'px,' + midY + 'px,0) scale(.99)', opacity: 1, offset: .58 },
         { transform: 'translate3d(' + endX + 'px,' + endY + 'px,0) scale(.72)', opacity: 0 }
       ], {
-        duration: 820,
-        delay: 60 + index * 90,
+        duration: CARD_FLIGHT_DURATION_MS,
+        delay: index * CARD_FLIGHT_STAGGER_MS,
         easing: 'cubic-bezier(.22,.68,0,1)',
         fill: 'both'
       });
       const cleanup = () => ghost.remove();
       animation.onfinish = cleanup;
       animation.oncancel = cleanup;
-      setTimeout(cleanup, 2100 + index * 90);
+      setTimeout(cleanup, CARD_FLIGHT_DURATION_MS + 400 + index * CARD_FLIGHT_STAGGER_MS);
     });
   }
 
@@ -5521,7 +5681,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     junction.dataset.splitId = child.id;
     junction.dataset.parentId = parent.id;
     junction.setAttribute('aria-label', 'Adjust junction. Drag to resize both panes, or press Enter to even them.');
-    junction.title = 'Drag to resize both panes Â· Double-click to even';
+    junction.title = 'Drag to resize both panes · Double-click to even';
     if (parent.orientation === 'row') {
       junction.classList.add(index === 0 ? 'edge-right' : 'edge-left');
     } else {
@@ -5544,7 +5704,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     junction.dataset.firstId = first.id;
     junction.dataset.secondId = second.id;
     junction.setAttribute('aria-label', 'Adjust four-pane junction. Arrow keys resize the crossing, or press Enter to even it.');
-    junction.title = 'Drag to move the whole crossing Â· Double-click to even';
+    junction.title = 'Drag to move the whole crossing · Double-click to even';
     if (parent.orientation === 'row') {
       junction.style.left = (parent.ratio * 100) + '%';
       junction.style.top = ((first.ratio + second.ratio) / 2 * 100) + '%';
@@ -5641,7 +5801,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       tab.classList.add('is-crafting');
       tab.style.setProperty('--craft-delay', craftDelayFor(record.id) + 'ms');
     }
-    tab.title = (KINDS[record.panel.type] || 'Card') + ' Â· ' + record.panel.title;
+    tab.title = (KINDS[record.panel.type] || 'Card') + ' · ' + record.panel.title;
 
     const icon = el('span', 'tab-icon');
     icon.setAttribute('aria-hidden', 'true');
@@ -5867,7 +6027,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     });
     $$('.pane-tab[data-card-id="' + cardId + '"]').forEach(tab => {
       tab.setAttribute('aria-label', record.panel.title + ', ' + (KINDS[record.panel.type] || 'Card') + ' card');
-      tab.title = (KINDS[record.panel.type] || 'Card') + ' Â· ' + record.panel.title;
+      tab.title = (KINDS[record.panel.type] || 'Card') + ' · ' + record.panel.title;
     });
     const pane = paneForCard(cardId);
     if (pane) {
@@ -5968,7 +6128,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const text = el('div', 'note-body');
     text.contentEditable = 'true';
     text.spellcheck = true;
-    text.dataset.placeholder = 'Write somethingâ€¦';
+    text.dataset.placeholder = 'Write something…';
     text.textContent = panel.text || '';
     text.addEventListener('input', () => { panel.text = text.textContent; });
     text.addEventListener('blur', () => { if (!text.textContent.trim()) text.innerHTML = ''; });
@@ -5978,7 +6138,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const commands = [
       ['bold', 'B', 'Bold', 'tool-bold'],
       ['italic', 'I', 'Italic', 'tool-italic'],
-      ['insertUnorderedList', 'â€¢ List', 'Bullet list', '']
+      ['insertUnorderedList', '• List', 'Bullet list', '']
     ];
     commands.forEach(([command, label, title, cls]) => {
       const button = el('button', cls, label);
@@ -6173,7 +6333,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const tbody = document.createElement('tbody');
     if (!panel.rows.length) {
       const tr = document.createElement('tr');
-      const td = el('td', 'empty-cell', 'No tasks yet â€” add one below.');
+      const td = el('td', 'empty-cell', 'No tasks yet — add one below.');
       td.colSpan = 5;
       tr.append(td);
       tbody.append(tr);
@@ -6244,7 +6404,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const filter = document.createElement('input');
     filter.type = 'search';
     filter.className = 'table-filter';
-    filter.placeholder = 'Filter rowsâ€¦';
+    filter.placeholder = 'Filter rows…';
     filter.value = panel.filter || '';
     filter.setAttribute('aria-label', 'Filter table rows');
     const clear = el('button', 'ghost-btn table-clear', 'Clear');
@@ -6329,7 +6489,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         const row = item.row;
         const tr = document.createElement('tr');
         panel.headers.forEach((_, columnIndex) => {
-          tr.append(textCell(row[columnIndex], 'â€”', value => { row[columnIndex] = value; }));
+          tr.append(textCell(row[columnIndex], '—', value => { row[columnIndex] = value; }));
         });
         const delCell = el('td', 'cell-del');
         const del = iconButton('row-del', SVG.x, 'Delete row');
@@ -6345,7 +6505,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       });
       if (!rows.length) {
         const tr = document.createElement('tr');
-        const td = el('td', 'empty-cell', panel.rows.length ? 'No rows match the filter.' : 'No rows yet â€” add one below.');
+        const td = el('td', 'empty-cell', panel.rows.length ? 'No rows match the filter.' : 'No rows yet — add one below.');
         td.colSpan = panel.headers.length + 1;
         tr.append(td);
         tbody.append(tr);
@@ -6421,8 +6581,8 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
 
     const meta = el('div', 'image-meta');
     meta.append(
-      imageField('Description', panel.description, 'Describe this imageâ€¦', '', value => { panel.description = value; }),
-      imageField('Notes', panel.notes, 'Add notesâ€¦', 'soft', value => { panel.notes = value; })
+      imageField('Description', panel.description, 'Describe this image…', '', value => { panel.description = value; }),
+      imageField('Notes', panel.notes, 'Add notes…', 'soft', value => { panel.notes = value; })
     );
 
     body.append(frame, meta);
@@ -6483,14 +6643,14 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const stack = [];
 
     lines.forEach((line, index) => {
-      let content = line.trim().replace(/^[-*â€¢]\s+/, '');
+      let content = line.trim().replace(/^[-*•]\s+/, '');
       let done = false;
       const mark = content.match(/^\[( |x|X)\]\s*/);
       if (mark) {
         done = mark[1].toLowerCase() === 'x';
         content = content.slice(mark[0].length);
       }
-      content = content.replace(/^[-*â€¢]\s+/, '').trim();
+      content = content.replace(/^[-*•]\s+/, '').trim();
       let level = Math.max(0, Math.round(indents[index] / unit));
       level = Math.min(level, stack.length);
       while (stack.length > level) stack.pop();
@@ -6699,17 +6859,17 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
 
   function applyCompanionName() {
     const name = companionName;
-    document.title = name + ' â€” Hello';
+    document.title = name + ' — Hello';
     const description = document.querySelector('meta[name="description"]');
     if (description) description.setAttribute('content', name + ' is an AI companion that turns conversation into clear, structured projects.');
     if (els.brandName) els.brandName.textContent = name;
     if (els.heroName) els.heroName.textContent = name;
     if (els.chatPane) els.chatPane.setAttribute('aria-label', 'Chat with ' + name);
     if (els.input) {
-      els.input.placeholder = 'Talk to ' + name + 'â€¦';
+      els.input.placeholder = 'Start a conversation…';
       els.input.setAttribute('aria-label', 'Message ' + name);
     }
-    if (els.composerHint) els.composerHint.textContent = name + ' shapes your thinking as you talk Â· Type @ to reference a card';
+    if (els.composerHint) els.composerHint.textContent = name + ' shapes your thinking as you talk · Type @ to reference a card';
     if (els.settingsTitle) els.settingsTitle.textContent = 'Connect ' + name;
     if (els.openRouterHint) els.openRouterHint.textContent = 'Sent only from this browser to OpenRouter. No ' + name + ' server sees it.';
     if (els.companionNameInput && document.activeElement !== els.companionNameInput) {
@@ -6778,7 +6938,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         'aria-label',
         connected ? 'OpenRouter connected. Open connection settings.' : (locked ? 'Saved key locked. Open connection settings to unlock.' : 'Connect an OpenRouter key.')
       );
-      els.connectionBtn.title = connected ? 'OpenRouter Â· ' + state.model : (locked ? 'Unlock your saved key' : 'Connect to OpenRouter');
+      els.connectionBtn.title = connected ? 'OpenRouter · ' + state.model : (locked ? 'Unlock your saved key' : 'Connect to OpenRouter');
     }
     updateAppMenuStatus();
     els.heroConnect.hidden = connected;
@@ -6811,7 +6971,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     els.apiKeyInput.type = 'password';
     els.toggleKeyVisibility.textContent = 'Show';
     els.toggleKeyVisibility.setAttribute('aria-label', 'Show API key');
-    els.apiKeyInput.placeholder = state.apiKey ? 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢ (connected)' : 'sk-or-v1-â€¦';
+    els.apiKeyInput.placeholder = state.apiKey ? '•••••••••••••••• (connected)' : 'sk-or-v1-…';
     els.modelInput.value = state.model;
     els.rememberSession.checked = !!sessionKey;
     els.encryptVault.checked = state.vaultExists;
@@ -7121,7 +7281,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     return String(text || '')
       .replace(/\r\n/g, '\n')
       .replace(/^#{1,6}\s*/gm, '')
-      .replace(/^\s*[-*+]\s+/gm, 'â€¢ ')
+      .replace(/^\s*[-*+]\s+/gm, '• ')
       .replace(/\*\*([^*]+)\*\*/g, '$1')
       .replace(/__([^_]+)__/g, '$1')
       .replace(/`([^`]+)`/g, '$1')
@@ -8637,6 +8797,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   }
 
   function applyShellLayout(persist) {
+    closeHeroRadial(false);
     const docked = chatIsDocked();
     els.app.classList.toggle('is-chat-docked', docked);
     els.app.classList.toggle('is-shell-rows', !!(shellRoot && shellRoot.type === 'split' && shellRoot.orientation === 'column'));
@@ -8805,7 +8966,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     els.appMenuStatus.classList.toggle('is-locked', locked);
     els.appMenuStatusText.textContent = connected ? 'OpenRouter connected' : (locked ? 'Saved key locked' : 'OpenRouter not connected');
     if (els.appConnectItem) {
-      els.appConnectItem.textContent = connected ? 'OpenRouter settingsâ€¦' : (locked ? 'Unlock saved keyâ€¦' : 'Connect OpenRouterâ€¦');
+      els.appConnectItem.textContent = connected ? 'OpenRouter settings…' : (locked ? 'Unlock saved key…' : 'Connect OpenRouter…');
     }
   }
 
@@ -8996,7 +9157,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     els.spaceDropPreview.style.height = Math.round(height) + 'px';
     els.spaceDropPreview.hidden = false;
     if (els.spaceDropLabel) {
-      els.spaceDropLabel.textContent = SHELL_PANE_LABELS[draggedPaneId] + ' Â· ' + target.edge;
+      els.spaceDropLabel.textContent = SHELL_PANE_LABELS[draggedPaneId] + ' · ' + target.edge;
     }
   }
 
@@ -9304,26 +9465,369 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       item.append(el('span', 'conversation-item-summary', record.summary || 'No summary yet.'));
       const date = new Date(record.updatedAt || Date.now());
       const meta = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-      item.append(el('span', 'conversation-item-meta', meta + ' Â· ' + (record.messages ? record.messages.length : 0) + ' messages'));
+      item.append(el('span', 'conversation-item-meta', meta + ' · ' + (record.messages ? record.messages.length : 0) + ' messages'));
       item.addEventListener('click', () => restoreConversation(record.id));
       row.append(item);
       els.conversationList.append(row);
     });
   }
 
-  function selectHeroMode(mode) {
-    heroMode = heroMode === mode ? null : mode;
+  const HERO_RADIALS = {
+    create: {
+      label: 'Create',
+      items: [
+        { label: 'Table', type: 'table' },
+        { label: 'Note', type: 'note' },
+        { label: 'List', type: 'checklist' },
+        { label: 'Tasks', type: 'tasks' }
+      ]
+    },
+    learn: {
+      label: 'Learn',
+      items: [
+        { label: 'Explain this …', prompt: 'Explain this …' },
+        { label: 'Teach me …', prompt: 'Teach me …' },
+        { label: 'Help me understand …', prompt: 'Help me understand …' },
+        { label: 'Walk me through …', prompt: 'Walk me through …' },
+        { label: 'What should I know about …?', prompt: 'What should I know about …?' }
+      ]
+    },
+    research: {
+      label: 'Research',
+      items: [
+        { label: 'Look into …', prompt: 'Look into …' },
+        { label: 'Compare these options …', prompt: 'Compare these options …' },
+        { label: 'Gather information on …', prompt: 'Gather information on …' },
+        { label: 'Find the facts about …', prompt: 'Find the facts about …' },
+        { label: 'Help me decide between …', prompt: 'Help me decide between …' }
+      ]
+    },
+    work: {
+      label: 'Work',
+      items: [
+        { label: 'Organize this …', prompt: 'Organize this …' },
+        { label: 'Create a plan …', prompt: 'Create a plan …' },
+        { label: 'Draft a …', prompt: 'Draft a …' },
+        { label: 'Create a task on …', prompt: 'Create a task on …' },
+        { label: 'Help me get started with …', prompt: 'Help me get started with …' },
+        { label: 'Open my projects', action: 'open-projects' },
+        { label: 'Start a new project', action: 'new-project' }
+      ]
+    },
+    discover: {
+      label: 'Discover',
+      items: [
+        { label: 'Show me ideas for …', prompt: 'Show me ideas for …' },
+        { label: 'Inspire me!', prompt: 'Inspire me!' },
+        { label: 'What’s possible with …?', prompt: 'What’s possible with …?' },
+        { label: 'Surprise me!', prompt: 'Surprise me!' },
+        { label: 'Recommend something', prompt: 'Recommend something' }
+      ]
+    },
+    shop: {
+      label: 'Shop',
+      items: [
+        { label: 'Help me choose …', prompt: 'Help me choose …' },
+        { label: 'Find the best option(s) for …', prompt: 'Find the best option(s) for …' },
+        { label: 'Compare products for …', prompt: 'Compare products for …' },
+        { label: 'What’s worth buying?', prompt: 'What’s worth buying?' },
+        { label: 'Find a good deal for …', prompt: 'Find a good deal for …' }
+      ]
+    },
+    services: {
+      label: 'Services',
+      items: [
+        { label: 'Find a professional …', prompt: 'Find a professional …' },
+        { label: 'Who can help with …?', prompt: 'Who can help with …?' },
+        { label: 'Compare providers of …', prompt: 'Compare providers of …' },
+        { label: 'Find local services for …', prompt: 'Find local services for …' },
+        { label: 'Get recommendations for …', prompt: 'Get recommendations for …' }
+      ]
+    }
+  };
+
+  function annularSectorPath(inner, outer, start, end) {
+    const startX = Math.cos(start);
+    const startY = Math.sin(start);
+    const endX = Math.cos(end);
+    const endY = Math.sin(end);
+    return [
+      'M', inner * startX, inner * startY,
+      'L', outer * startX, outer * startY,
+      'A', outer, outer, 0, 0, 1, outer * endX, outer * endY,
+      'L', inner * endX, inner * endY,
+      'A', inner, inner, 0, 0, 0, inner * startX, inner * startY,
+      'Z'
+    ].join(' ');
+  }
+
+  function openHeroRadial(mode, pill, options) {
+    const data = HERO_RADIALS[mode];
+    if (!data || !pill || !els.heroRadial || !els.heroRadialRing || !els.heroRadialLabels || els.hero.hidden) return;
+    cancelHeroRadialOpen();
+    cancelHeroRadialClose();
+    heroRadialMode = mode;
+    heroRadialPill = pill;
+    const focusFirst = !!(options && options.focus);
+    const mobile = window.innerWidth <= 860;
+    const count = data.items.length;
+    const pillRect = pill.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const inner = mobile ? 54 : 58;
+    const preferredOuter = mobile ? 148 : 196;
+    const minOuter = mobile ? 104 : 118;
+    const margin = 14;
+    let centerX = pillRect.left + pillRect.width / 2;
+    let centerY = pillRect.top + pillRect.height / 2;
+    let outer = Math.min(
+      preferredOuter,
+      centerX - margin,
+      viewportWidth - centerX - margin,
+      centerY - margin,
+      viewportHeight - centerY - margin
+    );
+    if (outer < minOuter) {
+      outer = Math.min(preferredOuter, viewportWidth / 2 - margin, viewportHeight / 2 - margin);
+      centerX = Math.min(Math.max(centerX, outer + margin), viewportWidth - outer - margin);
+      centerY = Math.min(Math.max(centerY, outer + margin), viewportHeight - outer - margin);
+    }
+    els.heroRadial.hidden = false;
+    els.heroRadial.classList.toggle('is-mobile', mobile);
+    els.heroRadial.setAttribute('aria-label', data.label + ' starters');
+    if (els.heroRadialBackdrop) {
+      els.heroRadialBackdrop.style.setProperty('--hub-x', centerX + 'px');
+      els.heroRadialBackdrop.style.setProperty('--hub-y', centerY + 'px');
+      els.heroRadialBackdrop.style.setProperty('--hub-r', (inner + 4) + 'px');
+    }
+    const svg = els.heroRadialRing;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+    svg.setAttribute('viewBox', (-outer) + ' ' + (-outer) + ' ' + (outer * 2) + ' ' + (outer * 2));
+    svg.style.width = (outer * 2) + 'px';
+    svg.style.height = (outer * 2) + 'px';
+    svg.style.left = (centerX - outer) + 'px';
+    svg.style.top = (centerY - outer) + 'px';
+    const defs = document.createElementNS(ns, 'defs');
+    const fillGradient = document.createElementNS(ns, 'linearGradient');
+    fillGradient.id = 'radialWedgeFill';
+    fillGradient.setAttribute('x1', '0');
+    fillGradient.setAttribute('y1', String(-outer));
+    fillGradient.setAttribute('x2', '0');
+    fillGradient.setAttribute('y2', String(outer));
+    fillGradient.setAttribute('gradientUnits', 'userSpaceOnUse');
+    [['0', 'rgba(42,39,46,.5)'], ['1', 'rgba(12,11,15,.62)']].forEach(([offset, color]) => {
+      const stop = document.createElementNS(ns, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      fillGradient.append(stop);
+    });
+    const activeGradient = document.createElementNS(ns, 'linearGradient');
+    activeGradient.id = 'radialWedgeActive';
+    activeGradient.setAttribute('x1', '0');
+    activeGradient.setAttribute('y1', String(-outer));
+    activeGradient.setAttribute('x2', '0');
+    activeGradient.setAttribute('y2', String(outer));
+    activeGradient.setAttribute('gradientUnits', 'userSpaceOnUse');
+    [['0', 'rgba(199,150,78,.32)'], ['1', 'rgba(112,75,28,.26)']].forEach(([offset, color]) => {
+      const stop = document.createElementNS(ns, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      activeGradient.append(stop);
+    });
+    defs.append(fillGradient, activeGradient);
+    svg.append(defs);
+    els.heroRadialLabels.innerHTML = '';
+    const gap = 0.026;
+    const step = (Math.PI * 2) / count;
+    const midRadius = (inner + outer) / 2;
+    const labelWidth = Math.max(
+      mobile ? 62 : 74,
+      Math.min(mobile ? 88 : 142, 2 * midRadius * Math.sin(Math.PI / count) - 12)
+    );
+    data.items.forEach((item, index) => {
+      const start = -Math.PI / 2 + index * step + gap / 2;
+      const end = start + step - gap;
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', annularSectorPath(inner, outer, start, end));
+      path.setAttribute('class', 'hero-radial-wedge');
+      path.setAttribute('tabindex', '0');
+      path.setAttribute('role', 'menuitem');
+      path.setAttribute('aria-label', item.label);
+      const midAngle = (start + end) / 2;
+      const label = el('span', 'hero-radial-label');
+      label.style.left = Math.round(centerX + Math.cos(midAngle) * midRadius) + 'px';
+      label.style.top = Math.round(centerY + Math.sin(midAngle) * midRadius) + 'px';
+      label.style.width = Math.round(labelWidth) + 'px';
+      if (item.type) {
+        const icon = el('span', 'hero-radial-icon');
+        icon.innerHTML = SVG[item.type] || SVG.note;
+        label.append(icon);
+      }
+      label.append(el('span', 'hero-radial-label-text', item.label));
+      els.heroRadialLabels.append(label);
+      const setActive = active => {
+        path.classList.toggle('is-active', active);
+        label.classList.toggle('is-active', active);
+      };
+      path.addEventListener('pointerenter', () => setActive(true));
+      path.addEventListener('pointerleave', () => setActive(false));
+      path.addEventListener('focus', () => setActive(true));
+      path.addEventListener('blur', () => setActive(false));
+      path.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        activateHeroRadialItem(item, mode, pill);
+      });
+      path.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activateHeroRadialItem(item, mode, pill);
+        }
+      });
+      svg.append(path);
+    });
+    const hub = document.createElementNS(ns, 'circle');
+    hub.setAttribute('class', 'hero-radial-hub');
+    hub.setAttribute('cx', '0');
+    hub.setAttribute('cy', '0');
+    hub.setAttribute('r', String(inner));
+    svg.append(hub);
+    $$('.hero-mode', els.heroModes).forEach(button => {
+      const active = button === pill;
+      button.classList.toggle('is-radial-open', active);
+      button.setAttribute('aria-expanded', String(active));
+    });
+    if (focusFirst) {
+      const first = svg.querySelector('.hero-radial-wedge');
+      if (first) first.focus({ preventScroll: true });
+    }
+  }
+
+  function closeHeroRadial(restoreFocus) {
+    cancelHeroRadialOpen();
+    clearTimeout(heroRadialCloseTimer);
+    heroRadialCloseTimer = null;
+    const pill = heroRadialPill;
+    const wasOpen = heroRadialMode !== null && els.heroRadial && !els.heroRadial.hidden;
+    heroRadialMode = null;
+    heroRadialPill = null;
+    if (els.heroRadial) {
+      els.heroRadial.hidden = true;
+      if (els.heroRadialRing) els.heroRadialRing.innerHTML = '';
+      if (els.heroRadialLabels) els.heroRadialLabels.innerHTML = '';
+    }
     if (els.heroModes) {
       $$('.hero-mode', els.heroModes).forEach(button => {
-        button.setAttribute('aria-pressed', String(button.dataset.mode === heroMode));
+        button.classList.remove('is-radial-open');
+        button.setAttribute('aria-expanded', 'false');
       });
     }
-    if (els.heroSuggestions) {
-      $$('.suggestion', els.heroSuggestions).forEach(button => {
-        const modes = String(button.dataset.modes || '').split(/\s+/);
-        button.hidden = !!heroMode && !modes.includes(heroMode);
-      });
+    if (restoreFocus && wasOpen && pill) pill.focus({ preventScroll: true });
+  }
+
+  function scheduleHeroRadialOpen(mode, pill) {
+    cancelHeroRadialOpen();
+    cancelHeroRadialClose();
+    heroRadialOpenTimer = setTimeout(() => {
+      heroRadialOpenTimer = null;
+      openHeroRadial(mode, pill, { focus: false });
+    }, 90);
+  }
+
+  function scheduleHeroRadialClose(mode) {
+    clearTimeout(heroRadialCloseTimer);
+    heroRadialCloseTimer = setTimeout(() => {
+      heroRadialCloseTimer = null;
+      if (heroRadialMode === mode) closeHeroRadial(false);
+    }, 180);
+  }
+
+  function cancelHeroRadialOpen() {
+    clearTimeout(heroRadialOpenTimer);
+    heroRadialOpenTimer = null;
+  }
+
+  function cancelHeroRadialClose() {
+    clearTimeout(heroRadialCloseTimer);
+    heroRadialCloseTimer = null;
+  }
+
+  function seedComposerFromPrompt(prompt) {
+    const source = String(prompt || '');
+    const unicodeAt = source.indexOf('…');
+    const asciiAt = source.indexOf('...');
+    const marker = unicodeAt >= 0 ? '…' : (asciiAt >= 0 ? '...' : '');
+    if (!marker) return false;
+    const at = unicodeAt >= 0 ? unicodeAt : asciiAt;
+    const seed = source.slice(0, at) + source.slice(at + marker.length);
+    els.input.value = seed;
+    els.input.dispatchEvent(new Event('input', { bubbles: true }));
+    const caret = Math.min(at, seed.length);
+    els.input.focus({ preventScroll: true });
+    try { els.input.setSelectionRange(caret, caret); } catch (error) {}
+    return true;
+  }
+
+  function activateHeroRadialItem(item, mode, pill) {
+    closeHeroRadial(false);
+    if (!item) return;
+    if (item.type) {
+      openCreateCardFlow(pill, { type: item.type });
+      return;
     }
+    if (item.action === 'open-projects') {
+      openProjectsPane();
+      return;
+    }
+    if (item.action === 'new-project') {
+      openProjectsPane();
+      createProject();
+      return;
+    }
+    if (item.prompt) {
+      if (seedComposerFromPrompt(item.prompt)) return;
+      if (state.busy) {
+        showToast('Finish the current reply before starting another');
+        return;
+      }
+      sendMessage(item.prompt);
+    }
+  }
+
+  function openProjectsPane() {
+    if (chatIsDocked()) undockChat();
+    expandPane('projects');
+    const pane = document.getElementById('projectsPane');
+    if (pane) pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (els.projectSearch) els.projectSearch.focus({ preventScroll: true });
+  }
+
+  function startNewChat() {
+    if (state.busy) {
+      showToast('Finish the current reply before starting a new chat');
+      return;
+    }
+    if (state.history.some(message => message.role === 'user' || message.role === 'assistant')) {
+      upsertCurrentConversation();
+    }
+    state.history = [];
+    currentConversationId = null;
+    pendingPrompt = null;
+    pendingAttachments = [];
+    els.messages.innerHTML = '';
+    closeChatSearch(false);
+    closeMentionMenu();
+    composerAttachments = [];
+    renderComposerAttachments();
+    els.input.value = '';
+    resizeInput();
+    syncComposer();
+    closeHeroRadial(false);
+    showHero();
+    scrollChat(false);
+    renderConversations();
+    els.input.focus({ preventScroll: true });
   }
 
   function restoreConversation(conversationId) {
@@ -9339,7 +9843,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       .filter(message => message.role === 'user' || message.role === 'assistant')
       .map(message => ({ role: message.role, content: String(message.content || '') }));
     els.messages.innerHTML = '';
-    if (els.hero && els.hero.isConnected) els.hero.remove();
+    hideHero(true);
     state.history.forEach(message => {
       if (message.role === 'user') addUserMessage(message.content, []);
       else addAssistantMessage(parseTags(message.content).display || message.content, 0);
@@ -9820,7 +10324,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       if (!pane) return;
       const option = document.createElement('option');
       option.value = paneId;
-      option.textContent = paneLabel(pane) + ' Â· ' + pane.cardIds.length + (pane.cardIds.length === 1 ? ' card' : ' cards') + (paneId === sourcePaneId ? ' Â· this pane' : '');
+      option.textContent = paneLabel(pane) + ' · ' + pane.cardIds.length + (pane.cardIds.length === 1 ? ' card' : ' cards') + (paneId === sourcePaneId ? ' · this pane' : '');
       els.moveDest.append(option);
     });
     const firstOther = paneIds.find(paneId => paneId !== sourcePaneId);
@@ -10556,7 +11060,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     writeProjectMeta('activeProjectId', record.id).catch(() => {});
     scheduleSave();
     if (!opts.initial && !opts.quiet) {
-      showToast('Switched to â€œ' + state.projectName + 'â€');
+      showToast('Switched to “' + state.projectName + '”');
       if (window.innerWidth > 860) focusWorkspace();
     }
   }
@@ -10730,7 +11234,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       return;
     }
     closeProjectMenu(false);
-    showToast('Delete â€œ' + project.name + 'â€?', 'Delete', () => performDeleteProject(projectId));
+    showToast('Delete “' + project.name + '”?', 'Delete', () => performDeleteProject(projectId));
   }
 
   async function performDeleteProject(projectId) {
@@ -10841,7 +11345,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const button = el('button', 'project-tab-main');
     button.type = 'button';
     button.textContent = project.name;
-    button.title = project.name + ' â€” double-click to rename';
+    button.title = project.name + ' — double-click to rename';
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-selected', active ? 'true' : 'false');
     button.tabIndex = active ? 0 : -1;
@@ -11059,7 +11563,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   function attachmentMeta(attachment) {
     const size = formatFileSize(attachment.size);
     const kind = attachment.type === 'image' ? 'Image' : 'Text';
-    return size ? kind + ' Â· ' + size : kind;
+    return size ? kind + ' · ' + size : kind;
   }
 
   function renderComposerAttachments() {
@@ -11105,7 +11609,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       try {
         if (isImageAttachment(file)) {
           if (file.size > MAX_IMAGE_BYTES) {
-            showToast('â€œ' + name + 'â€ is larger than 8 MB');
+            showToast('“' + name + '” is larger than 8 MB');
             continue;
           }
           const imageBytes = composerAttachments.reduce((total, attachment) => total + (attachment.type === 'image' ? attachment.size : 0), 0);
@@ -11123,7 +11627,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
           });
         } else if (isTextAttachment(file)) {
           if (file.size > MAX_TEXT_BYTES) {
-            showToast('â€œ' + name + 'â€ is larger than 1 MB');
+            showToast('“' + name + '” is larger than 1 MB');
             continue;
           }
           const used = composerAttachments.reduce((total, attachment) => total + (attachment.text ? attachment.text.length : 0), 0);
@@ -11145,7 +11649,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
           showToast('Attach images or text-based files');
         }
       } catch (error) {
-        showToast('â€œ' + name + 'â€ could not be attached');
+        showToast('“' + name + '” could not be attached');
       }
     }
     renderComposerAttachments();
@@ -11326,6 +11830,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const hasText = els.input.value.trim().length > 0;
     els.send.disabled = (!hasText && composerAttachments.length === 0) || state.busy;
     els.attachBtn.disabled = state.busy;
+    if (els.newChatBtn) els.newChatBtn.disabled = state.busy;
     els.composer.classList.toggle('is-busy', state.busy);
   }
 
@@ -11418,7 +11923,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
           await wait(360);
           flyCardsToWorkspace(assistantRow, created);
         }
-        setTimeout(scrollWorkspace, 1600);
+        setTimeout(scrollWorkspace, CARD_FLIGHT_DURATION_MS + 400);
       }
     } catch (error) {
       typingRow.remove();
@@ -11441,6 +11946,8 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     event.preventDefault();
     submitComposer();
   });
+
+  if (els.newChatBtn) els.newChatBtn.addEventListener('click', startNewChat);
 
   els.input.addEventListener('input', () => {
     resizeInput();
@@ -11740,11 +12247,68 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     }
   });
   if (els.heroModes) {
+    els.heroModes.addEventListener('pointerover', event => {
+      const button = event.target.closest('.hero-mode');
+      if (!button) return;
+      if (event.relatedTarget && button.contains(event.relatedTarget)) return;
+      scheduleHeroRadialOpen(button.dataset.mode, button);
+    });
+    els.heroModes.addEventListener('pointerout', event => {
+      const button = event.target.closest('.hero-mode');
+      if (!button) return;
+      if (event.relatedTarget && button.contains(event.relatedTarget)) return;
+      cancelHeroRadialOpen();
+      if (heroRadialMode === button.dataset.mode) scheduleHeroRadialClose(button.dataset.mode);
+    });
     els.heroModes.addEventListener('click', event => {
-      const button = event.target.closest('[data-mode]');
-      if (button) selectHeroMode(button.dataset.mode);
+      const button = event.target.closest('.hero-mode');
+      if (!button) return;
+      event.preventDefault();
+      cancelHeroRadialOpen();
+      openHeroRadial(button.dataset.mode, button, { focus: true });
     });
   }
+  if (els.heroRadial) {
+    els.heroRadial.addEventListener('pointerover', () => cancelHeroRadialClose());
+    els.heroRadial.addEventListener('pointerout', event => {
+      if (event.relatedTarget && els.heroRadial.contains(event.relatedTarget)) return;
+      if (heroRadialMode) scheduleHeroRadialClose(heroRadialMode);
+    });
+  }
+  if (els.heroRadialBackdrop) els.heroRadialBackdrop.addEventListener('click', () => closeHeroRadial(false));
+  document.addEventListener('pointerdown', event => {
+    if (!els.heroRadial || els.heroRadial.hidden) return;
+    if (event.target.closest('.hero-mode, .hero-radial')) return;
+    closeHeroRadial(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (!els.heroRadial || els.heroRadial.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeHeroRadial(true);
+      return;
+    }
+    if (!els.heroRadial.contains(document.activeElement)) return;
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      closeHeroRadial(true);
+      return;
+    }
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowDown' && event.key !== 'ArrowLeft' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
+    const items = $$('.hero-radial-wedge', els.heroRadial);
+    if (!items.length) return;
+    event.preventDefault();
+    const current = items.indexOf(document.activeElement);
+    let next = 0;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = items.length - 1;
+    else {
+      const delta = (event.key === 'ArrowRight' || event.key === 'ArrowDown') ? 1 : -1;
+      next = (current + delta + items.length) % items.length;
+    }
+    items[next].focus({ preventScroll: true });
+  });
+  if (els.chatScroll) els.chatScroll.addEventListener('scroll', () => closeHeroRadial(false), { passive: true });
   els.conversationSearch.addEventListener('input', event => {
     conversationQuery = event.target.value;
     renderConversations();
@@ -11937,6 +12501,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     closeCreateCardFlow(false);
     closePaneMenu(false);
     closeRecentInputs(false);
+    closeHeroRadial(false);
     const mobile = window.innerWidth <= 860;
     const docked = els.app.classList.contains('is-chat-docked');
     if (mobile !== shellIsMobile) {
@@ -11973,10 +12538,6 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   els.layoutRoot.addEventListener('change', clearAssistantChange);
   els.layoutRoot.addEventListener('click', scheduleSave);
   els.layoutRoot.tabIndex = -1;
-
-  $$('.suggestion').forEach(button => {
-    button.addEventListener('click', () => sendMessage(button.dataset.prompt));
-  });
 
   document.addEventListener('paste', event => {
     const target = event.target;
