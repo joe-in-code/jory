@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.11.0`
+- **Current version:** `0.19.0`
 - **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -87,11 +87,31 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-064 | `jory.project` version 2 format and import-as-new-project | Accepted |
 | D-065 | Project-model limitations and resolved clean-start question | Accepted |
 | D-066 | Adaptive start/content chat width | Accepted |
-| D-067 | Welcome heading and document title | Accepted |
+| D-067 | Welcome heading and document title | Amended by D-082 |
 | D-068 | Starter prompts always create a card | Accepted |
 | D-069 | Animated start-to-project transition and card lift | Accepted |
 | D-070 | Drag-down Minimize and Delete targets | Accepted |
 | D-071 | Integrate feature/Projects with feature/Chat on main | Accepted |
+| D-072 | Far-right drag action menu | Accepted |
+| D-073 | Manual cards and explicit layout splits | Accepted |
+| D-074 | Table filtering and sorting | Accepted |
+| D-075 | @ card mentions and focused context | Accepted |
+| D-076 | Assistant card updates, highlighting, and per-card revert | Accepted |
+| D-077 | Meta commentary stays in chat as promotable card suggestions | Accepted |
+| D-078 | Edge add controls for columns and rows | Accepted |
+| D-079 | Guided create-card flow | Accepted |
+| D-080 | Kristy rebrand and the crystallized spark mark | Superseded by D-082 |
+| D-081 | Kristy-native storage with Jory compatibility | Accepted |
+| D-082 | Hello hero and customizable Jory companion name | Accepted |
+| D-083 | Three-pane shell with conversations, collapse, and docking | Accepted |
+| D-084 | Local conversation summaries, transcript restore, and recent inputs | Accepted |
+| D-085 | Clear workspace and Hello launcher modes | Accepted |
+| D-086 | Pane handles, hover actions, and drag/snap docking | Accepted |
+| D-087 | Search in chat, conversations, projects, and cards | Accepted |
+| D-088 | Disk-linked projects and individual card downloads | Accepted |
+| D-089 | Projects and Workspace as separate atomic panes | Accepted |
+| D-090 | Menu stack and built-in assistant personalities | Accepted |
+| D-091 | Launcher spacing, Work mode, and workspace Clear | Accepted |
 
 ---
 
@@ -640,7 +660,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-067 — Welcome heading and document title
 
 - **Date:** 2026-12-06
-- **Status:** Accepted
+- **Status:** Amended by D-082
 - **Decision:** Replace the start-screen heading “Start here.” with “Welcome” and change the document title to `Jory — Welcome`. Keep the existing hero copy, icon, and suggested prompts.
 - **Why:** The requested wording is warmer and pairs with the chat pane taking the majority of the start screen.
 - **Consequences:** Only copy changes; there is no functional or storage impact.
@@ -676,3 +696,171 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Merge the `feature/Projects` line into `main`, combining the tabbed project library, project files, welcome-first start screen, adaptive shell, starter-prompt fallback, start-to-project motion, and drag-down targets with the multimodal chat, Markdown extraction, crafted-card animation, card dealing, distribution, and outer-edge drops from `feature/Chat`. Because the two lines independently used decision IDs D-048 through D-056 for different decisions, keep the chat line’s D-048–D-061 and renumber the project-line decisions to D-062–D-070. The merged app uses both Markdown extraction and optional panel tags, guarantees a card for the five starter prompts, and keeps the project library and per-project persistence. The integrated line is version 0.11.0; future work branches from `main`.
 - **Why:** Both feature lines were needed in the mainline. Independent decision numbering after the shared D-047 baseline made a literal append collide; renumbering preserves the history and gives every decision a unique ID.
 - **Consequences:** `main` is now the integrated line and `feature/Projects` and `feature/Chat` are merged into it. The merged memory files reference the renumbered project-line decisions. Project-only decisions retain their original content but use D-062–D-070 in the index, body, changelog, and README.
+
+## D-072 — Far-right drag action menu
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** While a card tab is dragged, show a fixed vertical action menu on the far-right edge with three equal-height drop zones that fill the available vertical space: Maximize (top), Save (middle), and Delete (bottom). The menu is a narrow right-edge strip with padding so it only minimally overlaps outer-edge drops. It appears and hides with the existing drag targets and uses the same target styling. Hovering a zone highlights it and makes it the drop action, taking precedence over pane, outer-edge, tray, and trash targets. Dropping on Maximize activates the dragged card and maximizes its pane without toggling an already maximized pane. Dropping on Save calls the project save path and notifies. Dropping on Delete shreds the drag ghost toward the menu’s Delete zone and runs the normal undoable delete. The menu is pointer-only; keyboard users retain the card menu (Maximize pane and Delete card) and the project Save action.
+- **Why:** The right-edge menu gives a large, predictable target set for the three most useful card actions without requiring precise pane-edge, tray, or trash drops.
+- **Consequences:** The menu occupies a narrow full-height strip on the far-right edge during drag and has priority over existing targets where they overlap. It is transient drag chrome and does not affect layout, persistence, or keyboard flows. The Maximize target maximizes the containing pane, not an individual card beyond its pane.
+
+## D-073 — Manual cards and explicit layout splits
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Add manual card creation for note, checklist, tasks, and table from the workspace empty state, the Layout popover, and an empty pane. Manual cards use unique titles and skip the crafting sequence. Add Add column and Add row actions that split the active pane (or first leaf) into two equal panes and activate a new empty pane; the empty pane shows an Add a card action. Empty panes are valid layout state until a preset or prune removes them.
+- **Why:** Some cards need to start empty, and users need direct control over adding panes instead of relying on card drops.
+- **Consequences:** Empty panes may exist in the layout; the card count excludes them. Manual cards participate in undo, autosave, and export. The new pane is placed right/below and becomes active. The workspace remains chat-first, but manual construction is now possible.
+
+## D-074 — Table filtering and sorting
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Add a filter input and sortable headers to table cards. The filter is a case-insensitive any-cell substring and hides non-matching rows. Clicking a header’s sort button cycles ascending, descending, and unsorted orders using a numeric-aware locale comparison. The filter string and sort `{ column, direction }` are stored on the table panel, validated on normalization, and autosaved/exported. Sorting and filtering are a view over the stored rows; they do not reorder or delete row data. Row deletion maps to the underlying row object, and structural table edits schedule autosave.
+- **Why:** Tables need basic inspection tools, and persisting the view preserves the user’s place.
+- **Consequences:** Filtered rows are hidden from editing until cleared. A deleted sort column clears or shifts the sort. The table view state is part of project data and import/export but does not change the canonical row order.
+
+## D-075 — @ card mentions and focused context
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Typing @ in the composer opens an autocomplete of workspace cards (up to six); Enter, Tab, or click inserts `@Title`. On send, card titles are matched longest-first and non-overlapping, and a focused-card Markdown context block is appended to the API user message while the visible chat text stays unchanged. The context is stored in session history and counted in the history budget. The system prompt instructs the model to use focused cards and to update a focused card by returning a panel with the same title and type.
+- **Why:** Users need a lightweight way to point the assistant at a specific card without copying content.
+- **Consequences:** Duplicate card titles resolve to the first card; exact titles are required. Focus context is capped at roughly 6,000 characters and is session-only. Card content is sent to OpenRouter with the message; no server memory is added.
+
+## D-076 — Assistant card updates, highlighting, and per-card revert
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** When an assistant reply panel’s title matches a focused card, update that card in place while preserving its ID and snapshot the previous panel. Activate the card’s pane and card and highlight the updated tab and card for about 2.2 seconds. New assistant cards record a create change. The card menu exposes Revert assistant change for updates (restores the snapshot) and Remove assistant card for new cards (deletes with undo). Manual edits clear the pending assistant change. Assistant change snapshots are session-only and are not serialized.
+- **Why:** Focused edits should not create duplicate cards, users should see what changed, and a single unwanted assistant change should be reversible without undoing everything.
+- **Consequences:** Only the latest assistant change per card is retained. Updates require the model to return the same title and type. Highlights are transient and session-only. The jump label reports updates when no new cards are created.
+
+## D-077 — Meta commentary stays in chat as promotable card suggestions
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-075, D-076
+- **Decision:** When the user @mentions a card, only explicit assistant panels with the same title as a focused card update that card automatically. All other panels, including Markdown-extracted sections, become in-chat suggestions instead of project cards. Without a focused card, panels whose titles look like commentary (“Comment on …”, “Thoughts about …”, “Feedback for …”, and similar) also become suggestions. Suggestions render under the assistant message as chips that add one card when clicked or dragged onto the project; they are session-only and are not serialized until promoted. The system prompt tells the model to keep commentary, reactions, and discussion in chat, and to emit a panel for a focused card only when the user explicitly asks to change or extend it.
+- **Why:** A request to comment on a referenced card was sometimes materialized as new “Comment on …” cards, polluting the project with meta commentary the user did not ask to save. Keeping meta content in chat by default preserves the conversation-first promise while retaining a deliberate one-step path into the project.
+- **Consequences:** Focused-card Markdown responses no longer update cards automatically; explicit same-title panel tags still do. Suggested cards are not persisted or exported until promoted. Dragging uses native HTML drag-and-drop and does not replace the existing pointer-based tab drag. The meta-title heuristic can also hold back a legitimate commentary-shaped card, but the chip keeps it one click away.
+
+## D-078 — Edge add controls for columns and rows
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Show a plus control centered on the rightmost layout border and another on the bottom-most border while a project has cards. Clicking the right control splits the entire layout into a new right-hand column; clicking the bottom control splits it into a new bottom row. Both operations use the normal undoable layout history, autosave, clear any maximized pane, and activate the new empty pane. The guided card creator opens immediately for the new pane so the space can be filled without hunting for an Add a card control.
+- **Why:** The existing Add column/Add row actions in the Layout popover were hidden behind a menu and split only the active pane. Visible edge controls make the layout’s outer boundaries feel directly editable.
+- **Consequences:** The edge controls are overlay chrome inside the layout padding and are not part of the serialized layout. They create full-axis panes rather than local splits. Empty panes remain valid state until pruned by another layout action. Keyboard users can reach the controls by tabbing.
+
+## D-079 — Guided create-card flow
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-073
+- **Decision:** Replace immediate blank-card insertion with a two-step creator: choose Table, Note, List, or Tasks, then choose Blank card or type what the card is about. The typed topic becomes the card title; blank uses the existing unique default title. The creator is available from the empty state, the Layout popover, an empty pane, and the new edge add controls, and it opens directly on the topic step when a type is already chosen. Escape, outside click, or the close control dismisses it and returns focus when possible.
+- **Why:** “Add a card” previously created a note with no chance to choose a type or name it, which made manual card creation feel accidental. A small type-then-topic flow mirrors how people sketch ideas before filling them in.
+- **Consequences:** Manual cards still skip the crafting animation. The chosen type’s empty structure is created with the topic as its title; the user fills the body inline. The Layout popover keeps its Add column and Add row split actions alongside the new type shortcuts.
+
+## D-080 — Kristy rebrand and the crystallized spark mark
+
+- **Date:** 2026-12-06
+- **Status:** Superseded by D-082
+- **Decision:** Rename the product from Jory to Kristy across every user-facing surface: document title and favicon, header brand, hero name and copy, composer placeholder and hint, connect sheet, system prompt, thinking label, OpenRouter attribution, errors, and project import/export copy. Hero copy becomes “Kristy is an AI companion that turns conversation into clear, structured projects.” Replace the single four-point sparkle with a faceted spark: keep the same four-point silhouette so the identity remains continuous, cut it with a wide vertical and horizontal facet gap matching the project-pane axes, light the upper-right facet, add a thin rim light, and reuse the mark in the header, hero, project empty state, connect sheet, and assistant avatar. The favicon uses a simplified solid spark so it survives at tab size. The mark reads as a spark (conversation), a faceted crystal (clarity, from the name Kristy), and a four-pane project layout (structure).
+- **Why:** The product’s promise is that conversation crystallizes into structure, and the name should carry that promise. The old sparkle was generic “AI magic”; the facet cut makes the logo specific to the pane model while preserving the recognizable spark.
+- **Consequences:** The mark is one inline SVG symbol reused through `<use>`, with no external asset or CSP change. The warm accent, dark tile, and serif hero remain, so the rebrand reads as an evolution rather than a new product. The OpenRouter `X-Title` header now reports Kristy.
+
+## D-081 — Kristy-native storage with Jory compatibility
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** New writes use the `kristy-projects` IndexedDB database, `kristy.*` local and session preference keys, the `kristy.project` format version 2, and the `.kristy` extension. On first load, copy the legacy `jory-projects` library into `kristy-projects` once, preserving project IDs and the active project, and leave the legacy library intact. Read legacy `jory.*` model, vault, session, and ratio values as fallbacks; clear legacy auth copies when saving or forgetting a key. Accept legacy `jory.project` version 2 and `jory.workspace` version 1 files on import and keep `.jory` in the import accept list. Export only the new format and extension. `jory-workspace` remains the last-resort autosave migration source.
+- **Why:** A rebrand must not strand existing local projects, files, or saved settings. New-brand identifiers keep the product coherent going forward, while one-way migration preserves user data without continuing to write the old brand.
+- **Consequences:** Legacy identifiers remain in the code only as read and migration paths. Two IndexedDB libraries can exist side by side during the transition. Exports written by Kristy are not readable by older Jory builds, which is expected for a forward rename. Migration runs before the project library loads and is guarded by a `meta` marker so copied records are not duplicated.
+
+## D-082 — Hello hero and customizable Jory companion name
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Supersedes:** D-080
+- **Decision:** Return the default user-facing brand to Jory and make the companion name configurable. Store the name as a non-secret local preference at `companion.name.v1`, normalized to 1–24 characters with control characters and repeated whitespace stripped; an empty value falls back to Jory. The Connect sheet exposes a Companion name field with Save name, and Save & connect also applies it. The configured name drives the document title (`Name — Hello`), header brand, hero name, chat aria label and composer placeholder, composer hint, settings title and server hint, thinking label, OpenRouter `X-Title`, system-prompt identity and name example, and the empty-response error. Change the hero heading from “Welcome” to “Hello” and the hero copy to “Are we exploring, creating, or focusing today?” Keep the crystallized spark mark, all `kristy.*` storage and preference keys, the `kristy-projects` database, the `kristy.project` format version 2, and the `.kristy` export extension unchanged as compatibility contracts.
+- **Why:** The companion should read as Jory by default and let the user give it another name without editing code or moving data. “Welcome” plus a fixed descriptive sentence felt generic; a direct question better matches the conversation-first premise.
+- **Consequences:** The name is visible locally and sent to OpenRouter as the model identity and `X-Title`; it is not a secret and is never encrypted. Renaming does not migrate projects or rename files, so exports still use `.kristy` and existing data keeps working. The hero copy is static and does not interpolate the name. The spark mark keeps its internal SVG IDs.
+
+## D-083 — Three-pane shell with conversations, collapse, and docking
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Add a Conversations pane between chat and projects, making the desktop shell three resizable panes. Each of Chat, Conversations, and Projects can collapse to a narrow vertical rail and expand again, and each can be moved to either end of the shell with Dock left or Dock right. Pane order, collapsed state, and conversation width persist as non-secret local preferences (`shell.order.v1`, `shell.collapsed.v1`, `shell.conversationWidth.v1`). The existing “Dock chat in project” card behavior remains a separate action; when the chat is docked as a card, the conversations pane is hidden and the project takes the full shell.
+- **Why:** Conversation history deserves a persistent home rather than being buried inside a single chat scroll. Collapsible and reorderable panes let users give space to the surface they are using without losing the others.
+- **Consequences:** Dividers resize adjacent panes; a divider between chat and projects adjusts the existing adaptive chat/project ratio, while a divider involving conversations adjusts the conversation width. A collapsed pane has no draggable divider next to it. At most one pane may remain open. The mobile shell stacks the panes vertically and keeps the same order and collapse state.
+
+## D-084 — Local conversation summaries, transcript restore, and recent inputs
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Persist a local conversation archive in `conversations.summaries.v1` with a title, short summary, update time, and text-only message transcript, capped at 40 conversations and 6,000 characters per message. The Conversations pane lists these records newest-first and filters by title or summary. Selecting a record restores its text messages into chat without changing the active project. Persist the last 20 user inputs in `recent.inputs.v1`; the chat header exposes them in a small popover, and clicking one puts it back in the composer. Attachments, focus context, and image data are never included in either store.
+- **Why:** Users lose continuity when a chat is cleared or the page reloads. A searchable summary list and a lightweight recent-input history make past work easy to resume without adding a server or storing secrets.
+- **Consequences:** The archive is local and unencrypted, like project content, so it must not contain secrets. Restoring a conversation does not recreate project cards; it only restores the chat transcript. Quota failures trim older records.
+
+## D-085 — Clear workspace and Hello launcher modes
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-067, D-082
+- **Decision:** Add Clear workspace to the project menu and as the Conversations pane’s new-conversation control. It archives the current conversation, saves the active project, creates a fresh empty project when the current workspace has cards, and reloads to the Hello screen so the start hero is rebuilt cleanly. The Hello screen places the spark mark beside the “Hello” heading, followed by the question, a Chat / Create / Learn / Project / Research mode row, and six starter prompts: Plan my week, Organize my project, Take meeting notes, Plan a trip, Brainstorm ideas, and Reflect. A selected mode filters the prompt row; selecting it again restores all prompts.
+- **Why:** A reliable fresh start needs to preserve what was already made. Rebuilding the start screen through a reload avoids leaving stale card or hero DOM behind, and the mode row gives the launcher a clear entry vocabulary.
+- **Consequences:** Clear workspace leaves the old project in the library as a separate tab; it does not delete content. The new project is empty and active. The starter fallback and system prompt include the new labels, including a reflection note for Reflect. Internal storage identifiers are unchanged.
+
+## D-086 — Pane handles, hover actions, and drag/snap docking
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-083
+- **Decision:** Each pane header exposes a small atomic-tile handle. Hovering or focusing the handle opens a compact menu with Collapse, Dock left, Dock right, Dock top, and Dock bottom. The handle also starts a drag: while dragging, four edge snap zones appear over the shell; dropping to left or right switches the shell to a column layout with the pane at that end, and dropping to top or bottom switches to a row layout with the pane at that end. Pane order and the chosen layout mode persist locally (`shell.order.v1`, `shell.mode.v1`). Atomic panes never overlap or nest; the shell is always a single row or column.
+- **Why:** A hidden kebab menu made docking hard to discover and impossible to express spatially. A visible handle with hover actions, plus drag snapping, makes the atomic layout directly manipulable while keeping a keyboard/click path.
+- **Consequences:** Dragging is pointer-only and is disabled on narrow viewports; the hover/click menu remains available everywhere. Row layout gives chat more height than conversations and projects, and hides the redundant hero connect hint. Collapsing while in row layout returns to the column layout so a collapsed rail cannot distort the row grid. Draggable dividers are available in column layout only.
+
+## D-087 — Search in chat, conversations, projects, and cards
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Add a chat search toggle that filters visible messages by text and reports the match count. Keep the existing Conversations summary search. Add a project-bar search that filters project tabs and card tabs by title. All searches clear or refresh without changing stored content.
+- **Why:** Each atomic surface needs a way to find its own content without leaving the shell. Title filtering in Projects also gives a lightweight workspace-card search without introducing another persistent pane.
+- **Consequences:** Chat search hides non-matching rendered messages only; it does not modify the transcript. Sending a message closes the search. Project search filters the active workspace’s tabs and the project tab list, not the contents of unopened project files.
+
+## D-088 — Disk-linked projects and individual card downloads
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-081
+- **Decision:** Add Open from disk and Save to disk to the project menu using the File System Access API where available. Opening imports the chosen file as a new project and links the file handle; saving uses a save picker when no handle is linked and requests read/write permission. A linked project writes the same project file to disk on each autosave when permission is already granted, while IndexedDB remains the local library and fallback. Add Download card to the card menu for a Markdown download of an individual non-chat card.
+- **Why:** Projects are the durable artifacts and should be able to live in the host OS file system, not only in browser storage. Individual card downloads give chat-created structure a way out without committing the whole project.
+- **Consequences:** Disk writing is Chromium-oriented and requires a user gesture; unsupported browsers fall back to Export/Import. Autosave cannot prompt for permission, so a linked file whose permission lapses stops receiving writes until the user saves again. File handles are stored per project in the IndexedDB meta store. Conversation-owned card storage and save-to-project promotion remain a future model change; current cards belong to the active project and can now be downloaded individually.
+
+## D-089 — Projects and Workspace as separate atomic panes
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-083, D-086
+- **Decision:** Split the former Projects/Workspace pane into two atomic panes. Projects is a narrow library pane with the project search, new-project action, project menu, and a vertical project list. Workspace is the card surface with its own header, card count, active-project label, undo/redo/restore, Layout, Clear, and pane handle. The shell therefore has four atomic panes: Chat, Conversations, Projects, and Workspace. The Workspace always renders the active project’s cards; the focus label identifies which project is active.
+- **Why:** Projects are durable containers and the Workspace is the editable content surface. Treating them as separate spaces keeps the library stable while the workspace changes, and makes the atomic-space model explicit instead of hiding both in one pane.
+- **Consequences:** The shell adds a third divider and a fourth pane. Projects and Conversations have fixed-width columns; Chat and Workspace share the remaining width by the adaptive chat/workspace ratio. Layout mode, order, collapse state, and both fixed widths persist locally. On narrow screens the panes stack vertically. Conversation-owned workspace content is still not separate from project content; the Workspace follows the active project.
+
+## D-090 — Menu stack and built-in assistant personalities
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Replace the brand-mark icon at the left of the Jory name with a menu-stack button. The menu contains the OpenRouter connection status and Connect/Settings action, plus a Personality selector. Built-in personalities are Balanced (default), Coach, Strategist, Muse, and Minimalist. Persist the choice as the non-secret local preference `companion.personality.v1` and append the selected personality instruction to the system prompt. Keep the previous connection controls and assistant naming intact.
+- **Why:** The connect pill consumed header width and the product had one fixed voice. A menu stack centralizes identity and settings, and personalities let the user choose how the assistant thinks without changing the underlying safety or formatting rules.
+- **Consequences:** The header no longer shows a separate Connect button; connection state lives in the menu status row. Personality affects model behavior only through the system prompt and does not change stored project content. The setting is local and unencrypted.
+
+## D-091 — Launcher spacing, Work mode, and workspace Clear
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-085
+- **Decision:** Increase the vertical spacing and visual weight of the Hello mode row, change the mode labels/order to Chat, Create, Learn, Research, Work, and add more space above the starter prompts. Add a visible Clear action to the Workspace header that saves and clears the current workspace and returns to the Hello screen through the existing clear-workspace flow. The Clear action is available when the workspace has content; the project menu and Conversations pane keep their clear controls.
+- **Why:** The launcher modes are primary navigation and should read as deliberate choices rather than a faint filter row. Clear belongs on the surface being cleared, not only in a project menu or conversation control.
+- **Consequences:** Work replaces the former Project mode label and filters the same project-oriented prompts. The Workspace Clear button shares Clear workspace behavior: archive the conversation, save the project, create a fresh empty project when needed, and reload to Hello. Starter prompts remain visible below the modes and filter when a mode is selected.

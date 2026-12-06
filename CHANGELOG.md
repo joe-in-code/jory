@@ -1,6 +1,6 @@
 # Version Log
 
-Jory uses semver-style versioning for a single-file prototype:
+Kristy uses semver-style versioning for a single-file prototype:
 
 - **Patch** — fixes, copy changes, documentation, security hardening without new product capability.
 - **Minor** — new user-facing capability or a meaningful architecture change before 1.0.
@@ -11,7 +11,240 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.11.0`
+**Current version:** `0.19.0`
+
+---
+
+## 0.19.0 - 2026-12-06 - Four atomic spaces, menu stack, personalities, and launcher polish
+
+**Type:** Minor
+
+### Added
+- Projects and Workspace are now separate atomic panes. Projects is the vertical project library with search, new-project, and project actions; Workspace is the editable card surface with its own header, focus label, count, layout controls, and Clear action.
+- A menu-stack button replaces the brand-mark icon at the left of the Jory name. It contains OpenRouter connection status and Connect/Settings, plus a Personality selector.
+- Built-in personalities: Balanced, Coach, Strategist, Muse, and Minimalist. The choice persists as `companion.personality.v1` and is appended to the system prompt.
+- A visible Clear action in the Workspace header.
+
+### Changed
+- The shell now has four atomic panes: Chat, Conversations, Projects, and Workspace. Each can collapse to a rail, dock left/right/top/bottom, and be dragged to a snap zone. The third divider resizes the Projects column; the chat/workspace and conversation dividers keep their resize behavior.
+- The Hello mode row is spaced lower and made more pronounced. Labels/order are now Chat, Create, Learn, Research, Work, and the starter prompts sit lower.
+- Work replaces the former Project mode label and filters the project-oriented prompts.
+- The Workspace header hides the decorative Auto-organized meta when the pane is narrow.
+- Clear in the Workspace uses the existing save, archive, fresh-project, and Hello reload flow.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered four-pane rendering, Projects/Workspace separation, the new mode labels and Work filtering, the menu stack, personality persistence and system-prompt injection, Workspace Clear save/reload/archive, workspace Dock top row layout, Projects Dock right column layout, Projects collapse/expand, and a clean console.
+- Regression checks passed for card creation, focused-card suggestions, companion naming, pane hover/dock/search/disk flows, and conversation restore.
+
+### Known limitations
+- Conversation-owned workspace content is still not separate from project content; Workspace follows the active project.
+- Four panes are tight on mid-size desktop widths; collapse or dock panes to make room.
+- Row layout uses fixed relative weights and does not expose draggable dividers.
+- Personalities change the system prompt only; they do not alter card formats or storage.
+
+**Decisions:** D-089 through D-091.
+
+---
+
+## 0.18.0 - 2026-12-06 - Atomic pane handles, snap docking, search, and disk projects
+
+**Type:** Minor
+
+### Added
+- Small atomic-tile handles in each pane header. Hovering or focusing a handle opens Collapse, Dock left, Dock right, Dock top, and Dock bottom.
+- Drag docking: drag a handle to a left, right, top, or bottom snap zone. Left/right creates a column layout with the pane at that end; top/bottom creates a row layout with the pane at that end.
+- Chat message search with a match count, plus project-bar search that filters project tabs and workspace card tabs.
+- Open from disk and Save to disk project actions using the File System Access API. Linked projects write to the selected file on autosave when permission is already granted.
+- Download card in the card menu for a Markdown copy of an individual non-chat card.
+
+### Changed
+- Pane menus now open on hover as well as click and keyboard focus.
+- Row layout gives chat more height than conversations and projects and hides the redundant hero connect hint.
+- Collapsing a pane in row layout returns to the column layout so collapsed rails cannot distort the row grid.
+- Disk save/open falls back to the existing export/import flow when the File System Access API is unavailable.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered hover pane menus, Dock top row mode, Dock right column mode, pointer drag-snap to the left edge, the snap overlay, chat search match/no-match counts, project/card title filtering, a stubbed disk save writing a valid project file, disk open creating a new project, and a clean console.
+- Regression checks passed for the three-pane shell, conversation archive, clear workspace, guided card creation, focused-card suggestions, and companion naming.
+
+### Known limitations
+- Drag docking is disabled on narrow viewports; use the hover/click menu there.
+- Row layout uses fixed relative row weights and does not expose dividers.
+- Disk autosave cannot request permission; it writes only while the linked handle still has read/write permission.
+- Conversation-owned cards and save-to-project promotion are not implemented yet; cards belong to the active project and can be downloaded individually.
+
+**Decisions:** D-086 through D-088.
+
+---
+
+## 0.17.0 - 2026-12-06 - Conversations pane, dockable panes, and a fresh-start launcher
+
+**Type:** Minor
+
+### Added
+- A Conversations pane between chat and projects. It lists local conversation summaries newest-first, searches titles and summaries, and restores a text-only transcript into chat when selected.
+- Collapse-to-rail and Dock left/right controls for Chat, Conversations, and Projects. Pane order, collapsed state, and conversation width persist locally.
+- A Recent inputs popover in the chat header with the last 20 user inputs; clicking an item restores it to the composer.
+- Clear workspace in the project menu and the Conversations pane. It archives the conversation, saves the project, starts a fresh empty project when needed, and returns to Hello.
+- A Hello launcher with the spark mark beside the heading, the Chat / Create / Learn / Project / Research mode row, and six starter prompts including Plan a trip and Reflect.
+
+### Changed
+- The desktop shell is now three panes with two resizable dividers. A divider involving Conversations resizes that pane; a chat/project divider keeps the adaptive ratio.
+- The mobile shell stacks chat, conversations, and projects vertically and keeps the same order and collapse state.
+- The starter prompt fallback, system prompt, and empty-state tip use the new labels. Reflect maps to a reflection note.
+- Mode chips filter the prompt row; selecting the active mode again shows all prompts.
+- Clear workspace does not delete the old project or its saved cards; it leaves it in the library.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered the three-pane render, six starter prompts, mode filtering, a mocked structured reply, conversation summary creation and search, recent-input reuse, chat collapse/expand, project Dock left, chat Dock right, Clear workspace save-and-reload, archived conversation restore after reload, chat dock/undock, conversation and project collapse, and a clean console.
+- Regression checks passed for the guided card creator, edge add controls, focused-card suggestions, and the customizable companion name.
+
+### Known limitations
+- Conversation archives are local and unencrypted and store text only; attachments and focus context are not included.
+- Restoring a conversation restores chat text but does not recreate the project cards that were created during it.
+- Clear workspace reloads the page to rebuild the Hello screen cleanly.
+- Quota pressure trims older conversation records instead of failing silently.
+
+**Decisions:** D-083 through D-085.
+
+---
+
+## 0.16.0 - 2026-12-06 - Hello hero and a customizable companion name
+
+**Type:** Minor
+
+### Added
+- A Companion name field in the Connect sheet, with Save name and Save & connect support. The name is stored as a non-secret local preference, defaults to Jory, and is limited to 24 characters.
+
+### Changed
+- The start-screen heading is now “Hello,” and the hero copy is “Are we exploring, creating, or focusing today?”
+- The default user-facing brand returns to Jory. The configured name now drives the document title, header brand, hero name, chat accessibility label and composer placeholder, composer hint, settings title and server hint, thinking label, OpenRouter `X-Title`, system-prompt identity, and empty-response error.
+- Internal `kristy.*` storage and preference keys, the `kristy-projects` database, the `kristy.project` v2 format, and the `.kristy` export extension remain unchanged for compatibility.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered the Jory/Hello defaults, saving “Nova” from the Connect sheet, all branded surfaces updating, persistence across reload, resetting to Jory, the dynamic system prompt identity, the `X-Title` header, a successful mocked request, and a clean console.
+
+### Known limitations
+- The companion name is local to this browser and is not synced; changing it does not rename exports, databases, or storage keys.
+- The name is sent to OpenRouter as the model identity and `X-Title`; it is not a secret.
+
+**Decisions:** D-082.
+
+---
+
+## 0.15.0 - 2026-12-06 - Kristy rebrand, crystallized mark, and storage migration
+
+**Type:** Minor
+
+### Added
+- The product is now Kristy across the document title, header, hero, composer, connect sheet, system prompt, thinking status, OpenRouter attribution, error copy, and project import/export.
+- A new faceted spark brand mark across the header, hero, project empty state, connect sheet, and assistant avatar, plus a matching simplified favicon. The four-point thought spark now carries the vertical and horizontal cuts of the project layout, with one facet lit, so it reads as conversation becoming structure.
+- One-time migration from the legacy `jory-projects` IndexedDB library into `kristy-projects`, preserving project IDs and the active project while leaving the legacy library intact.
+- Fallback reads for legacy `jory.*` model, vault, session, and layout-preference keys, with legacy auth copies cleared on save or forget.
+- `.kristy` project files using the `kristy.project` version 2 format.
+
+### Changed
+- Hero copy now reads “Kristy is an AI companion that turns conversation into clear, structured projects,” and the composer hint follows the new voice.
+- Exports use the `.kristy` extension with a `kristy-project` filename fallback.
+- Current brand, storage, and export identifiers are Kristy-native; legacy Jory identifiers remain only as read and migration paths.
+- Legacy `jory.project` version 2 and `jory.workspace` version 1 files still import, and `.jory` remains accepted by the import picker.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium loads the rebrand with no console errors, the faceted mark renders at header and hero sizes, legacy projects migrate, and `.kristy` export/import round-trips.
+
+**Decisions:** D-080 through D-081.
+
+---
+
+## 0.14.0 - 2026-12-06 - Chat-held commentary, edge add controls, and guided card creation
+
+**Type:** Minor
+
+### Added
+- Assistant replies about an @mentioned card now keep non-update panels in chat as suggestion chips. Each chip adds its card when clicked or dragged onto the project; suggestions are session-only until promoted.
+- A plus control on the rightmost project layout border adds a new full-height column, and a plus control on the bottom border adds a new full-width row. Both are undoable and open the card creator for the new pane.
+- A guided Create flow: choose Table, Note, List, or Tasks, then choose a blank card or type what it is about. The typed topic becomes the card title. The flow is available from the empty state, the Layout popover, empty panes, and the edge add controls.
+
+### Changed
+- Focused-card replies now auto-update only through explicit same-title panel tags. Markdown-extracted sections from focused replies stay in chat with a click/drag promotion path.
+- Commentary-shaped panel titles such as “Comment on …” are treated as suggestions even without an @ mention.
+- The system prompt now tells the model to keep commentary and discussion about a card in chat and to emit a panel for a focused card only when the user asks to change or extend it.
+- The Layout popover’s new-card choices now seed the guided creator instead of inserting a blank card immediately, and the labels follow Table / Note / List / Tasks.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium (Playwright with the cached Chromium build) covered the empty-state creator, typed table creation, right/bottom edge adds, typed column and row cards, a focused-card meta comment staying in chat, click promotion, explicit same-title focused updates, drag promotion onto the workspace, and a clean console.
+
+### Known limitations
+- Suggested cards are session-only and are not persisted or exported until added.
+- Native drag promotion depends on HTML drag-and-drop; the click path remains the keyboard and fallback path.
+- The meta-comment title heuristic may hold back a legitimate card whose title starts with a commentary phrase.
+- Edge add controls are pointer targets but still keyboard reachable by tabbing; they are not part of project data.
+
+**Decisions:** D-077 through D-079.
+
+---
+
+## 0.13.0 - 2026-12-06 - Manual cards, table tools, mentions, and assistant revisions
+
+**Type:** Minor on the `feature/Chat` line
+
+### Added
+- Manual card creation for note, checklist, tasks, and table from the empty state, the Layout popover, and empty panes. Manual cards get unique titles and skip the crafting sequence.
+- Add column and Add row layout actions that split the active pane and activate a new empty pane with an Add a card action.
+- Table filtering and sorting: a row filter, sortable headers with ascending/descending/unsorted states, and persisted view state.
+- @ card mentions in the composer with autocomplete. Focused card content is appended to the API context, and the system prompt can update a focused card by matching its title and type.
+- Assistant updates to focused cards now highlight the changed card/tab and expose Revert assistant change in the card menu. New assistant cards expose Remove assistant card.
+
+### Changed
+- Table add/delete row and add/delete column now schedule autosave.
+- The assistant jump label reports card updates when no new cards are created.
+- The composer hint now mentions @ references.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered manual note/table creation, add column/row, empty-pane card addition, table filtering, clearing, ascending/descending sorting, and reload persistence.
+- Headless Chromium covered @ autocomplete, focused-card API context, in-place assistant updates without duplicate cards, tab/card highlighting, update revert, and removal of a new assistant card, with no console errors.
+
+### Known limitations
+- Table filter/sort is a persisted view; filtered rows are hidden until cleared.
+- @ mentions require an exact card title; duplicate titles resolve to the first card.
+- Assistant updates require the model to return the same title and type.
+- Only the latest assistant change per card can be reverted; snapshots are session-only.
+- Assistant highlights are transient.
+
+**Decisions:** D-073 through D-076.
+
+---
+
+## 0.12.0 - 2026-12-06 - Far-right drag action menu
+
+**Type:** Minor on the `feature/Chat` line
+
+### Added
+- Dragging a card tab now shows a full-height vertical drop menu on the far-right edge with three equal-height zones: Maximize (top), Save (middle), and Delete (bottom). The strip is narrow and padded from the right edge to limit overlap with outer-edge drops.
+- Dropping on Maximize activates the dragged card and maximizes its pane without toggling an already maximized pane.
+- Dropping on Save persists the active project and shows the project-saved toast.
+- Dropping on Delete shreds the drag ghost toward the menu’s Delete zone and runs the normal undoable delete.
+
+### Changed
+- The far-right menu takes precedence over pane, outer-edge, tray, and trash drops when the pointer is over it.
+- The menu appears and hides with the existing drag targets.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered menu visibility before/during/after drag, the full-height top/middle/bottom zones, narrow strip geometry, hover highlighting, maximize + restore, project-save toast, delete shredding with Undo, and clean post-drop hiding.
+
+### Known limitations
+- The menu is pointer-only drag chrome; keyboard users retain the card menu and project Save action.
+- The menu overlays the far-right edge during drag and has priority over existing targets where they overlap.
+
+**Decisions:** D-072.
 
 ---
 
