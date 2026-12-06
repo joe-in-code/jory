@@ -8,16 +8,17 @@ Jory is a single-file, dark-mode AI companion prototype. It begins as a conversa
 - **AI layer:** OpenRouter Chat Completions with a user-supplied API key (BYOK).
 - **Default model:** `openai/gpt-4o-mini`; any OpenRouter model ID can be entered in the connect sheet.
 - **Current version:** see `VERSION`.
-- **Runtime data:** chat and chat docking state remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Jory server. The optional encrypted API-key vault, non-secret model preference, chat/project split ratio, and full-width project preference may also persist.
+- **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Jory server. The optional encrypted API-key vault, non-secret model preference, chat/project split ratio, and full-width project preference may also persist. Attachments are sent only to OpenRouter with the current request.
 
 ## Repository state — handoff
 
 - `README.md` is the project entry summary for humans and fresh agent sessions.
-- `feature/Projects` is the current project branch. It contains the project tabs, rename/save/delete, project library, and `.jory` project import/export work built on the layout checkpoint.
-- `feature/layout` is the layout checkpoint. It contains the layout work, chat docking, card tray, and earlier handoff documentation.
-- `feature/Chat` and `features/Global` are parked on the layout checkpoint. They intentionally contain no feature work yet.
-- `main` remains the pre-layout checkpoint.
-- Keep the working tree clean before handing off. Commits and pushes only when requested; never commit secrets.
+- `main` is the integrated line: the layout checkpoint, multimodal chat with crafted-card animation, and the tabbed project library.
+- `feature/Projects` contains the project tabs, rename/save/delete, project library, `.jory` import/export, welcome-first start screen, motion polish, and drag-down targets. It is merged into `main`.
+- `feature/Chat` contains multimodal chat attachments and crafted-card animation. It is merged into `main`.
+- `feature/layout` is the layout checkpoint with the layout work, chat docking, card tray, and earlier handoff documentation.
+- `features/Global` is parked on the layout checkpoint.
+- Keep the integrated line mergeable and the working tree clean before handing off. Commits and pushes only when requested; never commit secrets.
 
 ## Project model
 
@@ -56,11 +57,12 @@ Use semver-style versions:
 - Keep the app in one HTML file unless a new decision explicitly changes that.
 - No frameworks, build system, CDN libraries, external fonts, analytics, or third-party scripts without an accepted decision and a CSP update.
 - Conversation is the primary interface. The user should rarely or never create panels manually.
-- Chat is for questions, discussion, brainstorming, explanations, advice, and creative work.
+- Chat is for questions, discussion, explanations, advice, and creative work. Structured brainstorming can become cards when the user asks for a starting draft.
 - Project cards are for genuinely structured content: notes, checklists, tasks, comparisons, and images.
-- The model outputs panel tags; the client parser/renderer (`parseTags`, card renderers in `index.html`) remains the only path that creates cards.
+- The model writes normal Markdown. The client extractor (`extractPanelsFromMarkdown`, card renderers in `index.html`) turns headings, tables, and lists into cards; optional panel tags remain a precise override through `parseTags`. Keep the system prompt, extractor, and parser in sync.
 - Projects are tabs in a persistent project bar. Tabs switch projects, rename on double-click or F2, and expose save, export, import, and delete through project actions. New and imported projects are additive. The last project cannot be deleted.
 - Supported panel tags: `<note>`, `<checklist>`, `<tasks>`, `<table>`, `<image>`. Keep the system prompt and parser in sync.
+- Assistant Markdown renders in chat through the safe in-house renderer. Build DOM with `textContent`; never inject model HTML.
 - A project’s workspace is a recursive split-pane tree. Leaves are panes; cards inside a pane are tabs. One card is visible per pane at a time. The internal layout state keeps `workspace` naming; user-facing copy says “project.”
 - Cards must remain inline-editable, collapsible, expandable, deletable, animated, and movable between panes. Presets, docking, maximizing, and edge drops must never drop a card.
 - All structural layout actions must be undoable and autosaved. Drag-and-drop must have keyboard parity through the Move dialog.
@@ -81,6 +83,10 @@ Use semver-style versions:
 - Render panes and tabs from that state. Reuse existing card DOM nodes when re-rendering so typed content survives structural changes.
 - Keep layout operations lossless: collect all referenced cards (including docked panes) before applying presets; verify the card set is unchanged.
 - Use one pointer-drag implementation for tabs with five drop zones: left, right, top, bottom, and center. Show a preview in the target pane. Center adds a tab; edges split the target pane.
+- When the workspace has no referenced cards, deal new cards into an appropriate layout: Focus for one, Duo for two, Studio for three, Quad for four or more. Deal round-robin, activate the pane that received the final card, and replace stale empty panes.
+- When multiple visible panes already exist, distribute multiple new cards round-robin across them and activate the pane that received the final card. Do not create extra panes solely for chat-created cards.
+- Dropping a tab in the workspace background outside all panes previews the nearest outer edge and creates a pane spanning the full width (top/bottom) or full height (left/right). The source pane is pruned if it becomes empty.
+- While dragging a tab, show a bottom-center Minimize target and a lower-right Delete target. Dropping on Minimize uses the normal tray minimization path; dropping on Delete runs the shred animation and then the normal delete path, preserving undo. Keep both actions available from the card menu for keyboard users.
 - Keep the Move dialog as the keyboard equivalent of drag-and-drop. It must remain fully keyboard operable.
 - Divider and junction drags update ratios live without rebuilding card DOM. Clamp ratios against a minimum pane size.
 - A unified junction handle is used when both children of a split are perpendicular splits with matching ratios. It adjusts the shared crossing.
@@ -102,6 +108,13 @@ Use semver-style versions:
 - Do not show raw panel markup in chat; parse it before rendering.
 - Do not use stored canned responses as a silent fallback for a failed LLM call. Surface the error and offer connection settings.
 - Keep conversation history in memory and bounded; do not add server-side memory or a database without a new decision.
+- For broad or suggested prompts, the system prompt must request a complete, specific answer rather than a thin first draft. Do not make the first reply a clarifying question when a useful response is possible, and do not artificially shorten the chat.
+- Chat attachments are client-side only. Images become `image_url` content parts with data URLs; text-based files become labeled text context. Keep limits and supported types in sync between UI, request building, README, and decisions.
+- Structured requests such as flight searches, itineraries, comparisons, tables, and plans must create cards even without “add to workspace.” Keep the prompt examples in sync, and preserve the bounded client-side recovery fallback for responses that ignore the rule. Recovery must not turn ordinary conversation, creative writing, or chat-only answers into cards.
+- Render Markdown safely in chat; never show raw `###`/`**` markers as plain text and never inject model HTML.
+- Markdown block extraction and optional tags both drive workspace creation. A future streaming implementation must hide tag syntax and preserve reliable extraction.
+- Newly generated cards use the fresh-card animation path. Every card created by a chat response gets its own staggered landing pulse, not only the active card. Do not apply the sequence to imports, undo/redo, reloads, or workspace switches, and keep the global reduced-motion rule effective.
+- The source-to-workspace flight is pointer-transparent, waits for the empty-state hero to collapse before measuring its origin, and starts from the assistant avatar. It runs only when the target tab is visible and is skipped for reduced motion. A transient “Crafting N cards” status and per-tab landing pulses make the sequence legible. Do not block card creation or layout rendering on the animation.
 - Prefer non-streaming responses while tags drive project creation. A future streaming implementation must hide tag syntax and preserve reliable parsing.
 
 ## Security invariants
@@ -113,10 +126,12 @@ Use semver-style versions:
   - optional encrypted `localStorage` vault using AES-GCM 256, PBKDF2-SHA256 (310,000 iterations), random salt/IV.
 - Never store the passphrase or a plaintext key in persistent storage.
 - Project content is autosaved locally in IndexedDB and included in exported `.jory` files; it is not encrypted. Chat history stays in memory. Do not put secrets in project cards.
+- Attachments are session-only. Never write image data URLs or text-file contents to IndexedDB or `.jory`, and never log them. They may be sent only to OpenRouter as part of the current request.
+- Attachment limits: 4 per message; 8 MB per image and 12 MB total images; 1 MB and 16,000 characters per text file; 24,000 characters of text files per message; at most four images are included across trimmed history. Reject SVG and unsupported types.
 - The docked Chat card is transient and must be excluded from project autosave and export.
 - Treat imported `.jory` content as untrusted: validate its shape, remap IDs, and render values with `textContent`.
 - Keep the CSP restrictive: connections only to OpenRouter, no third-party scripts, no external assets.
-- Render untrusted content with `textContent`; do not introduce HTML injection. Image URLs must be HTTP(S).
+- Render untrusted content with `textContent`; do not introduce HTML injection. Markdown links must be HTTP(S); Markdown images must be HTTP(S) or base64 image data URLs.
 - The connect sheet must keep the key masked by default and clear the input after saving or closing.
 - Accept and document the residual client-side BYOK risk: compromised same-origin JavaScript can access the key. CSP and no-third-party-code reduce, but do not eliminate, this risk.
 
@@ -127,6 +142,14 @@ Use semver-style versions:
   - run `node --check` on the extracted JavaScript.
 - Confirm `DECISIONS.md`, `CHANGELOG.md`, and `VERSION` agree with the current implementation.
 - If a real browser is available, smoke-test: connect sheet, key save/unlock/forget, first-message pending flow, a chat-only prompt, a structured prompt that creates cards, and an API failure.
+- For chat input, test picker, paste, and drag/drop attachments; image and text-file previews; removal; size/type/count rejection; attachment-only sends; the pending connect flow with attachments; user-message thumbnails and file chips; and the exact `text` plus `image_url` request parts against a mocked OpenRouter endpoint.
+- For card crafting, verify freshly generated tabs and the active card receive the crafting classes and that imports, reloads, and workspace switches do not animate.
+- For structured routing, test a rich Markdown trip response and confirm multiple note/table/checklist cards are extracted while the full Markdown answer remains in chat. Test a Markdown table, a general list, a packing list, a tagged response, and a creative response. Confirm raw HTML stays inert and the jump count matches.
+- For card flight, confirm ghosts lift from the assistant avatar after the hero collapses, fly to the target tabs, and are removed afterward; confirm the flight is skipped when the target is offscreen and with reduced motion.
+- For card dealing, confirm empty-workspace responses create the expected Focus/Duo/Studio/Quad arrangement and that occupied workspaces distribute new cards across existing panes without adding panes.
+- For drag destinations, confirm outer-edge drops create full-axis panes, tray drops minimize, trash drops shred and delete with Undo, drop targets disappear after drop/cancel, and reduced motion skips the shred animation.
+- Confirm every card created by a response receives a landing pulse on its tab, including cards whose ghost flight is skipped on mobile, and that reduced motion disables the pulse.
+- Confirm the “Crafting N cards” status appears with the real count, does not shift header controls, and fades after the sequence.
 - For layout work, also test: drag with all five zones, keyboard Move, each preset, divider drag/keyboard/double-click, junction drag/keyboard/double-click, tab activation/maximize, pane minimize/restore, undo/redo, autosave reload, and `.jory` export/import at desktop and mobile widths.
 - Also test the chat/project divider (drag/keyboard/double-click), chat dock/undock and its transient persistence behavior, per-card minimize to the tray and restore, migration of legacy collapsed cards, mobile docked chat, and the full-width/contained project toggle including reload persistence.
 - Test the adaptive shell: an empty project uses the dominant chat split, adding a card moves chat to roughly one-third, removing the last card restores the start split, and switching between empty and populated projects updates the split.

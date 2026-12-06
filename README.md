@@ -2,7 +2,7 @@
 
 Jory is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual project cards.
 
-**Current version:** `0.9.2`
+**Current version:** `0.11.0`
 
 ## Run
 
@@ -19,10 +19,17 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 ## Current capabilities
 
 - Conversation-first chat with a simulated thinking state and OpenRouter Chat Completions.
-- Automatic project cards from model tags: note, checklist, tasks, table, and image.
+- Multimodal input: attach images and text-based files by picker, paste, or drag-and-drop. Images are sent as OpenRouter `image_url` content parts; text files are inlined as context.
+- Automatic project cards from model tags and Markdown: note, checklist, tasks, table, and image.
+- Rich, standard Markdown answers in chat, including headings, paragraphs, emphasis, lists, tables, blockquotes, links, images, and fenced code.
+- Automatic extraction of Markdown sections into up to 12 project cards: headings and prose become notes, tables become table cards, action/packing lists become checklists, and general lists become notes with bullets. Panel tags remain an optional precise override.
+- Broad and suggested prompts lead with a complete answer rather than a thin first draft or a clarifying question.
 - Multiple projects as tabs, with new project, rename, save, delete, and switch actions.
 - Recursive split-pane project layout with cards as pane tabs.
 - Five-zone drag-and-drop plus a keyboard Move to… dialog.
+- First-response card dealing into Focus, Duo, Studio, or Quad based on card count; later responses distribute across existing panes.
+- Full-axis outer-edge drop previews and panes.
+- Drag-to-tray minimization and drag-to-trash deletion with a shred animation and undo.
 - Focus, Duo, Studio, Quad, and Columns presets.
 - Divider and junction controls with keyboard, pointer, and double-click support.
 - Pane tabs, maximize/restore, pane minimize to dock chips, and per-card minimize to a bottom card tray.
@@ -50,6 +57,8 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 - API keys are never committed or logged. Storage is memory by default, optional tab-scoped session storage, or an optional AES-GCM encrypted device vault with a passphrase.
 - Requests go directly from the browser to OpenRouter. There is no Jory server.
 - Chat and chat docking are session-only.
+- Attachments are session-only. Images and text excerpts are sent only to OpenRouter with the request; they are not written to IndexedDB, included in `.jory`, or logged.
+- Attachment limits: 4 per message; 8 MB per image and 12 MB total images; 1 MB, 16,000 characters per text file, and 24,000 characters of text files per message. SVG and unsupported types are rejected.
 - Each project autosaves locally in the `jory-projects` IndexedDB database. The active project ID is also local. Project content is included in `.jory` exports and is not encrypted; do not put secrets in cards.
 - The legacy `jory-workspace` database is read once for migration and left intact. New writes go only to `jory-projects`.
 - Exports use the `jory.project` format version 2. Legacy Jory `jory.workspace` version 1 files remain importable.
@@ -70,11 +79,11 @@ Every iteration must update the decision log, changelog, and version.
 
 ## Branch map
 
-- `feature/Projects` — current project-work branch. Contains the project tabs, project library, rename/save/delete, and `.jory` project import/export work.
-- `feature/layout` — layout checkpoint, and the base for the project work.
-- `feature/Chat` — parked on the layout checkpoint. No feature work yet.
+- `main` — integrated line: layout checkpoint, multimodal chat with crafted-card animation, and the tabbed project library.
+- `feature/Projects` — project tabs, project library, `.jory` import/export, welcome-first start screen, motion polish, and drag-down targets. Merged into `main`.
+- `feature/Chat` — multimodal chat attachments and crafted-card animation. Merged into `main`.
+- `feature/layout` — layout checkpoint with the layout, shell, chat docking, card tray, and handoff documentation.
 - `features/Global` — parked on the layout checkpoint. No feature work yet.
-- `main` — pre-layout checkpoint.
 
 ## Known limitations
 
@@ -86,15 +95,26 @@ Every iteration must update the decision log, changelog, and version.
 - Undo is layout-scoped, not text-edit-scoped, and resets when switching projects.
 - Minimized cards restore to the active pane rather than their original pane.
 - Tabs cannot be reordered inside a pane.
+- A drop between pane borders chooses the nearest outer edge rather than inserting at the exact gap position.
+- The tray and trash drop targets are pointer interactions; keyboard users use the card menu for minimize/delete and the Move dialog for placement.
+- The shred animation delays deletion briefly; reduced motion deletes immediately.
 - Chat docking is not persisted; reload returns chat to the side.
 - Project content is local and unencrypted.
-- The live OpenRouter path is not exercised by automated tests.
+- Attachments are not persisted across reloads and are not project content.
+- Image input requires a vision-capable OpenRouter model; otherwise the request fails with an API error.
+- Audio, video, and PDF attachments are not supported.
+- Large image payloads increase request size and latency.
+- Card extraction is heuristic. It uses headings, tables, and lists, may split or merge sections differently than expected, and maps general lists to note cards rather than a separate list type.
+- Extraction is capped at 12 cards.
+- The live OpenRouter path is not exercised by automated tests; a mocked response verifies the request payload, parsing, and animation paths.
 
 ## Verification
 
 - Extract the inline script and run `node --check`.
-- Headless Chromium has covered project creation, rename and duplicate-name handling, tab switching, project-specific content, autosave and reload, active-project restore, project-menu save, `.jory` export, modern import, legacy `jory.workspace` import, deletion, and the last-project guard at desktop width.
-- Headless Chromium has also covered the Welcome heading, the dominant empty-project split, the one-third project-work split, the startup-prompt card fallback against a mocked chat-only reply, and the absence of fallback cards for ordinary chat prompts.
-- Headless Chromium sampled the animated split in both directions, the empty-state crossfade, card/tab lift cleanup, the reverse transition after removing the last card, and reduced-motion behavior.
-- Headless Chromium covered the drag-down Minimize and Delete targets, tray restore, shred cleanup, target hiding, and the existing edge and center pane drops.
-- Use a real browser and a valid OpenRouter key for final live API smoke testing.
+- Headless Chromium has covered desktop and mobile layout flows, project creation/rename/switch/delete, autosave and reload, chat docking, card minimization/tray behavior, undo/redo, and `.jory` round trips.
+- Headless Chromium with a mocked OpenRouter endpoint has covered image and text-file attachments, `text` plus `image_url` content parts, attachment-only pending sends after connecting, previews and removal, user-message thumbnails/file chips, and the fresh-card crafting classes.
+- Headless Chromium has covered Focus/Duo/Studio/Quad dealing, later cards distributing across existing panes, drag-to-tray minimization, drag-to-trash shredding with Undo, and full-axis edge-pane drops.
+- Headless Chromium has covered rich Markdown responses producing note/table/checklist cards while rendering the full answer in chat, chat-only and poem responses not producing fallback cards, tagged responses, inert raw HTML, code fences, source-to-workspace flight ghosts, and landing pulses on every tab.
+- Headless Chromium has covered the Welcome heading, the dominant empty-project split, the one-third project-work split, the starter-prompt card fallback, the animated split in both directions, the empty-state crossfade, and reduced-motion behavior.
+- Headless Chromium covered the drag-down Minimize and Delete targets, target hiding, and the existing edge and center pane drops.
+- Use a real browser and a valid OpenRouter key for final live API and vision smoke testing.

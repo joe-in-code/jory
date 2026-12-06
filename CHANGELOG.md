@@ -9,13 +9,222 @@ Jory uses semver-style versioning for a single-file prototype:
 
 The newest entry appears first. Every iteration must add a dated entry and update `VERSION`. Version numbers 0.1.0 through 0.2.0 were assigned retroactively when the log was introduced; the work itself happened in the same build session on 2026-12-05.
 
-**Current version:** `0.9.2`
+The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
+
+**Current version:** `0.11.0`
+
+---
+
+## 0.11.0 - 2026-12-06 - Integrate projects with the chat line
+
+**Type:** Minor
+
+### Added
+- Integrated `feature/Projects` into `main`: project tabs and the local project library now coexist with multimodal chat attachments, Markdown extraction, crafted-card animation, and card dealing.
+- The integrated app combines the welcome-first start split, starter-prompt card fallback, start-to-project motion, and drag-down Minimize/Delete targets with the chat line's Focus/Duo/Studio/Quad dealing, outer-edge drops, and "Crafting N cards" sequence.
+
+### Changed
+- Project-line decisions that reused IDs D-048 through D-056 were renumbered to D-062 through D-070; the chat line keeps D-048 through D-061.
+- The changelog keeps parallel-line entries below 0.11.0 with a line label because the two lines independently used some of the same version numbers.
+
+### Verified
+- `node --check` passes on the merged inline script.
+- Headless Chromium exercised the merged runtime with mocked completions: project tabs, the Welcome start split, starter-prompt fallback, four-card Quad dealing, the crafting status, drag-to-tray/minimize and drag-to-trash/delete targets, and switching between empty and populated projects, with no console errors.
+
+**Decisions:** D-071.
+
+---
+
+## 0.10.0 - 2026-12-06 - Deal cards into panes and drag to tray or trash
+
+**Type:** Minor on the `feature/Chat` line
+
+### Added
+- New cards now deal into an appropriate multi-pane arrangement when the workspace is empty: Focus for one card, Duo for two, Studio for three, and Quad for four or more.
+- Cards are dealt round-robin across the new panes so each pane becomes visible with its own card.
+- When the workspace already has multiple visible panes, new cards distribute round-robin across those panes instead of all landing in one pane.
+- Dragging a card outside the pane boundaries shows a full-axis drop preview and creates a new pane spanning the full top, bottom, left, or right axis of the layout.
+- Dragging a card to the bottom-center Minimize target places it in the card tray.
+- Dragging a card to the lower-right Delete target removes it with a shred animation, keeping the existing delete Undo snapshot.
+- Drag-only Drop targets fade in while a tab is being dragged and disappear after the drop or cancel.
+
+### Changed
+- The empty-workspace card creation path replaces the single active pane with the dealt preset tree before rendering.
+- The existing source-to-workspace card flight now targets tabs across the newly created panes.
+- Outer drops choose the nearest layout edge when dropped in the workspace background or between pane borders; the resulting pane spans the full axis rather than splitting one local pane.
+
+### Verification
+- A mocked four-card response produced four Quad panes with one card each.
+- A mocked three-card response produced the Studio main pane plus its right-hand stack.
+- A second two-card response distributed into two existing panes without adding panes.
+- Dragging a tab to the tray target minimized it and showed the tray chip.
+- Dragging a tab to the trash target showed the shredding ghost, removed the card after the animation, and offered Undo.
+- Dropping a tab in the layout gap showed the full-axis preview and created a full-width top pane.
+- `node --check` passes; no console errors were observed.
+
+### Known limitations
+- A drop between borders chooses the nearest outer edge; it does not insert a pane at the exact gap position.
+- The tray and trash drop targets are pointer interactions. Keyboard users continue to use the card menu for minimize and delete and the Move dialog for placement.
+- The shred animation is decorative; the card record is removed only after the animation completes, and reduced motion deletes immediately.
+
+**Decisions:** D-058 through D-061.
+
+---
+
+## 0.9.2 - 2026-12-05 - Make the card crafting sequence legible
+
+**Type:** Patch on the `feature/Chat` line
+
+### Changed
+- Lengthened the source-to-workspace flight from 620ms to 820ms, enlarged the ghost card, and raised its travel arc so the motion is easier to see.
+- Delays measurement of the flight origin until the hero collapse and assistant-message layout settle, so the ghost lifts from the message's actual position instead of the old empty-state position.
+- Anchors the lift to the assistant avatar and pulses the assistant's “cards added” link as the origin; the flight is skipped only when the target tab is not visible, not solely because of viewport width.
+- Slowed the active-card materialization and accent sweep, and extended the landing-pulse hold.
+- Added a temporary “Crafting N cards” status pill in the workspace header. It appears when a response starts placing cards, uses the actual card count, and fades out after the sequence.
+- The status pill is absolutely positioned in the header, so showing it does not shift the undo/redo/layout controls.
+- The fresh-card/status timers now scale with the number of cards instead of assuming a short response.
+
+### Verified
+- A three-card response showed the status pill, a card-sized ghost lifting from the assistant avatar, two more ghosts staged behind it, three crafting tabs, and landing pulses across all three tabs; the status disappeared after the sequence.
+- The delayed origin measurement was checked after the hero collapsed, so the ghost started at the assistant message's settled position rather than the old empty-state position.
+- A six-card response produced six ghost flights, six crafting tabs, and landing pulses across all six tabs.
+- Mobile still skips the ghost flight but shows the status and per-tab landing pulses.
+- Reduced motion disables the flight and pulses; the sequence remains informational only.
+- `node --check` passes and no console errors were observed.
+
+**Decisions:** D-057.
+
+---
+
+## 0.9.1 - 2026-12-05 - Every created card lands visibly
+
+**Type:** Patch on the `feature/Chat` line
+
+### Added
+- A staggered landing pulse on every card tab created by a chat response, not only the active card.
+- The pulse runs on desktop and mobile, including when the longer source-to-workspace ghost flight is skipped.
+
+### Changed
+- The existing crafted-card entrance and source-to-workspace flight now coordinate with the per-tab landing pulse so a multi-card response reads as a sequence of crafts and placements.
+- The pulse is a short accent wash and border glow; it does not move or resize the tab row.
+
+### Verified
+- A mocked six-card response produced six ghost flights, six crafting tabs, and landing pulses across all six tabs in sequence.
+- `node --check` passes.
+- Reduced motion remains respected by the global animation rule and by the flight/pulse guards.
+
+**Decisions:** D-056.
+
+---
+
+## 0.9.0 - 2026-12-05 - Rich Markdown answers and multi-card extraction
+
+**Type:** Minor on the `feature/Chat` line
+
+### Changed
+- Removed the restrictive response shaping that limited chat length and encouraged a thin first draft. The assistant is now asked for the complete, specific answer a high-quality assistant would normally give.
+- Markdown is now the primary response format in chat. Headings, paragraphs, bold labels, bullet and numbered lists, tables, task lists, links, images, and fenced code render in the conversation.
+- Panel tags are optional. When used, the tag content is also shown in chat and the tag still produces its card.
+- The client now extracts cards from ordinary Markdown as well as tags: headings and paragraphs become note cards, Markdown tables become table cards, action or packing lists become checklists, and general lists become note cards with bullets.
+- Extraction is capped at 12 cards and still uses the source-to-workspace flight and crafted-card entrance.
+- Creative writing prompts are excluded from structural extraction.
+
+### Fixed
+- A broad trip request no longer collapses to a single flight table or a short summary when the model returns a full answer.
+- Raw Markdown heading and emphasis markers are no longer shown as plain text in the conversation.
+- Code fences are preserved for rendering instead of being stripped from every response.
+
+### Security and privacy
+- The Markdown renderer builds DOM nodes and uses text nodes; raw HTML from the model is displayed as text and does not execute.
+- Links accept only HTTP(S). Images accept HTTP(S) or base64 PNG/JPEG/WebP/GIF data URLs.
+- No new network destinations, storage, or third-party code were added.
+
+### Verified
+- `node --check` passes.
+- A mocked rich NYC trip response rendered headings, lists, and two tables in chat and produced ten cards: note, table, and checklist cards across flights, lodging, neighborhoods, a day-by-day itinerary, budget, packing, and practical tips.
+- A Markdown comparison table produced a table card; a packing list produced a checklist card.
+- Ordinary chat and poem responses did not create fallback cards.
+- Raw `<script>` and event-handler Markdown content rendered as text and did not execute.
+- Tagged responses still created cards and showed their content in chat.
+- The live OpenRouter model path was not exercised.
+
+**Decisions:** D-053 through D-055.
+
+---
+
+## 0.8.1 - 2026-12-05 - Reliable card capture and card flight
+
+**Type:** Patch on the `feature/Chat` line
+
+### Fixed
+- Structured requests such as flight searches no longer stay in chat just because the model omitted panel tags.
+- If the model returns structured Markdown without tags and the user asked for a plan, comparison, itinerary, travel option, table, or similar, the client recovers a note or table card automatically.
+- Markdown headings and bold labels are stripped from chat display, so raw `###` and `**` markers no longer leak into the conversation.
+- The flight/note fallback preserves the useful structure in the card and keeps the chat reply to a short lead-in.
+
+### Added
+- A short source-to-destination flight animation: newly generated cards lift out of the assistant message, arc across the shell, and settle into the target workspace tab.
+- The flight sequence is staggered for multiple cards, uses the card type icon and title, and is skipped on narrow screens or when reduced motion is preferred.
+
+### Changed
+- The system prompt now states that travel searches, itineraries, comparisons, plans, and tables always create cards, even when the user does not say "add to workspace."
+- Added explicit flight and trip routing examples to the system prompt.
+
+### Verified
+- `node --check` passes.
+- Headless Chromium with a mocked endpoint confirmed that a Markdown-only flight response creates a `Flight Options` note card, cleans the chat text, and shows the added-card jump link.
+- A Markdown comparison table creates a table card with headers and rows.
+- A chat-only cooking response does not create a fallback card.
+- Card flight ghosts appear during placement and are removed afterward.
+
+**Decisions:** D-051, D-052.
+
+---
+
+## 0.8.0 — 2026-12-05 — Multimodal chat input and crafted cards
+
+**Type:** Minor on the `feature/Chat` line
+
+### Added
+- Attachment input in the composer for images and text-based files, with previews and per-attachment remove controls.
+- Click-to-attach, paste-image, and drag-and-drop attachment flows.
+- Client-side limits: up to 4 attachments, 8 MB per image and 12 MB total images, 1 MB per text file, 16,000 characters per text file, and 24,000 characters of text files per message.
+- Images are sent to OpenRouter as `image_url` content parts using client-side data URLs. Text files are inlined as labeled text context.
+- User messages render image thumbnails and compact file chips.
+- A draft-first rule for broad or suggested prompts: create general cards first, then ask at most one refinement question.
+- A subtle crafted-card sequence for newly generated cards: staggered tabs, a materializing active card, a soft accent sweep, and a brief pane glow.
+- Pending prompts and attachments survive opening the connect sheet and send after a key is saved or the vault is unlocked.
+
+### Changed
+- The system prompt now explicitly treats switch suggestions and short broad requests as requests for a complete first draft rather than a clarifying question.
+- Image history is bounded to the four most recent images across the trimmed conversation; text attachments remain bounded by character limits.
+
+### Security and privacy
+- Attachments are session-only. They are not written to IndexedDB, not included in `.jory` exports, and not sent anywhere except OpenRouter with the request.
+- SVG images and unsupported file types are rejected. File names and rendered values use `textContent`; the CSP is unchanged.
+- File content and images are treated as untrusted model input. The encrypted BYOK and no-third-party-code posture is unchanged.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium with a mocked OpenRouter endpoint confirmed that an image and text file produce `text` plus `image_url` content parts, that attachment previews clear after sending, that attachment-only pending messages send after connecting, that the user message shows thumbnails and file chips, and that newly added cards receive the crafting classes.
+- The live OpenRouter vision path was not exercised.
+
+### Known limitations
+- The selected model must support image input. Non-vision models will return an API error.
+- Audio, video, and PDF inputs are not supported.
+- Attachments are not persisted across reloads and are not project content.
+- Large image payloads increase request size and latency.
+- Multi-model routing remains a later feature.
+
+**Decisions:** D-048 through D-050.
+
+---
 
 ---
 
 ## 0.9.2 — 2026-12-06 — Restored drag-down minimize and delete targets
 
-**Type:** Patch
+**Type:** Patch on the `feature/Projects` line
 
 ### Added
 - Pane-tab drag now reveals a centered Minimize target and a right-aligned Delete target at the bottom of the project pane, offset above the card tray.
@@ -27,13 +236,13 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 - Headless Chromium covered target visibility during drag, active-state highlighting, drag-to-minimize and tray restore, drag-to-delete with shred cleanup and toast, target hiding after drop, and the existing right-edge split and center-tab drops.
 - Headless Chromium with `prefers-reduced-motion: reduce` deleted immediately without shred travel or a leftover ghost.
 
-**Decisions:** D-056.
+**Decisions:** D-070.
 
 ---
 
 ## 0.9.1 — 2026-12-06 — Smoother start-to-project transition and card lift
 
-**Type:** Patch
+**Type:** Patch on the `feature/Projects` line
 
 ### Changed
 - The chat/project split now animates between the 68% start mode and the one-third content mode instead of snapping. Divider drags stay immediate, and the initial project load skips the animation.
@@ -49,13 +258,13 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 - Headless Chromium sampled the split animating across roughly 580ms in both directions, the empty state fading before hiding, `cardLift` and `tabLift` running and cleaning up, the reverse transition after deleting the last card, and project switching without an intermediate bounce.
 - Headless Chromium with `prefers-reduced-motion: reduce` confirmed the empty state hides immediately, the card lift does not run, and the split transition duration collapses to near zero.
 
-**Decisions:** D-055.
+**Decisions:** D-069.
 
 ---
 
 ## 0.9.0 — 2026-12-06 — Welcome-first start screen and guaranteed starter cards
 
-**Type:** Minor
+**Type:** Minor on the `feature/Projects` line
 
 ### Added
 - Content-aware shell split: the chat pane takes the majority (default 68%) while the active project is empty, then settles to about one-third once the project has cards, and returns to the start split when the last card is removed.
@@ -77,13 +286,13 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 - The split change is desktop-only; the stacked mobile layout still ignores the ratio.
 - The live OpenRouter path is not exercised by automated tests; the starter fallback was verified with a mocked completion.
 
-**Decisions:** D-052 through D-054.
+**Decisions:** D-066 through D-068.
 
 ---
 
 ## 0.8.0 — 2026-12-05 — Projects with tabs and a project library
 
-**Type:** Minor with a storage and file-format change in the 0.x prototype
+**Type:** Minor on the `feature/Projects` line with a storage and file-format change in the 0.x prototype
 
 ### Added
 - Project tabs in the workspace header: one tab per project, with click-to-switch, double-click or F2 rename, and a close control.
@@ -120,7 +329,9 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 - Project deletion is confirmed through a short-lived toast action rather than a modal.
 - If IndexedDB is unavailable, the initial project works in memory but creating additional projects may fail.
 
-**Decisions:** D-048 through D-051.
+**Decisions:** D-062 through D-065.
+
+---
 
 ---
 

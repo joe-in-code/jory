@@ -259,6 +259,82 @@
     white-space: pre-wrap;
     word-break: break-word;
   }
+  .msg-attachments { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+  .msg-attachment-image {
+    display: block;
+    max-width: 190px;
+    max-height: 150px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    object-fit: cover;
+  }
+  .msg-attachment-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 230px;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(255,255,255,.03);
+    color: var(--text-2);
+    font-size: 11.5px;
+  }
+  .msg-attachment-file svg { width: 12px; height: 12px; flex: 0 0 12px; color: var(--accent); }
+  .msg-attachment-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg-text.is-markdown { white-space: normal; }
+  .msg-text.is-markdown > :first-child { margin-top: 0; }
+  .msg-text.is-markdown > :last-child { margin-bottom: 0; }
+  .msg-text.is-markdown p { margin: 0 0 10px; }
+  .msg-text.is-markdown h2,
+  .msg-text.is-markdown h3,
+  .msg-text.is-markdown h4 {
+    margin: 16px 0 6px;
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -.01em;
+  }
+  .msg-text.is-markdown h2 { font-size: 15.5px; }
+  .msg-text.is-markdown h3 { font-size: 14.5px; }
+  .msg-text.is-markdown h4 { font-size: 13.5px; color: var(--text-2); }
+  .msg-text.is-markdown ul,
+  .msg-text.is-markdown ol { margin: 6px 0 11px; padding-left: 20px; }
+  .msg-text.is-markdown li { margin: 3px 0; }
+  .msg-text.is-markdown li::marker { color: var(--text-3); }
+  .msg-text.is-markdown strong { color: #f1ece5; font-weight: 620; }
+  .msg-text.is-markdown a { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 2px; }
+  .msg-text.is-markdown code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.06);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .msg-text.is-markdown pre.md-code {
+    margin: 9px 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(0,0,0,.28);
+    overflow-x: auto;
+  }
+  .msg-text.is-markdown pre.md-code code { padding: 0; background: none; font-size: 12px; line-height: 1.6; }
+  .msg-text.is-markdown blockquote {
+    margin: 8px 0 12px;
+    padding: 2px 0 2px 11px;
+    border-left: 2px solid rgba(229,196,172,.35);
+    color: var(--text-2);
+  }
+  .msg-text.is-markdown hr { margin: 14px 0; border: 0; border-top: 1px solid var(--line); }
+  .msg-text.is-markdown img { max-width: 100%; border-radius: 10px; margin: 6px 0; border: 1px solid var(--line); }
+  .msg-text.is-markdown .md-table-wrap { margin: 8px 0 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+  .msg-text.is-markdown table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .msg-text.is-markdown th,
+  .msg-text.is-markdown td { padding: 6px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .msg-text.is-markdown th { color: var(--text-2); font-weight: 600; background: rgba(255,255,255,.025); }
+  .msg-text.is-markdown tr:last-child td { border-bottom: 0; }
+  .md-check { margin-right: 5px; color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; }
   .msg-jump {
     margin-top: 11px;
     display: inline-flex;
@@ -276,6 +352,22 @@
   }
   .msg-jump:hover { opacity: 1; }
   .msg-jump svg { width: 12px; height: 12px; }
+  .msg-jump.is-sending { opacity: 1; color: var(--accent); }
+  .msg-jump.is-sending::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(229,196,172,.8);
+    animation: craftPulse 1.1s ease-in-out infinite;
+  }
+  .msg-jump.is-sending svg { animation: msgJumpArrow .9s var(--ease) both; }
+  @keyframes msgJumpArrow {
+    0% { transform: translateX(0); opacity: .55; }
+    45% { transform: translateX(5px); opacity: 1; }
+    100% { transform: translateX(0); opacity: .75; }
+  }
 
   .typing-dots { display: inline-flex; align-items: center; gap: 4px; height: 27px; }
   .typing-dots span {
@@ -296,7 +388,106 @@
     z-index: 3;
   }
   .composer-inner { max-width: 640px; margin: 0 auto; }
+  .composer-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 0 4px 9px;
+  }
+  .composer-attachments[hidden] { display: none !important; }
+  .attachment-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 230px;
+    padding: 5px 7px 5px 5px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: rgba(255,255,255,.025);
+    animation: chipIn .24s var(--ease) both;
+  }
+  .attachment-thumb {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: rgba(0,0,0,.3);
+  }
+  .attachment-file-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background: rgba(229,196,172,.08);
+  }
+  .attachment-file-icon svg { width: 15px; height: 15px; }
+  .attachment-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .attachment-name {
+    max-width: 128px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11.5px;
+    color: var(--text-2);
+  }
+  .attachment-meta { font-size: 9.5px; letter-spacing: .02em; color: var(--text-3); }
+  .attachment-chip .attachment-remove {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color .18s var(--ease), background .18s var(--ease);
+  }
+  .attachment-chip .attachment-remove:hover { color: var(--text); background: rgba(255,255,255,.06); }
+  .attachment-chip .attachment-remove svg { width: 10px; height: 10px; }
+  .attach {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    margin-bottom: 4px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color .18s var(--ease), background .18s var(--ease), opacity .18s var(--ease);
+  }
+  .attach:hover:not(:disabled) { color: var(--text-2); background: rgba(255,255,255,.05); }
+  .attach:disabled { opacity: .35; cursor: default; }
+  .attach svg { width: 16px; height: 16px; }
+  .composer-area.is-dragover .composer {
+    border-color: rgba(229,196,172,.5);
+    box-shadow: 0 0 0 4px rgba(229,196,172,.07), 0 22px 55px -34px #000;
+  }
+  .composer-area.is-dragover .composer::after {
+    content: "Drop to attach";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    background: rgba(10,10,12,.7);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
   .composer {
+    position: relative;
     display: flex;
     align-items: flex-end;
     gap: 10px;
@@ -381,6 +572,40 @@
     color: var(--text-3);
   }
   .ws-meta svg { width: 11px; height: 11px; color: var(--accent); opacity: .55; }
+  .craft-status {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border: 1px solid rgba(229,196,172,.16);
+    border-radius: 999px;
+    color: var(--accent);
+    background: rgba(10,10,12,.78);
+    backdrop-filter: blur(8px);
+    font-size: 10.5px;
+    letter-spacing: .02em;
+    transform: translateX(-50%);
+    transition: opacity .26s var(--ease), transform .26s var(--ease);
+  }
+  .craft-status[hidden] { display: none !important; }
+  .craft-status.is-leaving { opacity: 0; transform: translate(-50%, -2px); }
+  .craft-dot {
+    width: 5px;
+    height: 5px;
+    flex: 0 0 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(229,196,172,.7);
+    animation: craftPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes craftPulse {
+    0%, 100% { opacity: .45; transform: scale(.85); }
+    50% { opacity: 1; transform: scale(1); }
+  }
 
   .project-bar {
     position: relative;
@@ -1668,9 +1893,15 @@
     user-select: none;
     touch-action: none;
     flex: 0 0 auto;
-    transition: color .16s, background .16s, border-color .16s, opacity .16s;
+    transition: color .16s, background .16s, border-color .16s, box-shadow .3s var(--ease), opacity .16s;
   }
   .pane-tab:hover { color: var(--text-2); background: rgba(255,255,255,.04); }
+  .pane-tab.is-landed {
+    color: var(--text);
+    background: rgba(229,196,172,.11);
+    border-color: rgba(229,196,172,.24);
+    box-shadow: 0 0 0 1px rgba(229,196,172,.08), 0 0 18px -8px rgba(229,196,172,.6);
+  }
   .pane-tab[aria-selected="true"] {
     color: var(--text);
     background: rgba(255,255,255,.065);
@@ -1771,6 +2002,93 @@
     animation-delay: var(--lift-delay, 0ms);
   }
   .pane-card.panel { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .pane-card.is-crafting {
+    position: relative;
+    animation: craftCardIn .7s var(--ease) both;
+    animation-delay: var(--craft-delay, 0ms);
+  }
+  .pane-card.is-crafting::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(115deg, transparent 18%, rgba(229,196,172,.13) 48%, transparent 78%);
+    transform: translateX(-120%);
+    animation: craftSweep 1.25s var(--ease) both;
+    animation-delay: calc(var(--craft-delay, 0ms) + 80ms);
+  }
+  .pane-tab.is-crafting {
+    animation: craftTabIn .55s var(--ease) both;
+    animation-delay: var(--craft-delay, 0ms);
+  }
+  .pane.is-crafting { animation: paneCraft 1.15s var(--ease) both; }
+  @keyframes craftCardIn {
+    0% { opacity: 0; transform: translateY(10px) scale(.99); filter: blur(2.5px); }
+    60% { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes craftTabIn {
+    0% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes craftSweep {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+  }
+  @keyframes paneCraft {
+    0% { box-shadow: inset 0 0 0 1px rgba(229,196,172,0); }
+    32% { box-shadow: inset 0 0 0 1px rgba(229,196,172,.16); }
+    100% { box-shadow: inset 0 0 0 1px rgba(229,196,172,0); }
+  }
+  @keyframes chipIn {
+    0% { opacity: 0; transform: translateY(4px) scale(.98); }
+    100% { opacity: 1; transform: none; }
+  }
+  .card-flight {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 196px;
+    padding: 10px 11px;
+    border: 1px solid rgba(229,196,172,.28);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #26211c, #171614);
+    box-shadow: 0 22px 58px -20px rgba(0,0,0,.94), 0 0 0 1px rgba(229,196,172,.06);
+    color: var(--text-2);
+    font-size: 11.5px;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .card-flight-icon {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background: rgba(229,196,172,.08);
+  }
+  .card-flight-icon svg { width: 13px; height: 13px; }
+  .card-flight-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .card-flight-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-2);
+  }
+  .card-flight-line {
+    height: 4px;
+    width: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,.11), rgba(255,255,255,.035));
+  }
+  .card-flight-line.short { width: 62%; }
   .pane-card .panel-body { padding: 15px 18px 22px; }
   .pane-card .panel-body-wrap { min-height: 100%; }
   .card-collapsed-state {
@@ -1931,6 +2249,21 @@
     border-color: rgba(240,168,160,.55);
     background: rgba(122,40,40,.22);
   }
+  @keyframes dropTargetIn {
+    0% { opacity: 0; transform: translateY(5px) scale(.98); }
+    100% { opacity: 1; transform: none; }
+  }
+  .outer-drop-preview {
+    position: fixed;
+    z-index: 66;
+    pointer-events: none;
+    border: 1px solid rgba(229,196,172,.36);
+    border-radius: 12px;
+    background: rgba(229,196,172,.06);
+    box-shadow: inset 0 0 0 1px rgba(229,196,172,.06);
+    transition: left .12s var(--ease), top .12s var(--ease), width .12s var(--ease), height .12s var(--ease), opacity .12s var(--ease);
+  }
+  .outer-drop-preview[hidden] { display: none !important; }
 
   .layout-placeholder {
     min-height: 0;
@@ -2210,10 +2543,6 @@
     0% { opacity: 0; transform: translateY(4px); }
     100% { opacity: 1; transform: none; }
   }
-  @keyframes dropTargetIn {
-    0% { opacity: 0; transform: translateY(5px) scale(.98); }
-    100% { opacity: 1; transform: none; }
-  }
   @keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes toastIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes toastOut { to { opacity: 0; transform: translateY(6px) scale(.985); } }
@@ -2361,7 +2690,11 @@
 
     <div class="composer-area">
       <div class="composer-inner">
+        <div class="composer-attachments" id="composerAttachments" role="list" aria-label="Attached images and files" hidden></div>
         <form class="composer" id="composer">
+          <button class="attach" id="attachBtn" type="button" aria-label="Attach images or text files" title="Attach images or text files">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 12.5 14 7a3.2 3.2 0 0 1 4.5 4.5l-7 7a5.2 5.2 0 0 1-7.4-7.4l6.8-6.8"/></svg>
+          </button>
           <textarea id="input" rows="1" placeholder="Talk to Jory…" aria-label="Message Jory"></textarea>
           <button class="send" id="send" type="submit" aria-label="Send message" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
@@ -2390,6 +2723,10 @@
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
           <span>Auto-organized</span>
         </div>
+        <span class="craft-status" id="craftStatus" hidden>
+          <span class="craft-dot" aria-hidden="true"></span>
+          <span id="craftStatusText"></span>
+        </span>
         <div class="ws-actions" id="wsActions" hidden>
           <button class="ws-icon-btn" id="undoBtn" type="button" aria-label="Undo layout change" title="Undo layout change" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H4v5"/><path d="M4.5 11.5A8 8 0 1 1 6 18"/></svg>
@@ -2472,6 +2809,7 @@
         </div>
       </div>
       <div class="workspace-layout" id="layoutRoot" role="group" aria-label="Project layout" hidden></div>
+      <div class="outer-drop-preview" id="outerDropPreview" aria-hidden="true" hidden></div>
       <div class="card-tray" id="cardTray" role="toolbar" aria-label="Minimized cards" hidden></div>
       <div class="dock-rail" id="dockRail" role="toolbar" aria-label="Minimized panes" hidden></div>
     </div>
@@ -2490,6 +2828,7 @@
 </div>
 
 <input id="importFile" type="file" accept=".jory,application/json" hidden>
+<input id="attachmentInput" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,.txt,.md,.markdown,.csv,.json,.log,.html,.htm,.css,.js,.mjs,.cjs,.ts,.tsx,.jsx,.xml,.yaml,.yml,.toml,.ini,.py,.rb,.go,.rs,.java,.c,.h,.cpp,.hpp,.cs,.php,.sh,.ps1,.sql,.env" hidden>
 
 <div class="context-menu" id="cardMenu" role="menu" aria-label="Card actions" hidden>
   <button class="menu-item" type="button" data-action="move" role="menuitem">Move to…</button>
@@ -2647,6 +2986,10 @@
     messages: $('#messages'),
     input: $('#input'),
     composer: $('#composer'),
+    composerArea: $('.composer-area'),
+    composerAttachments: $('#composerAttachments'),
+    attachBtn: $('#attachBtn'),
+    attachmentInput: $('#attachmentInput'),
     send: $('#send'),
     layoutRoot: $('#layoutRoot'),
     cardTray: $('#cardTray'),
@@ -2654,6 +2997,7 @@
     dragDropTargets: $('#dragDropTargets'),
     dragTrayTarget: $('#dragTrayTarget'),
     dragTrashTarget: $('#dragTrashTarget'),
+    outerDropPreview: $('#outerDropPreview'),
     empty: $('#emptyState'),
     count: $('#panelCount'),
     workspaceScroll: $('#workspaceScroll'),
@@ -2661,6 +3005,8 @@
     shellDivider: $('#shellDivider'),
     dockChatBtn: $('#dockChatBtn'),
     wsActions: $('#wsActions'),
+    craftStatus: $('#craftStatus'),
+    craftStatusText: $('#craftStatusText'),
     undoBtn: $('#undoBtn'),
     redoBtn: $('#redoBtn'),
     restoreBtn: $('#restoreBtn'),
@@ -2715,17 +3061,27 @@
     sessionModel: 'jory.session.model.v1',
     model: 'jory.model.v1',
     vault: 'jory.vault.v1',
-    maxHistoryChars: 22000
+    maxHistoryChars: 22000,
+    maxHistoryImages: 4
   };
 
   const SYSTEM_PROMPT = `You are Jory, an AI companion that turns thoughts into visual projects.
 
-Voice: calm, perceptive, premium, concise. You are a thinking partner, not an enterprise assistant. Never mention that you are an AI model, never discuss prompts or policies, and never open with filler. Answer the user's actual request directly.
+Voice: calm, perceptive, premium, and genuinely helpful. You are a thinking partner, not an enterprise assistant. Never mention that you are an AI model, never discuss prompts or policies, and never open with filler. Answer the user's actual request directly, with the depth and specificity a high-quality assistant would provide. For broad requests, give a complete, detailed answer with concrete options, tradeoffs, examples, and next steps. Do not artificially shorten useful content.
 
 Conversation vs. structure:
-- Questions, discussion, brainstorming, explanations, advice, creative writing, and casual conversation stay in the chat as plain text.
-- When the user provides or asks for genuinely structured information — notes, plans, checklists, comparisons, task tracking — create visual project panels in the same reply using the exact tags below.
-- Create panels only when they add real value. Do not force structure onto a simple or creative request. Use at most 3 panels per reply.
+- The chat is the full answer. Use normal Markdown in the chat: short headings, paragraphs, bullet or numbered lists, bold labels, tables, and code when useful.
+- The app automatically extracts major headings, tables, and lists from the Markdown into workspace cards. Write the full, useful answer in chat even when the same material appears in a card.
+- Questions, casual discussion, explanations, advice, and open-ended reflection stay in the chat. Creative writing such as poems, stories, lyrics, and songs stays in the chat only.
+- Cards are for genuinely structured, reusable content. Create up to 12 cards when the answer has multiple distinct structures. Do not force a card for a simple or purely conversational reply.
+- If you want a precise card shape, you may optionally wrap a structure in the tags below. The app will use the tag and will also show the content in chat. Ordinary Markdown is preferred.
+- Structured requests such as flight searches, itineraries, comparisons, tables, budgets, packing lists, and plans always create cards, even without "add to workspace".
+- For a short, broad, or opening request — especially the suggested prompts — lead with a confident, complete answer. Make reasonable assumptions and provide specific defaults instead of asking a clarifying question first.
+- For a broad trip or project request, cover the useful categories the user would expect - for a trip, transport, lodging, itinerary, food, budget, and practical tips - rather than stopping at one table.
+- You may end with one useful refinement question, but only after the full answer. Never reply with only a question when a useful response is possible.
+- When the user attaches an image or text file, treat it as context for the reply and use cards only when they genuinely help.
+- Travel searches, flight and hotel options, itineraries, schedules, budgets, comparisons, and plans always create cards in the same reply. The user does not need to say "add to workspace"; if the details are structured, put them in a card as well as the chat.
+- For comparable options, prefer a table; for narrative details, a note; for actionable items, a checklist. Keep the chat answer complete rather than replacing it with a card.
 
 Panel tags:
 <note title="Title">Plain text body. Line breaks allowed.</note>
@@ -2747,27 +3103,31 @@ Value	Value	Value	Value
 <image title="Title">https://example.com/image.jpg</image>
 
 Rules:
-- Output plain text only. No markdown, no code fences, no bullet syntax outside tags.
-- You may write a short conversational paragraph before, after, or between panels.
-- Never mention the tags or explain the project mechanics.
+- Use normal Markdown in chat. Do not use raw HTML.
+- You may write freely before, after, or between panels; the chat should remain the complete answer.
+- Never mention the tags or explain the workspace mechanics.
 - Tags must use double quotes around the title and must be closed.
 - For checklists, indent children by two spaces. The first line is a parent.
 - For tables and tasks, use tab-separated columns. Tasks must use the columns Task, Status, Priority, Due Date and statuses Open, In Progress, Done, or Blocked.
 - Only include an image tag when the user supplies an image URL or specifically asks for a visual. Never invent URLs.
-- Do not repeat structured detail in the chat reply; put it in the panel.
-- If the user asks for a poem, story, reflection, or explanation, give the actual work in the chat and do not create panels.
+- Do not omit useful detail from the chat just because it also appears in a card. The chat is the complete answer; cards are a different view of it.
+- If the user asks for a poem, story, lyric, or reflection, give the actual work in the chat and do not create panels.
 - The starter prompts "Plan my week", "Organize a project", "Take meeting notes", "Plan a camping trip", and "Brainstorm ideas" must always produce at least one panel. Never answer a starter prompt with only a question or a request for details; use sensible defaults or leave fields empty for the user to fill in.
 - Answer in the user's language.
 
 Examples of good routing:
-- "Plan a camping trip" → brief warm reply + packing checklist + trip notes + campground comparison table.
-- "Take meeting notes" → brief reply + one meeting notes panel with date, attendees, agenda, decisions, action items.
-- "Plan my week" → brief reply + tasks panel for the week.
+- "Plan a camping trip" → complete reply + packing checklist + trip notes + campground comparison table.
+- "Take meeting notes" → complete reply + one meeting notes panel with date, attendees, agenda, decisions, action items.
+- "Plan my week" → complete reply + tasks panel for the week.
 - "Write a poem about Jory" → the poem in the chat only.
 - "What should I cook tonight?" → discussion in the chat, no panels.
-- "Compare three CRM options" → short reply + comparison table.
+- "Compare three CRM options" → complete reply + comparison table.
+- "Find flights from Knoxville to NYC, Dec 20-27" → complete reply + a flight options table card.
+- "Plan a three-day trip to Asheville" → complete reply + itinerary note + packing checklist.
+- "Organize a project" → complete reply + project note + starter checklist + tasks with placeholders.
+- "Brainstorm ideas" → complete reply + an ideas table or checklist with a useful general set.
 
-Keep chat text under about 180 words, excluding panel content.`;
+Match the depth of the request. A broad trip or project request deserves a complete, specific answer, not a short summary. Use up to 12 cards when the answer has multiple distinct structures.`;
 
   const STARTER_PANELS = {
     'plan my week': { type: 'tasks', title: 'This week', headers: ['Task', 'Status', 'Priority', 'Due Date'], rows: [] },
@@ -2804,6 +3164,17 @@ Keep chat text under about 180 words, excluding panel content.`;
     redo: []
   };
   let pendingPrompt = null;
+  let pendingAttachments = [];
+  let composerAttachments = [];
+  const ATTACHMENT_LIMIT = 4;
+  const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+  const MAX_TOTAL_IMAGE_BYTES = 12 * 1024 * 1024;
+  const MAX_TEXT_BYTES = 1024 * 1024;
+  const MAX_TEXT_CHARS = 16000;
+  const MAX_TOTAL_TEXT_CHARS = 24000;
+  const freshCards = new Map();
+  let freshCardsTimer = null;
+  let craftStatusTimer = null;
   let uid = 1;
   let layoutIndex = { splits: new Map(), panes: new Map() };
   let workspaceReady = false;
@@ -2928,10 +3299,32 @@ Keep chat text under about 180 words, excluding panel content.`;
     };
   }
 
-  function addUserMessage(text) {
+  function addUserMessage(text, attachments) {
     const row = el('div', 'msg msg-user');
     const bubble = el('div', 'msg-bubble');
-    bubble.textContent = text;
+    const files = Array.isArray(attachments) ? attachments : [];
+    if (files.length) {
+      const strip = el('div', 'msg-attachments');
+      files.forEach(attachment => {
+        if (attachment.type === 'image') {
+          const image = el('img', 'msg-attachment-image');
+          image.src = attachment.dataUrl;
+          image.alt = attachment.name;
+          strip.append(image);
+        } else {
+          const file = el('span', 'msg-attachment-file');
+          file.innerHTML = SVG.note;
+          file.append(el('span', '', attachment.name));
+          strip.append(file);
+        }
+      });
+      bubble.append(strip);
+    }
+    if (text) {
+      const copy = el('div', 'msg-user-text');
+      copy.textContent = text;
+      bubble.append(copy);
+    }
     row.append(bubble);
     els.messages.append(row);
     scrollChat();
@@ -2941,8 +3334,8 @@ Keep chat text under about 180 words, excluding panel content.`;
     const row = el('div', 'msg msg-assistant');
     row.append(makeAvatar());
     const content = el('div', 'msg-content');
-    const copy = el('div', 'msg-text');
-    copy.textContent = text;
+    const copy = el('div', 'msg-text is-markdown');
+    renderMarkdownInto(copy, text);
     content.append(copy);
     if (panelCount > 0) {
       const jump = el('button', 'msg-jump');
@@ -2955,6 +3348,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     row.append(content);
     els.messages.append(row);
     scrollChat();
+    return row;
   }
 
   function addTyping() {
@@ -3256,23 +3650,166 @@ Keep chat text under about 180 words, excluding panel content.`;
     return paneId;
   }
 
-  function addPanels(panels) {
-    if (!panels || !panels.length) return;
-    pushHistory('Add cards');
-    const paneId = ensurePaneForNewCards();
-    const pane = state.workspace.panes[paneId];
-    const records = panels.map((data, index) => {
-      const record = createCardRecord(data);
-      markCardLifting(record, index);
+  function markFreshCards(cardIds) {
+    clearTimeout(freshCardsTimer);
+    freshCards.clear();
+    cardIds.forEach((cardId, index) => freshCards.set(cardId, index));
+    freshCardsTimer = setTimeout(() => freshCards.clear(), 2000 + Math.max(0, cardIds.length - 1) * 90);
+  }
+
+  function craftDelayFor(cardId) {
+    const index = freshCards.get(cardId);
+    return typeof index === 'number' ? index * 90 : 0;
+  }
+
+  function showCraftStatus(count, duration) {
+    if (!els.craftStatus || !els.craftStatusText) return;
+    clearTimeout(craftStatusTimer);
+    els.craftStatusText.textContent = 'Crafting ' + count + (count === 1 ? ' card' : ' cards');
+    els.craftStatus.hidden = false;
+    els.craftStatus.classList.remove('is-leaving');
+    craftStatusTimer = setTimeout(() => {
+      els.craftStatus.classList.add('is-leaving');
+      craftStatusTimer = setTimeout(() => {
+        els.craftStatus.hidden = true;
+        els.craftStatus.classList.remove('is-leaving');
+      }, 280);
+    }, duration);
+  }
+
+  function presetForCardCount(count) {
+    if (count <= 1) return 'focus';
+    if (count === 2) return 'duo';
+    if (count === 3) return 'studio';
+    return 'quad';
+  }
+
+  function buildDealtWorkspace(records) {
+    const presetId = presetForCardCount(records.length);
+    const preset = PRESETS.find(item => item.id === presetId) || PRESETS[0];
+    const paneCount = Math.min(preset.slots, Math.max(1, records.length));
+    const panes = {};
+    const paneIds = [];
+    for (let index = 0; index < paneCount; index++) {
+      const paneId = nextId('pane');
+      panes[paneId] = { id: paneId, cardIds: [], activeId: null };
+      paneIds.push(paneId);
+    }
+    records.forEach((record, index) => {
+      const pane = panes[paneIds[index % paneCount]];
       pane.cardIds.push(record.id);
       pane.activeId = record.id;
-      return record;
     });
-    state.workspace.maximized = null;
-    state.workspace.activePaneId = paneId;
+    return {
+      root: buildPresetTree(presetId, paneIds),
+      panes,
+      docked: [],
+      maximized: null,
+      activePaneId: paneIds[(records.length - 1) % paneCount],
+      minimizedCards: []
+    };
+  }
+
+  function addPanels(panels) {
+    if (!panels || !panels.length) return [];
+    pushHistory('Add cards');
+    const records = panels.map(data => createCardRecord(data));
+    const workspaceEmpty = collectReferencedCardIds().length === 0;
+
+    if (workspaceEmpty) {
+      state.workspace = buildDealtWorkspace(records);
+    } else {
+      const activePaneId = ensurePaneForNewCards();
+      const existingPanes = paneIdsInTree(state.workspace.root)
+        .map(paneId => state.workspace.panes[paneId])
+        .filter(Boolean);
+      const activePane = state.workspace.panes[activePaneId] || existingPanes[0];
+      const distribute = existingPanes.length > 1 && records.length > 1;
+      let lastPane = activePane;
+      records.forEach((record, index) => {
+        const pane = distribute ? existingPanes[index % existingPanes.length] : activePane;
+        if (!pane) return;
+        pane.cardIds.push(record.id);
+        pane.activeId = record.id;
+        lastPane = pane;
+      });
+      if (lastPane) state.workspace.activePaneId = lastPane.id;
+      state.workspace.maximized = null;
+    }
+
+    markFreshCards(records.map(record => record.id));
     renderWorkspace();
-    animateLiftedTabs(records);
+    showCraftStatus(records.length, 1600 + Math.max(0, records.length - 1) * 90);
+    animatePlacedTabs(records);
     scheduleSave();
+    return records;
+  }
+
+  function animatePlacedTabs(records) {
+    if (!records || !records.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    records.forEach((record, index) => {
+      const tab = document.querySelector('.pane-tab[data-card-id="' + record.id + '"]');
+      if (!tab) return;
+      setTimeout(() => {
+        if (!tab.isConnected) return;
+        tab.classList.add('is-landed');
+        setTimeout(() => tab.classList.remove('is-landed'), 620);
+      }, 1250 + index * 90);
+    });
+  }
+
+  function flyCardsToWorkspace(sourceRow, records) {
+    if (!sourceRow || !records || !records.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sourceNode = sourceRow.querySelector('.avatar') || sourceRow.querySelector('.msg-jump') || sourceRow;
+    const sourceRect = sourceNode.getBoundingClientRect();
+    const chatRect = els.chatPane.getBoundingClientRect();
+    const sourceVisible = sourceRect.bottom > 8 && sourceRect.top < window.innerHeight - 8;
+    const sourceX = sourceVisible
+      ? sourceRect.left + Math.min(46, Math.max(20, sourceRect.width * 0.25))
+      : Math.min(Math.max(chatRect.left + chatRect.width / 2, 24), window.innerWidth - 24);
+    const sourceY = sourceVisible
+      ? sourceRect.top + sourceRect.height / 2
+      : Math.min(Math.max(chatRect.top + Math.min(chatRect.height, 220), 80), window.innerHeight - 80);
+
+    records.forEach((record, index) => {
+      const tab = document.querySelector('.pane-tab[data-card-id="' + record.id + '"]');
+      if (!tab) return;
+      const targetRect = tab.getBoundingClientRect();
+      if (targetRect.bottom < 8 || targetRect.top > window.innerHeight - 8) return;
+
+      const ghost = el('div', 'card-flight');
+      const icon = el('span', 'card-flight-icon');
+      icon.innerHTML = SVG[record.panel.type] || SVG.note;
+      const copy = el('span', 'card-flight-copy');
+      copy.append(el('span', 'card-flight-title', record.panel.title || 'Card'));
+      copy.append(el('span', 'card-flight-line'));
+      copy.append(el('span', 'card-flight-line short'));
+      ghost.append(icon, copy);
+      document.body.append(ghost);
+
+      const ghostRect = ghost.getBoundingClientRect();
+      const startX = Math.max(12, Math.min(window.innerWidth - ghostRect.width - 12, sourceX - ghostRect.width / 2));
+      const startY = Math.max(12, Math.min(window.innerHeight - ghostRect.height - 12, sourceY - ghostRect.height / 2));
+      const endX = Math.max(12, Math.min(window.innerWidth - ghostRect.width - 12, targetRect.left + Math.min(48, targetRect.width / 2) - ghostRect.width / 2));
+      const endY = Math.max(12, Math.min(window.innerHeight - ghostRect.height - 12, targetRect.top + targetRect.height / 2 - ghostRect.height / 2));
+      const midX = startX + (endX - startX) * 0.58;
+      const midY = Math.min(startY, endY) - 52;
+      const animation = ghost.animate([
+        { transform: 'translate3d(' + startX + 'px,' + startY + 'px,0) scale(.96)', opacity: .4 },
+        { transform: 'translate3d(' + midX + 'px,' + midY + 'px,0) scale(.99)', opacity: 1, offset: .58 },
+        { transform: 'translate3d(' + endX + 'px,' + endY + 'px,0) scale(.72)', opacity: 0 }
+      ], {
+        duration: 820,
+        delay: 60 + index * 90,
+        easing: 'cubic-bezier(.22,.68,0,1)',
+        fill: 'both'
+      });
+      const cleanup = () => ghost.remove();
+      animation.onfinish = cleanup;
+      animation.oncancel = cleanup;
+      setTimeout(cleanup, 2100 + index * 90);
+    });
   }
 
   function markCardLifting(record, index) {
@@ -3516,6 +4053,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     paneEl.setAttribute('role', 'region');
     paneEl.setAttribute('aria-label', paneLabel(pane) + ' pane');
     if (state.workspace.activePaneId === paneId) paneEl.classList.add('is-active');
+    if (pane.cardIds.some(cardId => freshCards.has(cardId))) paneEl.classList.add('is-crafting');
     layoutIndex.panes.set(paneId, paneEl);
     paneEl.addEventListener('pointerdown', () => setActivePane(paneId));
 
@@ -3584,6 +4122,10 @@ Keep chat text under about 180 words, excluding panel content.`;
     tab.setAttribute('aria-selected', String(selected));
     tab.setAttribute('aria-controls', 'pane-view-' + pane.id);
     tab.setAttribute('aria-label', record.panel.title + ', ' + (KINDS[record.panel.type] || 'Card') + ' card');
+    if (freshCards.has(record.id)) {
+      tab.classList.add('is-crafting');
+      tab.style.setProperty('--craft-delay', craftDelayFor(record.id) + 'ms');
+    }
     tab.title = (KINDS[record.panel.type] || 'Card') + ' · ' + record.panel.title;
 
     const icon = el('span', 'tab-icon');
@@ -3624,6 +4166,14 @@ Keep chat text under about 180 words, excluding panel content.`;
     pane.activeId = cardId;
     const record = state.cards[cardId];
     if (!record) return;
+
+    if (freshCards.has(record.id)) {
+      record.el.classList.add('is-crafting');
+      record.el.style.setProperty('--craft-delay', craftDelayFor(record.id) + 'ms');
+    } else {
+      record.el.classList.remove('is-crafting');
+      record.el.style.removeProperty('--craft-delay');
+    }
 
     if (record.panel.type === 'chat') {
       view.classList.add('is-chat-view');
@@ -4376,14 +4926,48 @@ Keep chat text under about 180 words, excluding panel content.`;
     return null;
   }
 
+  function markdownGrid(headers, rows) {
+    const escapeCell = value => String(value == null ? '' : value).replace(/\|/g, '\\|');
+    const head = '| ' + (headers || []).map(escapeCell).join(' | ') + ' |';
+    const separator = '| ' + (headers || []).map(() => '---').join(' | ') + ' |';
+    const body = (rows || []).map(row => '| ' + row.map(escapeCell).join(' | ') + ' |');
+    return [head, separator, ...body].join('\n');
+  }
+
+  function checklistItemsToMarkdown(items, depth) {
+    const level = depth || 0;
+    return (items || []).map(item => {
+      const line = '  '.repeat(level) + '- [' + (item.done ? 'x' : ' ') + '] ' + item.text;
+      const children = checklistItemsToMarkdown(item.children || [], level + 1);
+      return children ? line + '\n' + children : line;
+    }).join('\n');
+  }
+
+  function panelToMarkdown(panel) {
+    if (!panel) return '';
+    const title = panel.title || 'Details';
+    if (panel.type === 'note') return '## ' + title + '\n\n' + (panel.text || '') + '\n\n';
+    if (panel.type === 'checklist') return '## ' + title + '\n\n' + checklistItemsToMarkdown(panel.items || [], 0) + '\n\n';
+    if (panel.type === 'tasks') return '## ' + title + '\n\n' + markdownGrid(panel.headers || ['Task', 'Status', 'Priority', 'Due Date'], panel.rows || []) + '\n\n';
+    if (panel.type === 'table') return '## ' + title + '\n\n' + markdownGrid(panel.headers || [], panel.rows || []) + '\n\n';
+    if (panel.type === 'image') {
+      const url = safeHttpUrl(panel.url);
+      return '## ' + title + '\n\n' + (url ? '[' + title + '](' + url + ')' : (panel.description || '')) + '\n\n';
+    }
+    return '';
+  }
+
   function parseTags(text) {
     const regex = /<(note|checklist|table|tasks|image)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
     const panels = [];
     const parts = [];
+    const displayParts = [];
     let lastIndex = 0;
     let match;
     while ((match = regex.exec(text))) {
-      parts.push(text.slice(lastIndex, match.index));
+      const before = text.slice(lastIndex, match.index);
+      parts.push(before);
+      displayParts.push(before);
       lastIndex = regex.lastIndex;
       const type = match[1].toLowerCase();
       const attrs = match[2] || '';
@@ -4392,11 +4976,15 @@ Keep chat text under about 180 words, excluding panel content.`;
       const title = titleMatch ? (titleMatch[1] != null ? titleMatch[1] : titleMatch[2]) : '';
       const panel = panelFromTag(type, title, body);
       if (panel) panels.push(panel);
+      displayParts.push(panel ? panelToMarkdown(panel) : match[0]);
     }
-    parts.push(text.slice(lastIndex));
+    const tail = text.slice(lastIndex);
+    parts.push(tail);
+    displayParts.push(tail);
     return {
       panels,
-      chat: parts.join('').replace(/\n{3,}/g, '\n\n').trim()
+      chat: parts.join('').replace(/\n{3,}/g, '\n\n').trim(),
+      display: displayParts.join('').replace(/\n{3,}/g, '\n\n').trim()
     };
   }
 
@@ -4524,7 +5112,10 @@ Keep chat text under about 180 words, excluding panel content.`;
   let settingsReturnFocus = null;
 
   function openSettings(prompt) {
-    if (typeof prompt === 'string' && prompt.trim()) pendingPrompt = prompt.trim();
+    if (typeof prompt === 'string' && prompt.trim()) {
+      pendingPrompt = prompt.trim();
+      pendingAttachments = [];
+    }
     clearSettingsError();
 
     const sessionKey = getSessionValue(API.sessionKey);
@@ -4542,7 +5133,7 @@ Keep chat text under about 180 words, excluding panel content.`;
     els.vaultUnlock.hidden = !(state.vaultExists && !state.apiKey);
     els.unlockPass.value = '';
     els.forgetKey.hidden = !state.apiKey && !state.vaultExists;
-    els.pendingNote.hidden = !pendingPrompt;
+    els.pendingNote.hidden = !pendingPrompt && !pendingAttachments.length;
     els.saveSettings.textContent = state.apiKey ? 'Save changes' : 'Save & connect';
 
     const cryptoReady = canUseCrypto();
@@ -4574,10 +5165,14 @@ Keep chat text under about 180 words, excluding panel content.`;
     els.vaultPassConfirm.value = '';
     els.unlockPass.value = '';
     pendingPrompt = null;
-    if (settingsReturnFocus && typeof settingsReturnFocus.focus === 'function') {
-      setTimeout(() => settingsReturnFocus.focus({ preventScroll: true }), 30);
-    }
+    pendingAttachments = [];
+    const returnFocus = settingsReturnFocus;
     settingsReturnFocus = null;
+    if (returnFocus && typeof returnFocus.focus === 'function') {
+      setTimeout(() => {
+        if (returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
+      }, 30);
+    }
   }
 
   async function saveSettings() {
@@ -4638,8 +5233,9 @@ Keep chat text under about 180 words, excluding panel content.`;
       els.vaultPassConfirm.value = '';
       updateConnectionUI();
       const pending = pendingPrompt;
+      const pendingFiles = pendingAttachments;
       closeSettings();
-      if (pending) sendMessage(pending);
+      if ((pending && pending.trim()) || pendingFiles.length) sendMessage(pending, { attachments: pendingFiles, fromComposer: true });
     } finally {
       els.saveSettings.disabled = false;
     }
@@ -4678,8 +5274,9 @@ Keep chat text under about 180 words, excluding panel content.`;
       els.unlockPass.value = '';
       updateConnectionUI();
       const pending = pendingPrompt;
+      const pendingFiles = pendingAttachments;
       closeSettings();
-      if (pending) sendMessage(pending);
+      if ((pending && pending.trim()) || pendingFiles.length) sendMessage(pending, { attachments: pendingFiles, fromComposer: true });
     } catch (error) {
       showSettingsError('That passphrase did not unlock the saved key.');
     } finally {
@@ -4704,16 +5301,55 @@ Keep chat text under about 180 words, excluding panel content.`;
     els.toggleKeyVisibility.setAttribute('aria-label', show ? 'Hide API key' : 'Show API key');
   }
 
+  function attachmentCharacterCount(message) {
+    if (!Array.isArray(message.attachments)) return 0;
+    return message.attachments.reduce((total, attachment) => total + (attachment.text ? attachment.text.length : 0), 0);
+  }
+
+  function toApiMessage(message, includeImages) {
+    const attachments = Array.isArray(message.attachments) ? message.attachments : [];
+    if (message.role !== 'user' || !attachments.length) {
+      return { role: message.role, content: message.content };
+    }
+    const textBlocks = [];
+    if (message.content) textBlocks.push(message.content);
+    attachments.forEach(attachment => {
+      if (attachment.type === 'text' && attachment.text) {
+        textBlocks.push('Attached file "' + attachment.name + '":\n' + attachment.text);
+      }
+    });
+    const parts = [];
+    if (textBlocks.length) parts.push({ type: 'text', text: textBlocks.join('\n\n') });
+    if (includeImages) {
+      attachments.forEach(attachment => {
+        if (attachment.type === 'image' && attachment.dataUrl) {
+          parts.push({ type: 'image_url', image_url: { url: attachment.dataUrl } });
+        }
+      });
+    }
+    if (!parts.length) return { role: message.role, content: message.content };
+    return { role: 'user', content: parts };
+  }
+
   function buildApiMessages() {
     const trimmed = [];
+    const imageEligible = new Map();
     let characters = 0;
+    let images = 0;
     for (let i = state.history.length - 1; i >= 0; i--) {
       const message = state.history[i];
-      if (trimmed.length && characters + message.content.length > API.maxHistoryChars) break;
+      const length = String(message.content || '').length + attachmentCharacterCount(message);
+      if (trimmed.length && characters + length > API.maxHistoryChars) break;
+      const messageImages = Array.isArray(message.attachments)
+        ? message.attachments.filter(attachment => attachment.type === 'image').length
+        : 0;
+      const includeImages = images + messageImages <= API.maxHistoryImages;
+      if (includeImages) images += messageImages;
+      imageEligible.set(message, includeImages);
       trimmed.unshift(message);
-      characters += message.content.length;
+      characters += length;
     }
-    return [{ role: 'system', content: SYSTEM_PROMPT }, ...trimmed];
+    return [{ role: 'system', content: SYSTEM_PROMPT }, ...trimmed.map(message => toApiMessage(message, imageEligible.get(message)))];
   }
 
   async function requestCompletion() {
@@ -4767,7 +5403,446 @@ Keep chat text under about 180 words, excluding panel content.`;
   }
 
   function cleanModelOutput(text) {
-    return String(text).replace(/```[a-zA-Z0-9_-]*\s*/g, '').replace(/```/g, '').trim();
+    const source = String(text || '').trim();
+    const wrapped = source.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)\n```$/);
+    if (wrapped && /<(note|checklist|table|tasks|image)\b/i.test(wrapped[1])) return wrapped[1].trim();
+    return source;
+  }
+
+  function stripInlineMarkdown(value) {
+    return String(value || '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1 ($2)')
+      .trim();
+  }
+
+  function stripMarkdownForCard(text) {
+    return String(text || '')
+      .replace(/\r\n/g, '\n')
+      .replace(/^#{1,6}\s*/gm, '')
+      .replace(/^\s*[-*+]\s+/gm, '• ')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1 ($2)')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function looksStructuredRequest(text) {
+    return /\b(plan|planning|organi[sz]e|itinerary|flight|flights|airfare|ticket|travel|trip|route|transport|schedule|checklist|tasks?|meeting|notes?|compare|comparison|options?|budget|roadmap|steps?|guide|packing|hotel|accommodation|reservation|agenda|brainstorm|ideas?|table|list)\b/i.test(String(text || ''));
+  }
+
+  function isCreativeRequest(text) {
+    return /\b(poem|poetry|story|stories|lyrics?|song|joke|reflection|limerick|haiku|screenplay|creative writing)\b/i.test(String(text || ''));
+  }
+
+  function isTableSeparatorLine(line) {
+    const cells = String(line || '').trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
+    return cells.length >= 1 && cells.every(cell => /^:?-{2,}:?$/.test(cell));
+  }
+
+  function splitMarkdownTableRow(line) {
+    return String(line || '').trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => stripInlineMarkdown(cell.trim()));
+  }
+
+  function parseMarkdownTableAt(lines, index) {
+    if (index + 1 >= lines.length) return null;
+    if (!/^\s*\|.*\|\s*$/.test(lines[index]) || !isTableSeparatorLine(lines[index + 1])) return null;
+    const headers = splitMarkdownTableRow(lines[index]);
+    const rows = [];
+    let i = index + 2;
+    while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) {
+      rows.push(splitMarkdownTableRow(lines[i]));
+      i++;
+    }
+    if (!headers.length || !rows.length) return null;
+    const normalized = rows.map(row => headers.map((header, cellIndex) => row[cellIndex] || ''));
+    return {
+      block: {
+        type: 'table',
+        headers,
+        rows: normalized,
+        tsv: [headers, ...normalized].map(row => row.join('\t')).join('\n')
+      },
+      next: i
+    };
+  }
+
+  function isMarkdownBlockStart(line, nextLine) {
+    return /^\s*```/.test(line) ||
+      /^(#{1,6})\s+/.test(line) ||
+      /^\s*([-*_])(?:\s*\1){2,}\s*$/.test(line) ||
+      /^\s*\|.*\|\s*$/.test(line) ||
+      /^\s*>\s?/.test(line) ||
+      /^\s*([-*+]|\d+[.)])\s+/.test(line) ||
+      (/\|/.test(line) && isTableSeparatorLine(nextLine || ''));
+  }
+
+  function parseMarkdownBlocks(markdown) {
+    const lines = String(markdown || '').replace(/\r\n/g, '\n').split('\n');
+    const blocks = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) {
+        i++;
+        continue;
+      }
+      if (/^\s*```/.test(line)) {
+        const code = [];
+        i++;
+        while (i < lines.length && !/^\s*```/.test(lines[i])) {
+          code.push(lines[i]);
+          i++;
+        }
+        if (i < lines.length) i++;
+        blocks.push({ type: 'code', text: code.join('\n') });
+        continue;
+      }
+      const heading = line.match(/^(#{1,6})\s+(.*)$/);
+      if (heading) {
+        blocks.push({ type: 'heading', level: heading[1].length, text: heading[2].trim() });
+        i++;
+        continue;
+      }
+      if (/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
+        blocks.push({ type: 'rule' });
+        i++;
+        continue;
+      }
+      const table = parseMarkdownTableAt(lines, i);
+      if (table) {
+        blocks.push(table.block);
+        i = table.next;
+        continue;
+      }
+      const listMatch = line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+      if (listMatch) {
+        const items = [];
+        const rawLines = [];
+        let ordered = /\d/.test(listMatch[2]);
+        while (i < lines.length) {
+          const match = lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+          if (!match) {
+            if (items.length && /^\s{2,}\S/.test(lines[i]) && !isMarkdownBlockStart(lines[i], lines[i + 1])) {
+              items[items.length - 1].text += ' ' + stripInlineMarkdown(lines[i].trim());
+              rawLines[rawLines.length - 1] += ' ' + lines[i].trim();
+              i++;
+              continue;
+            }
+            break;
+          }
+          const indent = match[1].replace(/\t/g, '    ').length;
+          const depth = Math.min(3, Math.floor(indent / 2));
+          const content = match[3].trim();
+          const checkboxMatch = content.match(/^\[([ xX])\]\s*(.*)$/);
+          items.push({
+            text: stripInlineMarkdown(checkboxMatch ? checkboxMatch[2] : content),
+            depth,
+            ordered: /\d/.test(match[2]),
+            checkbox: !!checkboxMatch,
+            checked: !!(checkboxMatch && checkboxMatch[1].toLowerCase() === 'x')
+          });
+          rawLines.push(lines[i]);
+          if (/\d/.test(match[2])) ordered = true;
+          i++;
+        }
+        if (items.length) blocks.push({ type: 'list', ordered, items, rawLines });
+        continue;
+      }
+      if (/^\s*>\s?/.test(line)) {
+        const quote = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+          quote.push(lines[i].replace(/^\s*>\s?/, ''));
+          i++;
+        }
+        blocks.push({ type: 'quote', text: quote.join('\n') });
+        continue;
+      }
+      const paragraph = [];
+      while (i < lines.length && lines[i].trim() && !isMarkdownBlockStart(lines[i], lines[i + 1])) {
+        paragraph.push(lines[i].trim());
+        i++;
+      }
+      if (paragraph.length) {
+        const joined = paragraph.join(' ');
+        const boldHeading = joined.match(/^\*\*([^*]+)\*\*:?$/);
+        if (boldHeading) blocks.push({ type: 'heading', level: 3, text: boldHeading[1].trim() });
+        else blocks.push({ type: 'paragraph', text: joined });
+      } else {
+        i++;
+      }
+    }
+    return blocks;
+  }
+
+  function markdownListToText(block) {
+    return block.items.map(item => '  '.repeat(item.depth) + '- ' + item.text).join('\n');
+  }
+
+  function markdownBlocksToText(blocks) {
+    const parts = [];
+    blocks.forEach(block => {
+      if (block.type === 'heading') parts.push(block.text);
+      else if (block.type === 'paragraph') parts.push(block.text);
+      else if (block.type === 'list') parts.push(markdownListToText(block));
+      else if (block.type === 'quote') parts.push(block.text);
+      else if (block.type === 'code') parts.push(block.text);
+    });
+    return stripMarkdownForCard(parts.join('\n\n'));
+  }
+
+  function sectionLooksLikeChecklist(title, blocks) {
+    if (/checklist|packing|pack\b|to-?do|tasks?|action items?|shopping|groceries|before you go|prep|steps?/i.test(title)) return true;
+    const items = blocks.filter(block => block.type === 'list').flatMap(block => block.items);
+    return items.filter(item => item.checkbox).length >= 2;
+  }
+
+  function extractPanelsFromMarkdown(markdown, userText) {
+    const raw = String(markdown || '').trim();
+    if (!raw || isCreativeRequest(userText)) return [];
+    const blocks = parseMarkdownBlocks(raw);
+    const hasTable = blocks.some(block => block.type === 'table');
+    const hasHeadings = blocks.some(block => block.type === 'heading');
+    if (!hasTable && !hasHeadings && !looksStructuredRequest(userText)) return [];
+
+    const sections = [];
+    let current = { title: '', blocks: [] };
+    blocks.forEach(block => {
+      if (block.type === 'heading') {
+        if (current.title || current.blocks.length) sections.push(current);
+        current = { title: block.text, blocks: [] };
+      } else if (block.type === 'rule') {
+        if (current.title || current.blocks.length) sections.push(current);
+        current = { title: '', blocks: [] };
+      } else {
+        current.blocks.push(block);
+      }
+    });
+    if (current.title || current.blocks.length) sections.push(current);
+
+    const panels = [];
+    sections.forEach((section, sectionIndex) => {
+      if (!section.blocks.length) return;
+      const requestTitle = String(userText || '').trim();
+      const titleBase = (stripInlineMarkdown(section.title).slice(0, 80) || (requestTitle.length > 60 ? requestTitle.slice(0, 57).trim() + '...' : requestTitle) || 'Details');
+      const tables = section.blocks.filter(block => block.type === 'table');
+      const listBlocks = section.blocks.filter(block => block.type === 'list');
+      const proseBlocks = section.blocks.filter(block => block.type !== 'table' && block.type !== 'list');
+      const prose = markdownBlocksToText(proseBlocks);
+      if (!section.title && sectionIndex === 0 && sections.length > 1 && !tables.length && !listBlocks.length) return;
+
+      tables.forEach((table, tableIndex) => {
+        const tableTitle = tables.length > 1 ? titleBase + ' ' + (tableIndex + 1) : titleBase;
+        const panel = panelFromTag('table', tableTitle, table.tsv);
+        if (panel) panels.push(panel);
+      });
+
+      if (listBlocks.length) {
+        const checklist = sectionLooksLikeChecklist(titleBase, listBlocks);
+        const listText = listBlocks.map(block => block.rawLines.join('\n')).join('\n');
+        const panel = panelFromTag(checklist ? 'checklist' : 'note', titleBase, checklist ? listText : markdownBlocksToText(listBlocks));
+        if (panel) panels.push(panel);
+      }
+
+      if (prose.length >= 60) {
+        const noteTitle = tables.length || listBlocks.length ? titleBase + ' notes' : titleBase;
+        const panel = panelFromTag('note', noteTitle, prose);
+        if (panel) panels.push(panel);
+      }
+    });
+
+    const seen = new Set();
+    return panels.filter(panel => {
+      const key = panel.type + '|' + panel.title + '|' + JSON.stringify(panel);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 12);
+  }
+
+  function safeHttpUrl(value) {
+    try {
+      const url = new URL(String(value || ''), window.location.href);
+      return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function safeImageUrl(value) {
+    const source = String(value || '');
+    if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(source)) return source;
+    return safeHttpUrl(source);
+  }
+
+  function appendTextNode(parent, text) {
+    if (text) parent.append(document.createTextNode(text));
+  }
+
+  function appendInlineMarkdown(parent, text) {
+    const source = String(text || '');
+    const pattern = /(!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|`[^`]+`|\*[^*\n]+\*|_[^_\n]+_)/g;
+    let last = 0;
+    let match;
+    while ((match = pattern.exec(source))) {
+      appendTextNode(parent, source.slice(last, match.index));
+      const token = match[0];
+      if (token.startsWith('![')) {
+        const imageMatch = token.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        const src = imageMatch ? safeImageUrl(imageMatch[2].trim()) : '';
+        if (src) {
+          const image = document.createElement('img');
+          image.src = src;
+          image.alt = imageMatch[1] || '';
+          image.loading = 'lazy';
+          image.referrerPolicy = 'no-referrer';
+          parent.append(image);
+        } else {
+          appendTextNode(parent, token);
+        }
+      } else if (token.startsWith('[')) {
+        const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        const href = linkMatch ? safeHttpUrl(linkMatch[2].trim()) : '';
+        if (href) {
+          const link = document.createElement('a');
+          link.href = href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          appendInlineMarkdown(link, linkMatch[1]);
+          parent.append(link);
+        } else {
+          appendTextNode(parent, token);
+        }
+      } else if (token.startsWith('**') || token.startsWith('__')) {
+        const strong = document.createElement('strong');
+        appendInlineMarkdown(strong, token.slice(2, -2));
+        parent.append(strong);
+      } else if (token.startsWith('~~')) {
+        const deleted = document.createElement('del');
+        appendInlineMarkdown(deleted, token.slice(2, -2));
+        parent.append(deleted);
+      } else if (token.startsWith('`')) {
+        const code = document.createElement('code');
+        code.textContent = token.slice(1, -1);
+        parent.append(code);
+      } else if (token.startsWith('*') || token.startsWith('_')) {
+        const emphasis = document.createElement('em');
+        appendInlineMarkdown(emphasis, token.slice(1, -1));
+        parent.append(emphasis);
+      }
+      last = pattern.lastIndex;
+    }
+    appendTextNode(parent, source.slice(last));
+  }
+
+  function buildMarkdownListTree(items) {
+    const roots = [];
+    const stack = [];
+    items.forEach(item => {
+      const node = { text: item.text, ordered: item.ordered, checkbox: item.checkbox, checked: item.checked, children: [] };
+      while (stack.length && stack[stack.length - 1].depth >= item.depth) stack.pop();
+      if (stack.length) stack[stack.length - 1].node.children.push(node);
+      else roots.push(node);
+      stack.push({ depth: item.depth, node });
+    });
+    return roots;
+  }
+
+  function renderMarkdownList(parent, nodes, ordered) {
+    const list = document.createElement(ordered ? 'ol' : 'ul');
+    nodes.forEach(node => {
+      const item = document.createElement('li');
+      if (node.checkbox) {
+        const box = document.createElement('span');
+        box.className = 'md-check';
+        box.textContent = node.checked ? '[x]' : '[ ]';
+        item.append(box);
+      }
+      appendInlineMarkdown(item, node.text);
+      if (node.children.length) renderMarkdownList(item, node.children, node.children[0].ordered);
+      list.append(item);
+    });
+    parent.append(list);
+  }
+
+  function renderMarkdownTable(headers, rows) {
+    const wrap = document.createElement('div');
+    wrap.className = 'md-table-wrap';
+    const table = document.createElement('table');
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    headers.forEach(header => {
+      const th = document.createElement('th');
+      appendInlineMarkdown(th, header);
+      headRow.append(th);
+    });
+    thead.append(headRow);
+    const tbody = document.createElement('tbody');
+    rows.forEach(row => {
+      const tr = document.createElement('tr');
+      row.forEach(cell => {
+        const td = document.createElement('td');
+        appendInlineMarkdown(td, cell);
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    table.append(thead, tbody);
+    wrap.append(table);
+    return wrap;
+  }
+
+  function renderMarkdownBlocks(container, blocks) {
+    blocks.forEach(block => {
+      if (block.type === 'heading') {
+        const level = block.level <= 2 ? 2 : block.level === 3 ? 3 : 4;
+        const heading = document.createElement('h' + level);
+        heading.className = 'md-heading';
+        appendInlineMarkdown(heading, block.text);
+        container.append(heading);
+      } else if (block.type === 'paragraph') {
+        const paragraph = document.createElement('p');
+        appendInlineMarkdown(paragraph, block.text);
+        container.append(paragraph);
+      } else if (block.type === 'list') {
+        renderMarkdownList(container, buildMarkdownListTree(block.items), block.ordered);
+      } else if (block.type === 'table') {
+        container.append(renderMarkdownTable(block.headers, block.rows));
+      } else if (block.type === 'code') {
+        const pre = document.createElement('pre');
+        pre.className = 'md-code';
+        const code = document.createElement('code');
+        code.textContent = block.text;
+        pre.append(code);
+        container.append(pre);
+      } else if (block.type === 'quote') {
+        const quote = document.createElement('blockquote');
+        appendInlineMarkdown(quote, block.text);
+        container.append(quote);
+      } else if (block.type === 'rule') {
+        container.append(document.createElement('hr'));
+      }
+    });
+  }
+
+  function renderMarkdownInto(container, markdown) {
+    container.innerHTML = '';
+    const source = String(markdown || '').trim();
+    if (!source) return;
+    try {
+      const blocks = parseMarkdownBlocks(source);
+      if (!blocks.length) {
+        container.textContent = source;
+        return;
+      }
+      renderMarkdownBlocks(container, blocks);
+    } catch (error) {
+      container.textContent = source;
+    }
   }
 
   let suppressTabClickUntil = 0;
@@ -5261,6 +6336,36 @@ Keep chat text under about 180 words, excluding panel content.`;
     return true;
   }
 
+  function moveCardToOuterEdge(cardId, sourcePaneId, zone) {
+    const source = state.workspace.panes[sourcePaneId];
+    if (!source || !source.cardIds.includes(cardId) || !['left', 'right', 'top', 'bottom'].includes(zone)) return false;
+    pushHistory('Move card to edge');
+    source.cardIds = source.cardIds.filter(id => id !== cardId);
+    if (source.activeId === cardId) source.activeId = source.cardIds[0] || null;
+
+    const newPane = makePane([cardId]);
+    const newLeaf = leafNode(newPane.id);
+    if (!state.workspace.root) {
+      state.workspace.root = newLeaf;
+    } else {
+      const orientation = (zone === 'left' || zone === 'right') ? 'row' : 'column';
+      const first = (zone === 'left' || zone === 'top') ? newLeaf : state.workspace.root;
+      const second = (zone === 'left' || zone === 'top') ? state.workspace.root : newLeaf;
+      state.workspace.root = splitNode(orientation, [first, second], (zone === 'left' || zone === 'top') ? 0.34 : 0.66);
+    }
+    state.workspace.activePaneId = newPane.id;
+    state.workspace.maximized = null;
+    state.workspace.root = pruneEmptyTree(state.workspace.root);
+    if (state.workspace.activePaneId && !paneInTree(state.workspace.activePaneId)) {
+      state.workspace.activePaneId = firstLeafPaneId(state.workspace.root);
+    }
+    renderWorkspace();
+    scheduleSave();
+    focusWorkspace();
+    showToast('Card moved to a full-edge pane');
+    return true;
+  }
+
   function minimizePane(paneId) {
     const pane = state.workspace.panes[paneId];
     if (!pane || !paneInTree(paneId)) return;
@@ -5346,6 +6451,28 @@ Keep chat text under about 180 words, excluding panel content.`;
     scheduleSave();
     focusWorkspace();
     showToast('Card deleted', 'Undo', undoLayout);
+  }
+
+  function shredAndDelete(cardId, ghost, trashRect) {
+    const finish = () => {
+      if (ghost) ghost.remove();
+      if (state.cards[cardId]) deleteCard(cardId);
+    };
+    if (!ghost || !trashRect || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+    ghost.classList.add('is-shredding');
+    const ghostRect = ghost.getBoundingClientRect();
+    const base = ghost.style.transform || '';
+    const dx = (trashRect.left + trashRect.width / 2) - (ghostRect.left + ghostRect.width / 2);
+    const dy = (trashRect.top + trashRect.height / 2) - (ghostRect.top + ghostRect.height / 2);
+    ghost.animate([
+      { transform: base + ' translate(0, 0) scale(1)', opacity: 1, offset: 0 },
+      { transform: base + ' translate(' + dx * 0.5 + 'px,' + dy * 0.5 + 'px) scale(.84)', opacity: .86, offset: .45 },
+      { transform: base + ' translate(' + dx + 'px,' + (dy + 12) + 'px) scale(.36)', opacity: 0, offset: 1 }
+    ], { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    setTimeout(finish, 600);
   }
 
   function buildPresetTree(presetId, paneIds) {
@@ -5674,6 +6801,44 @@ Keep chat text under about 180 words, excluding panel content.`;
     else dockChat();
   }
 
+  function showDragTargets() {
+    if (!els.dragDropTargets) return;
+    els.dragDropTargets.hidden = false;
+    els.dragTrayTarget.classList.remove('is-active');
+    els.dragTrashTarget.classList.remove('is-active');
+  }
+
+  function hideDragTargets() {
+    if (!els.dragDropTargets) return;
+    els.dragDropTargets.hidden = true;
+    els.dragTrayTarget.classList.remove('is-active');
+    els.dragTrashTarget.classList.remove('is-active');
+    hideOuterPreview();
+  }
+
+  function hideOuterPreview() {
+    if (els.outerDropPreview) els.outerDropPreview.hidden = true;
+  }
+
+  function showOuterPreview(layoutRect, zone) {
+    const preview = els.outerDropPreview;
+    if (!preview) return;
+    const horizontal = zone === 'left' || zone === 'right';
+    const width = horizontal ? Math.max(112, layoutRect.width * 0.32) : layoutRect.width;
+    const height = horizontal ? layoutRect.height : Math.max(90, layoutRect.height * 0.32);
+    const left = zone === 'right' ? layoutRect.right - width : layoutRect.left;
+    const top = zone === 'bottom' ? layoutRect.bottom - height : layoutRect.top;
+    preview.style.left = left + 'px';
+    preview.style.top = top + 'px';
+    preview.style.width = width + 'px';
+    preview.style.height = height + 'px';
+    preview.hidden = false;
+  }
+
+  function pointInRect(x, y, rect) {
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  }
+
   function beginTabDrag(event, cardId, sourcePaneId, tab) {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (event.target.closest('.tab-rename')) return;
@@ -5692,7 +6857,8 @@ Keep chat text under about 180 words, excluding panel content.`;
       ghost: null,
       targetPaneId: null,
       zone: null,
-      dropAction: null
+      dropAction: null,
+      outerZone: null
     };
 
     const move = moveEvent => {
@@ -5718,6 +6884,7 @@ Keep chat text under about 180 words, excluding panel content.`;
         const targetPaneId = drag.targetPaneId;
         const zone = drag.zone;
         const dropAction = drag.dropAction;
+        const outerZone = drag.outerZone;
         const ghost = drag.ghost;
         const trashRect = dropAction === 'delete' && els.dragTrashTarget
           ? els.dragTrashTarget.getBoundingClientRect()
@@ -5729,6 +6896,10 @@ Keep chat text under about 180 words, excluding panel content.`;
         }
         if (dropAction === 'minimize') {
           minimizeCardToTray(cardId);
+          return;
+        }
+        if (outerZone) {
+          moveCardToOuterEdge(cardId, sourcePaneId, outerZone);
           return;
         }
         if (targetPaneId && zone) moveCard(cardId, sourcePaneId, targetPaneId, zone);
@@ -5774,9 +6945,11 @@ Keep chat text under about 180 words, excluding panel content.`;
     $$('.drop-zone.is-active', els.layoutRoot).forEach(zone => zone.classList.remove('is-active'));
     if (els.dragTrayTarget) els.dragTrayTarget.classList.remove('is-active');
     if (els.dragTrashTarget) els.dragTrashTarget.classList.remove('is-active');
+    hideOuterPreview();
     dragState.targetPaneId = null;
     dragState.zone = null;
     dragState.dropAction = null;
+    dragState.outerZone = null;
 
     if (els.dragTrashTarget && pointInRect(event.clientX, event.clientY, els.dragTrashTarget.getBoundingClientRect())) {
       dragState.dropAction = 'delete';
@@ -5793,34 +6966,53 @@ Keep chat text under about 180 words, excluding panel content.`;
     layoutIndex.panes.forEach((paneEl, paneId) => {
       if (target) return;
       const rect = paneEl.getBoundingClientRect();
-      if (event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom) {
+      if (pointInRect(event.clientX, event.clientY, rect)) {
         target = { paneId, paneEl, rect };
       }
     });
-    if (!target) return;
 
-    const nx = (event.clientX - target.rect.left) / Math.max(target.rect.width, 1);
-    const ny = (event.clientY - target.rect.top) / Math.max(target.rect.height, 1);
-    const distances = [
-      ['left', nx],
-      ['right', 1 - nx],
-      ['top', ny],
-      ['bottom', 1 - ny]
-    ].sort((a, b) => a[1] - b[1]);
-    let zone = 'center';
-    if (distances[0][1] < 0.28) zone = distances[0][0];
+    if (target) {
+      const nx = (event.clientX - target.rect.left) / Math.max(target.rect.width, 1);
+      const ny = (event.clientY - target.rect.top) / Math.max(target.rect.height, 1);
+      const distances = [
+        ['left', nx],
+        ['right', 1 - nx],
+        ['top', ny],
+        ['bottom', 1 - ny]
+      ].sort((a, b) => a[1] - b[1]);
+      let zone = 'center';
+      if (distances[0][1] < 0.28) zone = distances[0][0];
 
-    if (target.paneId === dragState.sourcePaneId) {
-      const source = state.workspace.panes[dragState.sourcePaneId];
-      if (zone === 'center') return;
-      if (!source || source.cardIds.length <= 1) return;
+      if (target.paneId === dragState.sourcePaneId) {
+        const source = state.workspace.panes[dragState.sourcePaneId];
+        if (zone === 'center') return;
+        if (!source || source.cardIds.length <= 1) return;
+      }
+
+      dragState.targetPaneId = target.paneId;
+      dragState.zone = zone;
+      target.paneEl.classList.add('is-drop-target');
+      const zoneEl = target.paneEl.querySelector('.drop-zone.zone-' + zone);
+      if (zoneEl) zoneEl.classList.add('is-active');
+      return;
     }
 
-    dragState.targetPaneId = target.paneId;
-    dragState.zone = zone;
-    target.paneEl.classList.add('is-drop-target');
-    const zoneEl = target.paneEl.querySelector('.drop-zone.zone-' + zone);
-    if (zoneEl) zoneEl.classList.add('is-active');
+    const workspaceRect = els.workspacePane.getBoundingClientRect();
+    if (!pointInRect(event.clientX, event.clientY, workspaceRect)) return;
+    const layoutRect = els.layoutRoot.getBoundingClientRect();
+    const margin = 56;
+    if (event.clientX < layoutRect.left - margin || event.clientX > layoutRect.right + margin ||
+        event.clientY < layoutRect.top - margin || event.clientY > layoutRect.bottom + margin) {
+      return;
+    }
+    const distances = [
+      ['left', Math.abs(event.clientX - layoutRect.left)],
+      ['right', Math.abs(layoutRect.right - event.clientX)],
+      ['top', Math.abs(event.clientY - layoutRect.top)],
+      ['bottom', Math.abs(layoutRect.bottom - event.clientY)]
+    ].sort((a, b) => a[1] - b[1]);
+    dragState.outerZone = distances[0][0];
+    showOuterPreview(layoutRect, dragState.outerZone);
   }
 
   function clearDragVisuals(options) {
@@ -5832,46 +7024,6 @@ Keep chat text under about 180 words, excluding panel content.`;
     $$('.drop-zone.is-active', els.layoutRoot).forEach(zone => zone.classList.remove('is-active'));
     hideDragTargets();
     dragState = null;
-  }
-
-  function showDragTargets() {
-    if (!els.dragDropTargets) return;
-    els.dragDropTargets.hidden = false;
-    els.dragTrayTarget.classList.remove('is-active');
-    els.dragTrashTarget.classList.remove('is-active');
-  }
-
-  function hideDragTargets() {
-    if (!els.dragDropTargets) return;
-    els.dragDropTargets.hidden = true;
-    els.dragTrayTarget.classList.remove('is-active');
-    els.dragTrashTarget.classList.remove('is-active');
-  }
-
-  function pointInRect(x, y, rect) {
-    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-  }
-
-  function shredAndDelete(cardId, ghost, trashRect) {
-    const finish = () => {
-      if (ghost) ghost.remove();
-      if (state.cards[cardId]) deleteCard(cardId);
-    };
-    if (!ghost || !trashRect || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      finish();
-      return;
-    }
-    ghost.classList.add('is-shredding');
-    const ghostRect = ghost.getBoundingClientRect();
-    const base = ghost.style.transform || '';
-    const dx = (trashRect.left + trashRect.width / 2) - (ghostRect.left + ghostRect.width / 2);
-    const dy = (trashRect.top + trashRect.height / 2) - (ghostRect.top + ghostRect.height / 2);
-    ghost.animate([
-      { transform: base + ' translate(0, 0) scale(1)', opacity: 1, offset: 0 },
-      { transform: base + ' translate(' + dx * 0.5 + 'px,' + dy * 0.5 + 'px) scale(.84)', opacity: .86, offset: .45 },
-      { transform: base + ' translate(' + dx + 'px,' + (dy + 12) + 'px) scale(.36)', opacity: 0, offset: 1 }
-    ], { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-    setTimeout(finish, 600);
   }
 
   function openCardMenu(x, y, cardId, paneId, trigger) {
@@ -6927,9 +8079,145 @@ Keep chat text under about 180 words, excluding panel content.`;
     }
   }
 
+  function formatFileSize(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function isImageAttachment(file) {
+    return /^image\/(png|jpe?g|webp|gif)$/i.test(file.type || '');
+  }
+
+  function isTextAttachment(file) {
+    if (/^text\//i.test(file.type || '')) return true;
+    return /\.(txt|md|markdown|csv|json|log|html?|css|m?js|cjs|tsx?|jsx|xml|ya?ml|toml|ini|py|rb|go|rs|java|[ch]|hpp|cpp|cs|php|sh|ps1|sql|env)$/i.test(file.name || '');
+  }
+
+  function readFileContent(file, mode) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error || new Error('Could not read file.'));
+      if (mode === 'data') reader.readAsDataURL(file);
+      else reader.readAsText(file);
+    });
+  }
+
+  function attachmentMeta(attachment) {
+    const size = formatFileSize(attachment.size);
+    const kind = attachment.type === 'image' ? 'Image' : 'Text';
+    return size ? kind + ' · ' + size : kind;
+  }
+
+  function renderComposerAttachments() {
+    const host = els.composerAttachments;
+    host.innerHTML = '';
+    host.hidden = composerAttachments.length === 0;
+    composerAttachments.forEach(attachment => {
+      const chip = el('div', 'attachment-chip');
+      chip.dataset.attachmentId = attachment.id;
+      if (attachment.type === 'image') {
+        const thumb = el('img', 'attachment-thumb');
+        thumb.src = attachment.dataUrl;
+        thumb.alt = attachment.name;
+        chip.append(thumb);
+      } else {
+        const icon = el('span', 'attachment-file-icon');
+        icon.innerHTML = SVG.note;
+        chip.append(icon);
+      }
+      const copy = el('div', 'attachment-copy');
+      copy.append(el('span', 'attachment-name', attachment.name));
+      copy.append(el('span', 'attachment-meta', attachmentMeta(attachment)));
+      const remove = iconButton('attachment-remove', SVG.x, 'Remove ' + attachment.name);
+      remove.addEventListener('click', () => {
+        composerAttachments = composerAttachments.filter(item => item.id !== attachment.id);
+        renderComposerAttachments();
+        syncComposer();
+      });
+      chip.append(copy, remove);
+      host.append(chip);
+    });
+  }
+
+  async function addComposerAttachments(fileList) {
+    if (state.busy) return;
+    const files = Array.from(fileList || []);
+    for (const file of files) {
+      if (composerAttachments.length >= ATTACHMENT_LIMIT) {
+        showToast('Attach up to ' + ATTACHMENT_LIMIT + ' files per message');
+        break;
+      }
+      const name = String(file.name || (isImageAttachment(file) ? 'Image' : 'File')).slice(0, 120);
+      try {
+        if (isImageAttachment(file)) {
+          if (file.size > MAX_IMAGE_BYTES) {
+            showToast('“' + name + '” is larger than 8 MB');
+            continue;
+          }
+          const imageBytes = composerAttachments.reduce((total, attachment) => total + (attachment.type === 'image' ? attachment.size : 0), 0);
+          if (imageBytes + file.size > MAX_TOTAL_IMAGE_BYTES) {
+            showToast('Image attachments are limited to 12 MB total');
+            continue;
+          }
+          composerAttachments.push({
+            id: nextId('attachment'),
+            type: 'image',
+            name,
+            mime: file.type || 'image/*',
+            size: file.size,
+            dataUrl: await readFileContent(file, 'data')
+          });
+        } else if (isTextAttachment(file)) {
+          if (file.size > MAX_TEXT_BYTES) {
+            showToast('“' + name + '” is larger than 1 MB');
+            continue;
+          }
+          const used = composerAttachments.reduce((total, attachment) => total + (attachment.text ? attachment.text.length : 0), 0);
+          const remaining = MAX_TOTAL_TEXT_CHARS - used;
+          if (remaining <= 0) {
+            showToast('Text attachment limit reached');
+            continue;
+          }
+          const text = await readFileContent(file, 'text');
+          composerAttachments.push({
+            id: nextId('attachment'),
+            type: 'text',
+            name,
+            mime: file.type || 'text/plain',
+            size: file.size,
+            text: String(text || '').slice(0, Math.min(MAX_TEXT_CHARS, remaining))
+          });
+        } else {
+          showToast('Attach images or text-based files');
+        }
+      } catch (error) {
+        showToast('“' + name + '” could not be attached');
+      }
+    }
+    renderComposerAttachments();
+    syncComposer();
+  }
+
+  function takeComposerAttachments() {
+    const taken = composerAttachments.map(attachment => Object.assign({}, attachment));
+    composerAttachments = [];
+    renderComposerAttachments();
+    return taken;
+  }
+
+  function copyAttachmentsForHistory(attachments) {
+    return attachments.map(attachment => attachment.type === 'image'
+      ? { type: 'image', name: attachment.name, mime: attachment.mime, dataUrl: attachment.dataUrl }
+      : { type: 'text', name: attachment.name, mime: attachment.mime, text: attachment.text });
+  }
+
   function syncComposer() {
     const hasText = els.input.value.trim().length > 0;
-    els.send.disabled = !hasText || state.busy;
+    els.send.disabled = (!hasText && composerAttachments.length === 0) || state.busy;
+    els.attachBtn.disabled = state.busy;
     els.composer.classList.toggle('is-busy', state.busy);
   }
 
@@ -6938,25 +8226,41 @@ Keep chat text under about 180 words, excluding panel content.`;
     els.input.style.height = Math.min(els.input.scrollHeight, 168) + 'px';
   }
 
-  async function sendMessage(raw) {
+  async function sendMessage(raw, options) {
+    const opts = options || {};
     const text = String(raw || '').trim();
-    if (!text || state.busy) return;
+    const usingComposer = !!opts.fromComposer;
+    const provided = Array.isArray(opts.attachments) ? opts.attachments : null;
+    const checkAttachments = provided || (usingComposer ? composerAttachments : []);
+    if ((!text && !checkAttachments.length) || state.busy) return;
 
     if (!state.apiKey) {
       pendingPrompt = text;
+      pendingAttachments = checkAttachments.map(attachment => Object.assign({}, attachment));
       openSettings();
       return;
     }
 
+    let attachments;
+    if (provided) attachments = provided.map(attachment => Object.assign({}, attachment));
+    else if (usingComposer) attachments = takeComposerAttachments();
+    else attachments = [];
+
     state.busy = true;
     syncComposer();
     hideHero();
-    addUserMessage(text);
-    els.input.value = '';
-    resizeInput();
+    addUserMessage(text, attachments);
+    if (usingComposer) {
+      els.input.value = '';
+      if (provided) {
+        composerAttachments = [];
+        renderComposerAttachments();
+      }
+      resizeInput();
+    }
     syncComposer();
 
-    state.history.push({ role: 'user', content: text });
+    state.history.push({ role: 'user', content: text, attachments: copyAttachmentsForHistory(attachments) });
     const typingRow = addTyping();
 
     try {
@@ -6964,22 +8268,31 @@ Keep chat text under about 180 words, excluding panel content.`;
       typingRow.remove();
       const rawResponse = cleanModelOutput(responseText);
       const parsed = parseTags(rawResponse);
-      const starter = parsed.panels.length ? null : starterPanelFor(text);
-      const panels = starter ? [starter] : parsed.panels;
-      const fallback = "Done — I've shaped that into your project.";
-      const chatText = parsed.chat || (panels.length ? fallback : rawResponse);
+      const extracted = extractPanelsFromMarkdown(parsed.chat || '', text);
+      let panels = parsed.panels.concat(extracted).slice(0, 12);
+      if (!panels.length) {
+        const starter = starterPanelFor(text);
+        if (starter) panels = [starter];
+      }
+      const fallback = "Done. I've shaped that into your workspace.";
+      const chatText = parsed.display || rawResponse || (panels.length ? fallback : '');
 
       if (!chatText && !panels.length) {
         throw new Error('Jory returned a response with no readable content.');
       }
 
       state.history.push({ role: 'assistant', content: rawResponse });
-      addAssistantMessage(chatText, panels.length);
-      if (panels.length) addPanels(panels);
-
-      if (panels.length) {
-        await wait(180);
-        scrollWorkspace();
+      const assistantRow = addAssistantMessage(chatText, panels.length);
+      const created = panels.length ? addPanels(panels) : [];
+      if (created.length) {
+        const jump = assistantRow.querySelector('.msg-jump');
+        if (jump) {
+          jump.classList.add('is-sending');
+          setTimeout(() => jump.classList.remove('is-sending'), 1800);
+        }
+        await wait(360);
+        flyCardsToWorkspace(assistantRow, created);
+        setTimeout(scrollWorkspace, 1600);
       }
     } catch (error) {
       typingRow.remove();
@@ -6994,9 +8307,86 @@ Keep chat text under about 180 words, excluding panel content.`;
     }
   }
 
+  function submitComposer() {
+    sendMessage(els.input.value, { fromComposer: true });
+  }
+
   els.composer.addEventListener('submit', event => {
     event.preventDefault();
-    sendMessage(els.input.value);
+    submitComposer();
+  });
+
+  els.input.addEventListener('input', () => {
+    resizeInput();
+    syncComposer();
+  });
+
+  els.input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      submitComposer();
+    }
+  });
+
+  els.attachBtn.addEventListener('click', () => {
+    if (!state.busy) els.attachmentInput.click();
+  });
+
+  els.attachmentInput.addEventListener('change', () => {
+    const files = Array.from(els.attachmentInput.files || []);
+    els.attachmentInput.value = '';
+    if (files.length) addComposerAttachments(files);
+  });
+
+  els.input.addEventListener('paste', event => {
+    const files = event.clipboardData && event.clipboardData.files;
+    if (files && files.length) {
+      event.preventDefault();
+      addComposerAttachments(files);
+    }
+  });
+
+  let composerDragDepth = 0;
+  const hasDraggedFiles = event => {
+    const types = event.dataTransfer && event.dataTransfer.types;
+    return types && Array.from(types).includes('Files');
+  };
+  els.composerArea.addEventListener('dragenter', event => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    composerDragDepth++;
+    els.composerArea.classList.add('is-dragover');
+  });
+  els.composerArea.addEventListener('dragover', event => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+  });
+  els.composerArea.addEventListener('dragleave', () => {
+    composerDragDepth = Math.max(0, composerDragDepth - 1);
+    if (!composerDragDepth) els.composerArea.classList.remove('is-dragover');
+  });
+  els.composerArea.addEventListener('drop', event => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    composerDragDepth = 0;
+    els.composerArea.classList.remove('is-dragover');
+    if (event.dataTransfer.files && event.dataTransfer.files.length) {
+      addComposerAttachments(event.dataTransfer.files);
+    }
+  });
+  window.addEventListener('dragover', event => {
+    if (hasDraggedFiles(event)) event.preventDefault();
+  });
+  window.addEventListener('drop', event => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    composerDragDepth = 0;
+    els.composerArea.classList.remove('is-dragover');
+  });
+  window.addEventListener('dragend', () => {
+    composerDragDepth = 0;
+    els.composerArea.classList.remove('is-dragover');
   });
 
   els.input.addEventListener('input', () => {
