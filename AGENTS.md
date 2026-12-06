@@ -1,20 +1,20 @@
-# AGENTS.md — Jory project memory and working rules
+# AGENTS.md — Kristy project memory and working rules
 
 ## Project
 
-Jory is a single-file, dark-mode AI companion prototype. It begins as a conversation and automatically materializes structured project cards from the conversation. Multiple projects are tabs in one local project library.
+Kristy is a single-file, dark-mode AI companion prototype. It begins as a conversation and automatically materializes structured project cards from the conversation. Multiple projects are tabs in one local project library.
 
 - **Entry point:** `index.html` (vanilla HTML/CSS/JS; no build step).
 - **AI layer:** OpenRouter Chat Completions with a user-supplied API key (BYOK).
 - **Default model:** `openai/gpt-4o-mini`; any OpenRouter model ID can be entered in the connect sheet.
 - **Current version:** see `VERSION`.
-- **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Jory server. The optional encrypted API-key vault, non-secret model preference, chat/project split ratio, and full-width project preference may also persist. Attachments are sent only to OpenRouter with the current request.
+- **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Kristy server. The optional encrypted API-key vault, non-secret model preference, chat/project split ratio, and full-width project preference may also persist. Attachments are sent only to OpenRouter with the current request.
 
 ## Repository state — handoff
 
 - `README.md` is the project entry summary for humans and fresh agent sessions.
 - `main` is the integrated line: the layout checkpoint, multimodal chat with crafted-card animation, and the tabbed project library.
-- `feature/Projects` contains the project tabs, rename/save/delete, project library, `.jory` import/export, welcome-first start screen, motion polish, and drag-down targets. It is merged into `main`.
+- `feature/Projects` contains the project tabs, rename/save/delete, project library, `.kristy` import/export, welcome-first start screen, motion polish, and drag-down targets. It is merged into `main`.
 - `feature/Chat` contains multimodal chat attachments and crafted-card animation. It is merged into `main`.
 - `feature/layout` is the layout checkpoint with the layout work, chat docking, card tray, and earlier handoff documentation.
 - `features/Global` is parked on the layout checkpoint.
@@ -22,11 +22,11 @@ Jory is a single-file, dark-mode AI companion prototype. It begins as a conversa
 
 ## Project model
 
-The former clean-start question is resolved. Jory keeps a local project library: projects are keyed by random ID, the active project ID is persisted, and startup restores the last active project. Projects are tabs. “New project” creates an empty project without overwriting the current one; importing a project also creates a new tab. Each project autosaves independently. The legacy single-workspace autosave migrates once into “My project.” Chat history remains session-global and is not project-scoped.
+The former clean-start question is resolved. Kristy keeps a local project library: projects are keyed by random ID, the active project ID is persisted, and startup restores the last active project. Projects are tabs. “New project” creates an empty project without overwriting the current one; importing a project also creates a new tab. Each project autosaves independently. The legacy single-workspace autosave migrates once into “My project.” Chat history remains session-global and is not project-scoped.
 
 ## Persistent project memory — mandatory
 
-Before changing Jory, read:
+Before changing Kristy, read:
 
 1. `DECISIONS.md` — the durable decision log.
 2. `CHANGELOG.md` — the version log.
@@ -72,8 +72,8 @@ Use semver-style versions:
 - The outer chat/project boundary is resizable with a keyboard-accessible divider. The ratio is a non-secret local preference; keep minimum widths for both panes. While the active project has no cards, chat takes the majority of the shell; once cards exist it settles to about one-third and the project takes the larger area.
 - Programmatic shell ratio changes between the empty and content modes animate; divider drags and the initial load stay immediate. Newly created cards lift in once with a staggered entrance, and structural re-renders must not replay entrance animations. Respect `prefers-reduced-motion`.
 - The start-screen heading is “Welcome.” Keep the empty-project chat dominant and the project pane usable.
-- The project workspace has a full-width default and a contained alternative. Expose the choice in the Layout popover and persist it as a non-secret local preference; it is not part of `.jory`.
-- The chat may be docked into the project as a transient “Chat” card and undocked back to the shell. Docking is undoable within the session but is not persisted; chat content never enters IndexedDB or `.jory` exports.
+- The project workspace has a full-width default and a contained alternative. Expose the choice in the Layout popover and persist it as a non-secret local preference; it is not part of `.kristy`.
+- The chat may be docked into the project as a transient “Chat” card and undocked back to the shell. Docking is undoable within the session but is not persisted; chat content never enters IndexedDB or `.kristy` exports.
 - Minimizing a card removes it from its pane and places it in the bottom card tray. Minimized cards must not occupy a panel. Restore returns the card to the active pane (or a newly created pane) and activates its tab.
 - Every card can be minimized independently from its pane. Keep per-card minimized state (`workspace.minimizedCards`) distinct from pane minimization (`workspace.docked`).
 
@@ -88,20 +88,21 @@ Use semver-style versions:
 - Dropping a tab in the workspace background outside all panes previews the nearest outer edge and creates a pane spanning the full width (top/bottom) or full height (left/right). The source pane is pruned if it becomes empty.
 - While dragging a tab, show a bottom-center Minimize target and a lower-right Delete target. Dropping on Minimize uses the normal tray minimization path; dropping on Delete runs the shred animation and then the normal delete path, preserving undo. Keep both actions available from the card menu for keyboard users.
 - While dragging a tab, also show a far-right vertical menu whose Maximize (top), Save (middle), and Delete (bottom) zones fill the available vertical height as a narrow, padded right-edge strip. It takes precedence over other drop targets, activates and maximizes the dragged card’s pane, saves the active project, and shreds/deletes with undo. Keep the keyboard equivalents in the card menu and project Save action.
-- Manual note, checklist, tasks, and table cards can be added from the empty state, the Layout popover, and empty panes. Manual cards use unique titles and skip the crafting sequence. Add column and Add row split the active pane into two equal panes and activate a new empty pane with an Add a card action; empty panes are valid layout state.
+- Manual cards use a guided Create flow: choose Table, Note, List, or Tasks, then Blank card or a typed topic that becomes the title. The flow is available from the empty state, the Layout popover, and empty panes. Manual cards use unique titles and skip the crafting sequence. Add column and Add row split the active pane into two equal panes and activate a new empty pane with an Add a card action; empty panes are valid layout state.
+- Show a plus control on the rightmost and bottom-most layout borders while a project has cards. The right control adds a full-height column to the outer layout, and the bottom control adds a full-width row. Both are undoable, clear maximize, activate the new empty pane, and open the guided creator for it.
 - Table cards support a persisted filter and ascending/descending/unsorted column sort. Filtering and sorting are a view over the stored rows; row deletion must map to the underlying row object, and structural table edits must schedule autosave.
 - Keep the Move dialog as the keyboard equivalent of drag-and-drop. It must remain fully keyboard operable.
 - Divider and junction drags update ratios live without rebuilding card DOM. Clamp ratios against a minimum pane size.
 - A unified junction handle is used when both children of a split are perpendicular splits with matching ratios. It adjusts the shared crossing.
 - Minimized panes become dock chips and retain their cards. Maximized panes hide the tree but never destroy it.
-- Cards minimize independently by leaving the pane for the bottom card tray; they can be restored from a tray chip. The tray state is part of the layout, undo snapshots, autosave, and `.jory` portability.
+- Cards minimize independently by leaving the pane for the bottom card tray; they can be restored from a tray chip. The tray state is part of the layout, undo snapshots, autosave, and `.kristy` portability.
 - Dragging a pane tab downward reveals Minimize and Delete targets at the bottom of the project pane. Minimize sends the card to the tray; Delete shreds the ghost and deletes the card with undo. These pointer targets must not remove the pane edge/center drops or the keyboard Move dialog.
 - Layout undo snapshots the tree, pane assignments, minimized cards, and docked panes. Do not remove card content from memory when a card leaves the visible layout; restore it on undo.
 - The docked chat is a transient card. Filter it out of project serialization and export, including when it is minimized to the tray, and restore the chat shell on reload/import.
-- Autosave each project independently to IndexedDB and support `.jory` export/import. Treat imported files as untrusted; validate and remap IDs before committing.
-- The project file format is `jory.project` version 2 and the export extension is `.jory`. The IndexedDB database is `jory-projects`, with a `projects` store keyed by random project ID and a `meta` store for the active project ID. Legacy `jory-workspace` version 2 data is read once into a “My project” project and left intact. Legacy Jory `jory.workspace` version 1 files remain importable. Importing creates a new project rather than replacing the active one.
+- Autosave each project independently to IndexedDB and support `.kristy` export/import. Treat imported files as untrusted; validate and remap IDs before committing.
+- The project file format is `kristy.project` version 2 and the export extension is `.kristy`. The IndexedDB database is `kristy-projects`, with a `projects` store keyed by random project ID and a `meta` store for the active project ID. The legacy `jory-projects` library is copied once into `kristy-projects` and left intact; legacy `jory-workspace` version 2 data is read once into a “My project” project and left intact. Legacy Jory `jory.project` version 2 and `jory.workspace` version 1 files remain importable. Importing creates a new project rather than replacing the active one.
 - Project IDs must not be derived from the volatile layout ID counter; use `crypto.randomUUID()` with a timestamp/random fallback so a reload cannot reuse a stored key.
-- Keep file, storage, and UI naming Jory-native. Do not reintroduce borrowed external project naming.
+- Keep file, storage, and UI naming Kristy-native. Legacy Jory database, preference, and export identifiers are read-only compatibility contracts; do not reintroduce borrowed external project naming.
 
 ## AI and request rules
 
@@ -115,6 +116,8 @@ Use semver-style versions:
 - Chat attachments are client-side only. Images become `image_url` content parts with data URLs; text-based files become labeled text context. Keep limits and supported types in sync between UI, request building, README, and decisions.
 - Structured requests such as flight searches, itineraries, comparisons, tables, and plans must create cards even without “add to workspace.” Keep the prompt examples in sync, and preserve the bounded client-side recovery fallback for responses that ignore the rule. Recovery must not turn ordinary conversation, creative writing, or chat-only answers into cards.
 - The composer supports @ card mentions with autocomplete. The focused-card context is appended to the API user message, capped, and stored in session history. When an assistant panel title matches a focused card, update that card in place, snapshot the previous panel for a session-only per-card revert, and highlight the changed card/tab. Manual edits clear the pending revert.
+- Assistant replies about an @mentioned card must not auto-create commentary or meta panels. Only an explicit same-title panel updates the focused card; every other panel stays in chat as a suggestion chip that the user can click or drag into the project. Suggestion chips are session-only and are not serialized until promoted.
+- Do not create cards that describe the assistant’s own actions or the workspace. Meta commentary belongs in chat by default.
 - Render Markdown safely in chat; never show raw `###`/`**` markers as plain text and never inject model HTML.
 - Markdown block extraction and optional tags both drive workspace creation. A future streaming implementation must hide tag syntax and preserve reliable extraction.
 - Newly generated cards use the fresh-card animation path. Every card created by a chat response gets its own staggered landing pulse, not only the active card. Do not apply the sequence to imports, undo/redo, reloads, or workspace switches, and keep the global reduced-motion rule effective.
@@ -129,11 +132,11 @@ Use semver-style versions:
   - optional tab-scoped `sessionStorage`;
   - optional encrypted `localStorage` vault using AES-GCM 256, PBKDF2-SHA256 (310,000 iterations), random salt/IV.
 - Never store the passphrase or a plaintext key in persistent storage.
-- Project content is autosaved locally in IndexedDB and included in exported `.jory` files; it is not encrypted. Chat history stays in memory. Do not put secrets in project cards.
-- Attachments are session-only. Never write image data URLs or text-file contents to IndexedDB or `.jory`, and never log them. They may be sent only to OpenRouter as part of the current request.
+- Project content is autosaved locally in IndexedDB and included in exported `.kristy` files; it is not encrypted. Chat history stays in memory. Do not put secrets in project cards.
+- Attachments are session-only. Never write image data URLs or text-file contents to IndexedDB or `.kristy`, and never log them. They may be sent only to OpenRouter as part of the current request.
 - Attachment limits: 4 per message; 8 MB per image and 12 MB total images; 1 MB and 16,000 characters per text file; 24,000 characters of text files per message; at most four images are included across trimmed history. Reject SVG and unsupported types.
 - The docked Chat card is transient and must be excluded from project autosave and export.
-- Treat imported `.jory` content as untrusted: validate its shape, remap IDs, and render values with `textContent`.
+- Treat imported `.kristy` content as untrusted: validate its shape, remap IDs, and render values with `textContent`.
 - Keep the CSP restrictive: connections only to OpenRouter, no third-party scripts, no external assets.
 - Render untrusted content with `textContent`; do not introduce HTML injection. Markdown links must be HTTP(S); Markdown images must be HTTP(S) or base64 image data URLs.
 - The connect sheet must keep the key masked by default and clear the input after saving or closing.
@@ -154,17 +157,17 @@ Use semver-style versions:
 - For drag destinations, confirm outer-edge drops create full-axis panes, tray drops minimize, trash drops shred and delete with Undo, drop targets disappear after drop/cancel, and reduced motion skips the shred animation.
 - Confirm every card created by a response receives a landing pulse on its tab, including cards whose ghost flight is skipped on mobile, and that reduced motion disables the pulse.
 - Confirm the “Crafting N cards” status appears with the real count, does not shift header controls, and fades after the sequence.
-- For layout work, also test: drag with all five zones, keyboard Move, each preset, divider drag/keyboard/double-click, junction drag/keyboard/double-click, tab activation/maximize, pane minimize/restore, undo/redo, autosave reload, and `.jory` export/import at desktop and mobile widths.
+- For layout work, also test: drag with all five zones, keyboard Move, each preset, divider drag/keyboard/double-click, junction drag/keyboard/double-click, tab activation/maximize, pane minimize/restore, undo/redo, autosave reload, and `.kristy` export/import at desktop and mobile widths.
 - Also test the chat/project divider (drag/keyboard/double-click), chat dock/undock and its transient persistence behavior, per-card minimize to the tray and restore, migration of legacy collapsed cards, mobile docked chat, and the full-width/contained project toggle including reload persistence.
 - Test the adaptive shell: an empty project uses the dominant chat split, adding a card moves chat to roughly one-third, removing the last card restores the start split, and switching between empty and populated projects updates the split.
 - Test the start-to-project motion: the split eases rather than snaps, the empty state crossfades into the layout, newly created cards and tabs lift once and clean up, structural re-renders do not replay the lift, and reduced motion suppresses the transition and lift.
 - Test drag-down targets: they appear on drag, highlight on hover, minimize to the tray, delete with undo, hide after release, and preserve the edge/center drops. Reduced motion skips the shred travel.
 - Test the far-right drag menu: visibility before/during/after drag, Maximize/Save/Delete order and highlighting, maximize + restore, project-save toast, delete shredding with undo, and its precedence over overlapping drop targets.
-- Test manual cards and layout splits: add each manual type from the empty state and Layout popover, add cards to an empty pane, add a column and row, and confirm undo/autosave.
+- Test manual cards and layout splits: run the guided Create flow for each type from the empty state and Layout popover, create both blank and typed-topic cards, add cards to an empty pane, add a column and row from the popover, add a right column and bottom row from the edge controls, and confirm undo/autosave.
 - Test table tools: filter rows, clear the filter, cycle ascending/descending/unsorted, delete a row and column while sorted/filtered, and reload to confirm persisted view state.
-- Test @ mentions and assistant revisions: autocomplete insertion, focused context in the API request, in-place update by matching title/type, tab/card highlighting, revert of an update, removal of a new assistant card, and clearing the revert after a manual edit.
+- Test @ mentions and assistant revisions: autocomplete insertion, focused context in the API request, in-place update by matching title/type, tab/card highlighting, revert of an update, removal of a new assistant card, and clearing the revert after a manual edit. Confirm meta commentary about a focused card stays in chat as a suggestion chip, that clicking and dragging the chip add the card, and that explicit same-title panels still update automatically.
 - Test the starter prompts: each of the five prompts creates at least one card even when the model returns only chat text, while ordinary chat prompts still create no card.
 - Test the project library: create, rename, switch, save, delete, last-project guard, duplicate-name suffixing, per-project content isolation, active-project restore after reload, and project-tab keyboard behavior.
-- Test storage and portability: a legacy `jory-workspace` autosave must migrate once into “My project” and be rewritten as `jory.project` v2; `.jory` export/import must round-trip; a legacy `jory.workspace` v1 export must import as a new project.
+- Test storage and portability: a legacy `jory-projects` library must copy once into `kristy-projects` with the active project preserved; a legacy `jory-workspace` autosave must migrate once into “My project” and be written as `kristy.project` v2; `.kristy` export/import must round-trip; legacy `jory.project` v2 and `jory.workspace` v1 exports must import as new projects.
 - Use a local HTTP server rather than `file://` when testing IndexedDB persistence and CSP behavior.
 - If browser testing is unavailable, record that limitation in the changelog and decision log.

@@ -1,6 +1,6 @@
 # Version Log
 
-Jory uses semver-style versioning for a single-file prototype:
+Kristy uses semver-style versioning for a single-file prototype:
 
 - **Patch** — fixes, copy changes, documentation, security hardening without new product capability.
 - **Minor** — new user-facing capability or a meaningful architecture change before 1.0.
@@ -11,7 +11,61 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.13.0`
+**Current version:** `0.15.0`
+
+---
+
+## 0.15.0 - 2026-12-06 - Kristy rebrand, crystallized mark, and storage migration
+
+**Type:** Minor
+
+### Added
+- The product is now Kristy across the document title, header, hero, composer, connect sheet, system prompt, thinking status, OpenRouter attribution, error copy, and project import/export.
+- A new faceted spark brand mark across the header, hero, project empty state, connect sheet, and assistant avatar, plus a matching simplified favicon. The four-point thought spark now carries the vertical and horizontal cuts of the project layout, with one facet lit, so it reads as conversation becoming structure.
+- One-time migration from the legacy `jory-projects` IndexedDB library into `kristy-projects`, preserving project IDs and the active project while leaving the legacy library intact.
+- Fallback reads for legacy `jory.*` model, vault, session, and layout-preference keys, with legacy auth copies cleared on save or forget.
+- `.kristy` project files using the `kristy.project` version 2 format.
+
+### Changed
+- Hero copy now reads “Kristy is an AI companion that turns conversation into clear, structured projects,” and the composer hint follows the new voice.
+- Exports use the `.kristy` extension with a `kristy-project` filename fallback.
+- Current brand, storage, and export identifiers are Kristy-native; legacy Jory identifiers remain only as read and migration paths.
+- Legacy `jory.project` version 2 and `jory.workspace` version 1 files still import, and `.jory` remains accepted by the import picker.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium loads the rebrand with no console errors, the faceted mark renders at header and hero sizes, legacy projects migrate, and `.kristy` export/import round-trips.
+
+**Decisions:** D-080 through D-081.
+
+---
+
+## 0.14.0 - 2026-12-06 - Chat-held commentary, edge add controls, and guided card creation
+
+**Type:** Minor
+
+### Added
+- Assistant replies about an @mentioned card now keep non-update panels in chat as suggestion chips. Each chip adds its card when clicked or dragged onto the project; suggestions are session-only until promoted.
+- A plus control on the rightmost project layout border adds a new full-height column, and a plus control on the bottom border adds a new full-width row. Both are undoable and open the card creator for the new pane.
+- A guided Create flow: choose Table, Note, List, or Tasks, then choose a blank card or type what it is about. The typed topic becomes the card title. The flow is available from the empty state, the Layout popover, empty panes, and the edge add controls.
+
+### Changed
+- Focused-card replies now auto-update only through explicit same-title panel tags. Markdown-extracted sections from focused replies stay in chat with a click/drag promotion path.
+- Commentary-shaped panel titles such as “Comment on …” are treated as suggestions even without an @ mention.
+- The system prompt now tells the model to keep commentary and discussion about a card in chat and to emit a panel for a focused card only when the user asks to change or extend it.
+- The Layout popover’s new-card choices now seed the guided creator instead of inserting a blank card immediately, and the labels follow Table / Note / List / Tasks.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium (Playwright with the cached Chromium build) covered the empty-state creator, typed table creation, right/bottom edge adds, typed column and row cards, a focused-card meta comment staying in chat, click promotion, explicit same-title focused updates, drag promotion onto the workspace, and a clean console.
+
+### Known limitations
+- Suggested cards are session-only and are not persisted or exported until added.
+- Native drag promotion depends on HTML drag-and-drop; the click path remains the keyboard and fallback path.
+- The meta-comment title heuristic may hold back a legitimate card whose title starts with a commentary phrase.
+- Edge add controls are pointer targets but still keyboard reachable by tabbing; they are not part of project data.
+
+**Decisions:** D-077 through D-079.
 
 ---
 

@@ -7,7 +7,9 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://openrouter.ai; font-src 'self' data:; base-uri 'none'; form-action 'self';">
-<title>Jory — Welcome</title>
+<meta name="description" content="Kristy turns conversation into clear, structured projects.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23141417'/%3E%3Cpath fill='%23e5c4ac' d='M12 2.4c.42 5.15 4.55 9.28 9.7 9.7-5.15.42-9.28 4.55-9.7 9.7-.42-5.15-4.55-9.28-9.7-9.7 5.15-.42 9.28-4.55 9.7-9.7Z'/%3E%3C/svg%3E">
+<title>Kristy — Welcome</title>
 <style>
   :root {
     color-scheme: dark;
@@ -111,6 +113,7 @@
     padding: 0 30px;
   }
   .chat-top { justify-content: space-between; }
+  .brand-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-mark {
     width: 28px;
@@ -119,11 +122,13 @@
     display: grid;
     place-items: center;
     color: var(--accent);
-    background: linear-gradient(145deg, rgba(229,196,172,.18), rgba(229,196,172,.045));
+    background:
+      radial-gradient(120% 120% at 24% 14%, rgba(255,255,255,.09), transparent 44%),
+      linear-gradient(145deg, rgba(229,196,172,.18), rgba(229,196,172,.045));
     border: 1px solid rgba(229,196,172,.17);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 18px -10px rgba(229,196,172,.35);
   }
-  .brand-mark svg { width: 15px; height: 15px; }
+  .brand-mark svg { width: 18px; height: 18px; }
   .brand-name { font-size: 15px; font-weight: 630; letter-spacing: -.012em; }
   .brand-meta {
     font-size: 10px;
@@ -158,7 +163,8 @@
     place-items: center;
     color: var(--accent);
     background:
-      linear-gradient(150deg, rgba(229,196,172,.19), rgba(229,196,172,.035) 70%),
+      radial-gradient(120% 120% at 28% 12%, rgba(255,255,255,.1), transparent 46%),
+      linear-gradient(150deg, rgba(229,196,172,.19), rgba(169,195,168,.04) 45%, rgba(229,196,172,.035) 72%),
       rgba(255,255,255,.012);
     border: 1px solid rgba(229,196,172,.2);
     box-shadow:
@@ -166,7 +172,7 @@
       0 20px 55px -24px rgba(229,196,172,.3),
       0 0 0 8px rgba(229,196,172,.025);
   }
-  .hero-mark svg { width: 25px; height: 25px; }
+  .hero-mark svg { width: 30px; height: 30px; }
   .hero-name {
     font-size: 10.5px;
     letter-spacing: .32em;
@@ -2567,6 +2573,166 @@
   .popover-action svg { width: 11px; height: 11px; }
   .popover-action:hover, .popover-action:focus-visible { color: var(--text-2); background: rgba(255,255,255,.045); }
 
+  .edge-add {
+    position: absolute;
+    z-index: 8;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(30,30,35,.96), rgba(18,18,22,.98));
+    color: var(--text-3);
+    box-shadow: 0 8px 22px -10px rgba(0,0,0,.9);
+    cursor: pointer;
+    opacity: .58;
+    transition: opacity .18s var(--ease), color .18s, border-color .18s, background .18s, transform .18s var(--ease);
+  }
+  .edge-add svg { width: 12px; height: 12px; }
+  .edge-add:hover, .edge-add:focus-visible {
+    opacity: 1;
+    color: var(--accent);
+    border-color: rgba(229,196,172,.32);
+    background: linear-gradient(180deg, rgba(44,37,31,.98), rgba(22,19,21,.98));
+  }
+  .edge-add:focus-visible { outline: 2px solid rgba(229,196,172,.5); outline-offset: 2px; }
+  .edge-add-right { right: 5px; top: 50%; width: 22px; height: 46px; transform: translateY(-50%); }
+  .edge-add-bottom { bottom: 5px; left: 50%; width: 46px; height: 22px; transform: translateX(-50%); }
+  .edge-add-right:hover, .edge-add-right:focus-visible { transform: translateY(-50%) scale(1.04); }
+  .edge-add-bottom:hover, .edge-add-bottom:focus-visible { transform: translateX(-50%) scale(1.04); }
+
+  .create-popover {
+    position: fixed;
+    z-index: 70;
+    width: min(276px, calc(100vw - 24px));
+    padding: 11px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #19191e, #121216);
+    box-shadow: 0 26px 70px -24px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05);
+    animation: popIn .18s var(--ease) both;
+  }
+  .create-popover[hidden] { display: none !important; }
+  .create-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 9px; }
+  .create-kicker { color: var(--text-2); font-size: 11px; font-weight: 540; }
+  .create-close {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color .16s, background .16s;
+  }
+  .create-close svg { width: 12px; height: 12px; }
+  .create-close:hover, .create-close:focus-visible { color: var(--text); background: rgba(255,255,255,.05); }
+  .create-types { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .create-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 8px;
+    background: rgba(255,255,255,.018);
+    color: var(--text-3);
+    font: inherit;
+    font-size: 10.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: color .16s, background .16s, border-color .16s;
+  }
+  .create-type svg { width: 13px; height: 13px; flex: 0 0 13px; }
+  .create-type:hover, .create-type:focus-visible { color: var(--text); background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); }
+  .create-type.is-selected { color: var(--text); border-color: rgba(229,196,172,.28); background: rgba(229,196,172,.07); }
+  .create-topic { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.06); }
+  .create-topic[hidden] { display: none !important; }
+  .create-label { color: var(--text-3); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .create-input {
+    width: 100%;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 8px;
+    background: rgba(0,0,0,.2);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: border-color .16s, background .16s;
+  }
+  .create-input::placeholder { color: var(--text-3); opacity: .75; }
+  .create-input:focus { border-color: rgba(229,196,172,.32); background: rgba(0,0,0,.28); }
+  .create-actions { display: flex; gap: 5px; margin-top: 2px; }
+  .create-secondary, .create-primary {
+    flex: 1;
+    height: 29px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: color .16s, background .16s, border-color .16s;
+  }
+  .create-secondary { border: 1px solid rgba(255,255,255,.08); background: transparent; color: var(--text-3); }
+  .create-secondary:hover, .create-secondary:focus-visible { color: var(--text-2); background: rgba(255,255,255,.04); }
+  .create-primary { border: 1px solid transparent; background: var(--accent); color: #1b1410; font-weight: 600; }
+  .create-primary:hover, .create-primary:focus-visible { background: var(--accent-strong); }
+
+  .msg-suggestions { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.06); }
+  .msg-suggestions-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-3);
+    font-size: 9.5px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .msg-suggestions.is-done .msg-suggestions-label { color: var(--accent); }
+  .msg-suggestion-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .msg-suggestion {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 6px 9px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 999px;
+    background: rgba(255,255,255,.02);
+    color: var(--text-2);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    user-select: none;
+    transition: color .16s, background .16s, border-color .16s;
+  }
+  .msg-suggestion:hover, .msg-suggestion:focus-visible {
+    color: var(--text);
+    border-color: rgba(229,196,172,.28);
+    background: rgba(229,196,172,.06);
+  }
+  .msg-suggestion:active { cursor: grabbing; }
+  .msg-suggestion-icon { display: inline-flex; color: var(--text-3); }
+  .msg-suggestion-icon svg { width: 12px; height: 12px; display: block; }
+  .msg-suggestion-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+  .msg-suggestion-kind { color: var(--text-3); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+  .msg-suggestion-add { color: var(--accent); font-size: 14px; line-height: 1; }
+  .workspace-scroll.is-suggestion-drop::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    z-index: 20;
+    border: 1px dashed rgba(229,196,172,.5);
+    border-radius: 14px;
+    background: rgba(229,196,172,.04);
+    box-shadow: inset 0 0 0 1px rgba(229,196,172,.06);
+    pointer-events: none;
+  }
+
   .context-menu {
     position: fixed;
     z-index: 120;
@@ -2780,14 +2946,29 @@
 </style>
 </head>
 <body>
+<svg class="brand-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="kristy-spark" d="M12 2.4c.42 5.15 4.55 9.28 9.7 9.7-5.15.42-9.28 4.55-9.7 9.7-.42-5.15-4.55-9.28-9.7-9.7 5.15-.42 9.28-4.55 9.7-9.7Z"/>
+    <clipPath id="kristy-spark-clip"><use href="#kristy-spark"/></clipPath>
+    <g id="kristy-mark">
+      <use href="#kristy-spark" fill="currentColor"/>
+      <g clip-path="url(#kristy-spark-clip)">
+        <path d="M12 12 12 2.4 21.7 12Z" fill="#fff" opacity=".3"/>
+        <path d="M12 12 2.4 12 12 21.6Z" fill="#000" opacity=".14"/>
+      </g>
+      <path d="M12 2.4v19.2M2.4 12h19.2" fill="none" stroke="#0a0a0c" stroke-opacity=".78" stroke-width="1.65" stroke-linecap="round"/>
+      <use href="#kristy-spark" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width=".5"/>
+    </g>
+  </defs>
+</svg>
 <div class="app">
-  <section class="chat-pane" aria-label="Chat with Jory">
+  <section class="chat-pane" aria-label="Chat with Kristy">
     <header class="top chat-top">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+          <svg viewBox="0 0 24 24" focusable="false"><use href="#kristy-mark"/></svg>
         </div>
-        <span class="brand-name">Jory</span>
+        <span class="brand-name">Kristy</span>
       </div>
       <div class="chat-head-actions">
         <button class="connection-btn" id="connectionBtn" type="button" aria-label="Connect to OpenRouter">
@@ -2804,11 +2985,11 @@
     <div class="chat-scroll" id="chatScroll">
       <div class="hero" id="hero">
         <div class="hero-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+          <svg viewBox="0 0 24 24" focusable="false"><use href="#kristy-mark"/></svg>
         </div>
-        <div class="hero-name">Jory</div>
+        <div class="hero-name">Kristy</div>
         <h1>Welcome</h1>
-        <p class="hero-copy">Jory is an AI companion that intuitively turns your thoughts into visual projects.</p>
+        <p class="hero-copy">Kristy is an AI companion that turns conversation into clear, structured projects.</p>
         <div class="suggestions" aria-label="Suggested prompts">
           <button class="suggestion" type="button" data-prompt="Plan my week">Plan my week</button>
           <button class="suggestion" type="button" data-prompt="Organize a project">Organize a project</button>
@@ -2832,13 +3013,13 @@
           <button class="attach" id="attachBtn" type="button" aria-label="Attach images or text files" title="Attach images or text files">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 12.5 14 7a3.2 3.2 0 0 1 4.5 4.5l-7 7a5.2 5.2 0 0 1-7.4-7.4l6.8-6.8"/></svg>
           </button>
-          <textarea id="input" rows="1" placeholder="Talk to Jory…" aria-label="Message Jory" aria-autocomplete="list" aria-controls="mentionMenu" aria-expanded="false"></textarea>
+          <textarea id="input" rows="1" placeholder="Talk to Kristy…" aria-label="Message Kristy" aria-autocomplete="list" aria-controls="mentionMenu" aria-expanded="false"></textarea>
           <button class="send" id="send" type="submit" aria-label="Send message" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
           </button>
         </form>
         <div class="composer-hint">
-          <span>Jory organizes as you talk · Type @ to reference a card</span>
+          <span>Kristy shapes your thinking as you talk · Type @ to reference a card</span>
           <span>Enter to send · Shift + Enter for a new line</span>
         </div>
       </div>
@@ -2857,7 +3038,7 @@
       </div>
       <div class="ws-right">
         <div class="ws-meta">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#kristy-mark"/></svg>
           <span>Auto-organized</span>
         </div>
         <span class="craft-status" id="craftStatus" hidden>
@@ -2919,10 +3100,10 @@
         <span>New card</span>
       </div>
       <div class="new-card-grid" id="newCardGrid">
-        <button class="new-card-btn" type="button" data-card-type="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h6.5L19 7.75v11.5A1.75 1.75 0 0 1 17.25 21H7.75A1.75 1.75 0 0 1 6 19.25V4.75Z"/><path d="M14 3v5h5"/></svg><span>Note</span></button>
-        <button class="new-card-btn" type="button" data-card-type="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="4"/><path d="m8 11.8 2.3 2.3 4.8-5"/></svg><span>Checklist</span></button>
-        <button class="new-card-btn" type="button" data-card-type="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h8M10 18h10"/><path d="m3.5 5.8 1.4 1.4 2.4-2.6M3.5 11.8l1.4 1.4 2.4-2.6M3.5 17.8l1.4 1.4 2.4-2.6"/></svg><span>Tasks</span></button>
-        <button class="new-card-btn" type="button" data-card-type="table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/></svg><span>Table</span></button>
+        <button class="new-card-btn" type="button" data-card-type="table" title="Create a table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/></svg><span>Table</span></button>
+        <button class="new-card-btn" type="button" data-card-type="note" title="Create a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h6.5L19 7.75v11.5A1.75 1.75 0 0 1 17.25 21H7.75A1.75 1.75 0 0 1 6 19.25V4.75Z"/><path d="M14 3v5h5"/></svg><span>Note</span></button>
+        <button class="new-card-btn" type="button" data-card-type="checklist" title="Create a list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="4"/><path d="m8 11.8 2.3 2.3 4.8-5"/></svg><span>List</span></button>
+        <button class="new-card-btn" type="button" data-card-type="tasks" title="Create a task list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h8M10 18h10"/><path d="m3.5 5.8 1.4 1.4 2.4-2.6M3.5 11.8l1.4 1.4 2.4-2.6M3.5 17.8l1.4 1.4 2.4-2.6"/></svg><span>Tasks</span></button>
       </div>
       <div class="popover-foot">
         <button class="popover-action" id="addColumnBtn" type="button">
@@ -2946,6 +3127,24 @@
       </div>
     </div>
 
+    <div class="create-popover" id="createPopover" role="dialog" aria-label="Create a card" hidden>
+      <div class="create-head">
+        <span class="create-kicker" id="createKicker">Create a card</span>
+        <button class="create-close" id="createClose" type="button" aria-label="Close card creator" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+        </button>
+      </div>
+      <div class="create-types" id="createTypes" role="group" aria-label="Card type"></div>
+      <div class="create-topic" id="createTopic" hidden>
+        <label class="create-label" for="createTopicInput" id="createTopicLabel">About what?</label>
+        <input class="create-input" id="createTopicInput" type="text" autocomplete="off" maxlength="80" placeholder="Leave empty for a blank card" aria-label="Card topic">
+        <div class="create-actions">
+          <button class="create-secondary" id="createBlankBtn" type="button">Blank card</button>
+          <button class="create-primary" id="createConfirmBtn" type="button">Create</button>
+        </div>
+      </div>
+    </div>
+
     <div class="workspace-scroll" id="workspaceScroll">
       <div class="empty-state" id="emptyState">
         <div class="empty-inner">
@@ -2955,7 +3154,7 @@
             <span class="orbit-chip chip-1"></span>
             <span class="orbit-chip chip-2"></span>
             <span class="orbit-core">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+              <svg viewBox="0 0 24 24"><use href="#kristy-mark"/></svg>
             </span>
           </div>
           <h2 class="empty-title">Thoughts, made visible.</h2>
@@ -2999,7 +3198,7 @@
   </div>
 </div>
 
-<input id="importFile" type="file" accept=".jory,application/json" hidden>
+<input id="importFile" type="file" accept=".kristy,.jory,application/json" hidden>
 <input id="attachmentInput" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,.txt,.md,.markdown,.csv,.json,.log,.html,.htm,.css,.js,.mjs,.cjs,.ts,.tsx,.jsx,.xml,.yaml,.yml,.toml,.ini,.py,.rb,.go,.rs,.java,.c,.h,.cpp,.hpp,.cs,.php,.sh,.ps1,.sql,.env" hidden>
 
 <div class="context-menu" id="cardMenu" role="menu" aria-label="Card actions" hidden>
@@ -3058,10 +3257,10 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-describedby="settingsSub">
     <div class="modal-head">
       <div class="modal-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
+        <svg viewBox="0 0 24 24"><use href="#kristy-mark"/></svg>
       </div>
       <div class="modal-titles">
-        <h2 id="settingsTitle">Connect Jory</h2>
+        <h2 id="settingsTitle">Connect Kristy</h2>
         <p id="settingsSub">Bring your own OpenRouter key. It stays in this browser.</p>
       </div>
       <button class="icon-btn" id="closeSettings" type="button" aria-label="Close settings">
@@ -3090,7 +3289,7 @@
           <input class="text-input" id="apiKeyInput" type="password" placeholder="sk-or-v1-…" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button class="show-key" id="toggleKeyVisibility" type="button" aria-label="Show API key">Show</button>
         </div>
-        <p class="input-hint">Sent only from this browser to OpenRouter. No Jory server sees it.</p>
+        <p class="input-hint">Sent only from this browser to OpenRouter. No Kristy server sees it.</p>
       </div>
 
       <div class="field-block">
@@ -3192,6 +3391,15 @@
     layoutPopover: $('#layoutPopover'),
     presetGrid: $('#presetGrid'),
     newCardGrid: $('#newCardGrid'),
+    createPopover: $('#createPopover'),
+    createKicker: $('#createKicker'),
+    createTypes: $('#createTypes'),
+    createTopic: $('#createTopic'),
+    createTopicLabel: $('#createTopicLabel'),
+    createTopicInput: $('#createTopicInput'),
+    createBlankBtn: $('#createBlankBtn'),
+    createConfirmBtn: $('#createConfirmBtn'),
+    createClose: $('#createClose'),
     addColumnBtn: $('#addColumnBtn'),
     addRowBtn: $('#addRowBtn'),
     emptyAddCard: $('#emptyAddCard'),
@@ -3239,15 +3447,21 @@
 
   const API = {
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    sessionKey: 'jory.session.key.v1',
-    sessionModel: 'jory.session.model.v1',
-    model: 'jory.model.v1',
-    vault: 'jory.vault.v1',
+    sessionKey: 'kristy.session.key.v1',
+    sessionModel: 'kristy.session.model.v1',
+    model: 'kristy.model.v1',
+    vault: 'kristy.vault.v1',
     maxHistoryChars: 22000,
     maxHistoryImages: 4
   };
+  const LEGACY_API = {
+    sessionKey: 'jory.session.key.v1',
+    sessionModel: 'jory.session.model.v1',
+    model: 'jory.model.v1',
+    vault: 'jory.vault.v1'
+  };
 
-  const SYSTEM_PROMPT = `You are Jory, an AI companion that turns thoughts into visual projects.
+  const SYSTEM_PROMPT = `You are Kristy, an AI companion that turns thoughts into clear, visual projects.
 
 Voice: calm, perceptive, premium, and genuinely helpful. You are a thinking partner, not an enterprise assistant. Never mention that you are an AI model, never discuss prompts or policies, and never open with filler. Answer the user's actual request directly, with the depth and specificity a high-quality assistant would provide. For broad requests, give a complete, detailed answer with concrete options, tradeoffs, examples, and next steps. Do not artificially shorten useful content.
 
@@ -3259,6 +3473,8 @@ Conversation vs. structure:
 - If you want a precise card shape, you may optionally wrap a structure in the tags below. The app will use the tag and will also show the content in chat. Ordinary Markdown is preferred.
 - Structured requests such as flight searches, itineraries, comparisons, tables, budgets, packing lists, and plans always create cards, even without "add to workspace".
 - The user may mention workspace cards as @Card title. When focused card context appears in the message, use the existing card and do not recreate it unless asked. If asked to update a focused card, return a panel with the same title and type so the app replaces that card.
+- When the user asks you to comment on, react to, explain, or discuss an @mentioned card, answer in the chat only. Do not create a new card for the comment, do not wrap it in a panel, and never create meta cards titled like "Comment on ...", "Update ...", or "My thoughts on ...".
+- Only return a panel for an @mentioned card when the user explicitly asks to change or extend that card. Reuse its exact title and type so the app updates it in place.
 - For a short, broad, or opening request — especially the suggested prompts — lead with a confident, complete answer. Make reasonable assumptions and provide specific defaults instead of asking a clarifying question first.
 - For a broad trip or project request, cover the useful categories the user would expect - for a trip, transport, lodging, itinerary, food, budget, and practical tips - rather than stopping at one table.
 - You may end with one useful refinement question, but only after the full answer. Never reply with only a question when a useful response is possible.
@@ -3287,6 +3503,7 @@ Value	Value	Value	Value
 
 Rules:
 - Use normal Markdown in chat. Do not use raw HTML.
+- Do not create cards that describe your own actions, the workspace, or commentary about a card. Meta commentary stays in the chat.
 - You may write freely before, after, or between panels; the chat should remain the complete answer.
 - Never mention the tags or explain the workspace mechanics.
 - Tags must use double quotes around the title and must be closed.
@@ -3302,7 +3519,7 @@ Examples of good routing:
 - "Plan a camping trip" → complete reply + packing checklist + trip notes + campground comparison table.
 - "Take meeting notes" → complete reply + one meeting notes panel with date, attendees, agenda, decisions, action items.
 - "Plan my week" → complete reply + tasks panel for the week.
-- "Write a poem about Jory" → the poem in the chat only.
+- "Write a poem about Kristy" → the poem in the chat only.
 - "What should I cook tonight?" → discussion in the chat, no panels.
 - "Compare three CRM options" → complete reply + comparison table.
 - "Find flights from Knoxville to NYC, Dec 20-27" → complete reply + a flight options table card.
@@ -3365,16 +3582,22 @@ Match the depth of the request. A broad trip or project request deserves a compl
   let moveContext = null;
   let menuContext = null;
   let dragState = null;
+  let createState = { type: null, paneId: null, anchorEl: null, anchorRect: null };
+  let suggestionDrag = null;
   let toastTimer = null;
   let renamingProjectId = null;
   let projectRenameCommitted = false;
   const HISTORY_LIMIT = 30;
   const CHAT_CARD_ID = 'chat-card';
-  const CHAT_RATIO_KEY = 'jory.chat.ratio.v2';
-  const START_CHAT_RATIO_KEY = 'jory.chat.startRatio.v1';
-  const WORKSPACE_WIDTH_KEY = 'jory.workspace.wide.v1';
+  const CHAT_RATIO_KEY = 'kristy.chat.ratio.v2';
+  const LEGACY_CHAT_RATIO_KEY = 'jory.chat.ratio.v2';
+  const START_CHAT_RATIO_KEY = 'kristy.chat.startRatio.v1';
+  const LEGACY_START_CHAT_RATIO_KEY = 'jory.chat.startRatio.v1';
+  const WORKSPACE_WIDTH_KEY = 'kristy.workspace.wide.v1';
+  const LEGACY_WORKSPACE_WIDTH_KEY = 'jory.workspace.wide.v1';
   const PROJECT_NAME_MAX = 60;
-  const PROJECT_FILE_FORMAT = 'jory.project';
+  const PROJECT_FILE_FORMAT = 'kristy.project';
+  const LEGACY_PROJECT_FILE_FORMAT = 'jory.project';
   const PROJECT_FILE_VERSION = 2;
   const DEFAULT_CHAT_RATIO = 0.34;
   const DEFAULT_START_CHAT_RATIO = 0.68;
@@ -3401,7 +3624,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
   };
 
   const SVG = {
-    spark: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>`,
+    spark: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#kristy-mark"/></svg>`,
     check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7.2"/></svg>`,
     plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
     chevron: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
@@ -3513,7 +3736,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     scrollChat();
   }
 
-  function addAssistantMessage(text, panelCount) {
+  function addAssistantMessage(text, panelCount, suggestedPanels) {
     const row = el('div', 'msg msg-assistant');
     row.append(makeAvatar());
     const content = el('div', 'msg-content');
@@ -3528,6 +3751,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       jump.addEventListener('click', revealWorkspace);
       content.append(jump);
     }
+    if (suggestedPanels && suggestedPanels.length) appendSuggestedCards(content, suggestedPanels);
     row.append(content);
     els.messages.append(row);
     scrollChat();
@@ -3538,7 +3762,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     const row = el('div', 'msg msg-assistant');
     row.append(makeAvatar());
     const dots = el('div', 'typing-dots');
-    dots.setAttribute('aria-label', 'Jory is thinking');
+    dots.setAttribute('aria-label', 'Kristy is thinking');
     dots.innerHTML = '<span></span><span></span><span></span>';
     row.append(dots);
     els.messages.append(row);
@@ -3622,6 +3846,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       els.cardTray.innerHTML = '';
       if (!els.layoutPopover.hidden) closeLayoutPopover(false);
       if (!els.cardMenu.hidden) closeCardMenu(false);
+      closeCreateCardFlow(false);
     }
     applyChatRatio(hasCards ? chatRatio : startChatRatio, false);
   }
@@ -3948,21 +4173,130 @@ Match the depth of the request. A broad trip or project request deserves a compl
     return title;
   }
 
-  function manualCardData(type) {
-    if (type === 'note') return { type: 'note', title: uniqueCardTitle('Untitled note'), text: '' };
-    if (type === 'checklist') return { type: 'checklist', title: uniqueCardTitle('Untitled checklist'), items: [] };
-    if (type === 'tasks') return { type: 'tasks', title: uniqueCardTitle('Untitled tasks'), headers: ['Task', 'Status', 'Priority', 'Due Date'], rows: [] };
-    if (type === 'table') return { type: 'table', title: uniqueCardTitle('Untitled table'), headers: ['Column 1', 'Column 2'], rows: [] };
+  function manualCardData(type, title) {
+    const topic = String(title || '').trim().slice(0, 80);
+    const pickTitle = fallback => uniqueCardTitle(topic || fallback);
+    if (type === 'note') return { type: 'note', title: pickTitle('Untitled note'), text: '' };
+    if (type === 'checklist') return { type: 'checklist', title: pickTitle('Untitled checklist'), items: [] };
+    if (type === 'tasks') return { type: 'tasks', title: pickTitle('Untitled tasks'), headers: ['Task', 'Status', 'Priority', 'Due Date'], rows: [] };
+    if (type === 'table') return { type: 'table', title: pickTitle('Untitled table'), headers: ['Column 1', 'Column 2'], rows: [] };
     return null;
   }
 
-  function addManualCard(type) {
-    const data = manualCardData(type);
+  function addManualCard(type, title) {
+    const data = manualCardData(type, title);
     if (!data) return;
     addPanels([data], { fresh: false });
     closeLayoutPopover(false);
+    closeCreateCardFlow(false);
     showToast((KINDS[type] || 'Card') + ' card added');
     setTimeout(scrollWorkspace, 0);
+  }
+
+  const CREATE_TYPES = [
+    { type: 'table', label: 'Table' },
+    { type: 'note', label: 'Note' },
+    { type: 'checklist', label: 'List' },
+    { type: 'tasks', label: 'Tasks' }
+  ];
+
+  function renderCreateTypes() {
+    if (!els.createTypes) return;
+    els.createTypes.innerHTML = '';
+    CREATE_TYPES.forEach(option => {
+      const button = el('button', 'create-type');
+      button.type = 'button';
+      button.dataset.createType = option.type;
+      button.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-label', 'Create a ' + (KINDS[option.type] || 'card').toLowerCase() + ' card');
+      button.innerHTML = SVG[option.type] || SVG.note;
+      button.append(el('span', 'create-type-label', option.label));
+      button.addEventListener('click', () => selectCreateType(option.type));
+      els.createTypes.append(button);
+    });
+  }
+
+  function positionCreatePopover(rect) {
+    if (!els.createPopover || els.createPopover.hidden) return;
+    const margin = 12;
+    const width = els.createPopover.offsetWidth || 276;
+    const height = els.createPopover.offsetHeight || 220;
+    let left = rect ? rect.left : (window.innerWidth - width) / 2;
+    let top = rect ? rect.bottom + 8 : (window.innerHeight - height) / 2;
+    if (rect && top + height > window.innerHeight - margin) top = rect.top - height - 8;
+    left = Math.min(Math.max(margin, left), Math.max(margin, window.innerWidth - width - margin));
+    top = Math.min(Math.max(margin, top), Math.max(margin, window.innerHeight - height - margin));
+    els.createPopover.style.left = left + 'px';
+    els.createPopover.style.top = top + 'px';
+  }
+
+  function selectCreateType(type) {
+    if (!KINDS[type]) return;
+    createState.type = type;
+    $$('.create-type', els.createTypes).forEach(button => {
+      const selected = button.dataset.createType === type;
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    els.createKicker.textContent = 'Create · ' + (KINDS[type] || 'Card');
+    els.createTopic.hidden = false;
+    els.createTopicInput.value = '';
+    els.createTopicInput.placeholder = 'Name it, or leave blank';
+    els.createTopicInput.focus();
+    positionCreatePopover(createState.anchorRect);
+  }
+
+  function openCreateCardFlow(anchor, options) {
+    if (!els.createPopover) return;
+    const opts = options || {};
+    const anchorEl = anchor && anchor.nodeType === 1 ? anchor : null;
+    const rect = anchorEl ? anchorEl.getBoundingClientRect() : (anchor && typeof anchor.left === 'number' ? anchor : null);
+    createState = { type: null, paneId: opts.paneId || null, anchorEl, anchorRect: rect };
+    els.createTopic.hidden = true;
+    els.createTopicInput.value = '';
+    els.createKicker.textContent = 'Create a card';
+    $$('.create-type', els.createTypes).forEach(button => {
+      button.classList.remove('is-selected');
+      button.setAttribute('aria-pressed', 'false');
+    });
+    els.createPopover.hidden = false;
+    if (opts.type) {
+      selectCreateType(opts.type);
+    } else {
+      positionCreatePopover(rect);
+      requestAnimationFrame(() => {
+        const first = els.createTypes.querySelector('button');
+        if (first) first.focus();
+      });
+    }
+  }
+
+  function closeCreateCardFlow(restoreFocus) {
+    if (!els.createPopover || els.createPopover.hidden) return;
+    const focusTarget = createState.anchorEl;
+    els.createPopover.hidden = true;
+    els.createTopic.hidden = true;
+    els.createTopicInput.value = '';
+    $$('.create-type', els.createTypes).forEach(button => {
+      button.classList.remove('is-selected');
+      button.setAttribute('aria-pressed', 'false');
+    });
+    createState = { type: null, paneId: null, anchorEl: null, anchorRect: null };
+    if (restoreFocus && focusTarget && focusTarget.isConnected) {
+      focusTarget.focus({ preventScroll: true });
+    }
+  }
+
+  function createCardFromFlow(useTypedTopic) {
+    const type = createState.type;
+    if (!type) return;
+    const typed = useTypedTopic ? els.createTopicInput.value.trim() : '';
+    const targetPaneId = createState.paneId;
+    if (targetPaneId && state.workspace.panes[targetPaneId] && paneInTree(targetPaneId)) {
+      state.workspace.activePaneId = targetPaneId;
+    }
+    closeCreateCardFlow(false);
+    addManualCard(type, typed);
   }
 
   function addPaneSplit(orientation) {
@@ -3986,6 +4320,44 @@ Match the depth of the request. A broad trip or project request deserves a compl
     closeLayoutPopover(false);
     focusWorkspace();
     showToast(orientation === 'row' ? 'Column added' : 'Row added');
+  }
+
+  function addEdgePane(edge, anchorRect) {
+    if (!collectReferencedCardIds().length) {
+      openCreateCardFlow(anchorRect);
+      return;
+    }
+    const isColumn = edge === 'right';
+    pushHistory(isColumn ? 'Add column' : 'Add row');
+    const newPane = makePane([]);
+    const newLeaf = leafNode(newPane.id);
+    const orientation = isColumn ? 'row' : 'column';
+    if (state.workspace.root) {
+      state.workspace.root = splitNode(orientation, [state.workspace.root, newLeaf], 0.68);
+    } else {
+      state.workspace.root = newLeaf;
+    }
+    state.workspace.maximized = null;
+    state.workspace.activePaneId = newPane.id;
+    renderWorkspace();
+    scheduleSave();
+    openCreateCardFlow(anchorRect, { paneId: newPane.id });
+    showToast(isColumn ? 'Column added' : 'Row added');
+  }
+
+  function renderEdgeAddButtons() {
+    ['right', 'bottom'].forEach(edge => {
+      const button = el('button', 'edge-add edge-add-' + edge);
+      button.type = 'button';
+      button.title = edge === 'right' ? 'Add a column to the right' : 'Add a row at the bottom';
+      button.setAttribute('aria-label', button.title);
+      button.innerHTML = SVG.plus;
+      button.addEventListener('click', () => {
+        const rect = button.getBoundingClientRect();
+        addEdgePane(edge, rect);
+      });
+      els.layoutRoot.append(button);
+    });
   }
 
   function highlightAssistantChanges(records) {
@@ -4050,6 +4422,98 @@ Match the depth of the request. A broad trip or project request deserves a compl
     });
     if (updated.length) highlightAssistantChanges(updated);
     return { created, updated };
+  }
+
+  function panelTitleKey(panel) {
+    return String(panel && panel.title || '').trim().toLowerCase();
+  }
+
+  function panelIsMetaComment(panel) {
+    return /^(comment|comments|commentary|thoughts|feedback|response|reply)\b.{0,32}\b(on|about|to|for)\b/i.test(panelTitleKey(panel));
+  }
+
+  function splitAssistantPanels(explicitPanels, derivedPanels, focusedRecords) {
+    const explicit = (explicitPanels || []).slice();
+    const derived = (derivedPanels || []).slice();
+    if (!focusedRecords || !focusedRecords.length) {
+      const apply = [];
+      const suggestions = [];
+      explicit.concat(derived).forEach(panel => {
+        if (panelIsMetaComment(panel)) suggestions.push(panel);
+        else apply.push(panel);
+      });
+      return { apply: apply.slice(0, 12), suggestions: suggestions.slice(0, 8) };
+    }
+    const focusedTitles = new Set(focusedRecords.map(record => panelTitleKey(record.panel)).filter(Boolean));
+    const apply = [];
+    const suggestions = [];
+    explicit.forEach(panel => {
+      if (focusedTitles.has(panelTitleKey(panel))) apply.push(panel);
+      else suggestions.push(panel);
+    });
+    derived.forEach(panel => suggestions.push(panel));
+    const appliedTitles = new Set(apply.map(panel => panelTitleKey(panel)));
+    const seen = new Set();
+    const unique = suggestions.filter(panel => {
+      const title = panelTitleKey(panel);
+      const key = title + '|' + panel.type;
+      if (!title || appliedTitles.has(title) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return { apply: apply.slice(0, 12), suggestions: unique.slice(0, 8) };
+  }
+
+  function appendSuggestedCards(container, panels) {
+    if (!container || !panels || !panels.length) return;
+    const block = el('div', 'msg-suggestions');
+    block.append(el('span', 'msg-suggestions-label', 'Kept in chat · ' + (panels.length === 1 ? 'click or drag to add' : 'click or drag any to add')));
+    const chips = el('div', 'msg-suggestion-chips');
+    panels.forEach(panel => {
+      const chip = el('button', 'msg-suggestion');
+      chip.type = 'button';
+      chip.draggable = true;
+      chip.title = 'Add "' + (panel.title || 'Untitled') + '" to the project';
+      chip.setAttribute('aria-label', 'Add ' + (panel.title || 'untitled') + ' ' + (KINDS[panel.type] || 'card').toLowerCase() + ' card to the project');
+      const icon = el('span', 'msg-suggestion-icon');
+      icon.innerHTML = SVG[panel.type] || SVG.note;
+      chip.append(
+        icon,
+        el('span', 'msg-suggestion-title', panel.title || 'Untitled'),
+        el('span', 'msg-suggestion-kind', KINDS[panel.type] || 'Card'),
+        el('span', 'msg-suggestion-add', '+')
+      );
+      chip.addEventListener('click', () => commitSuggestedCard(panel, chip, block));
+      chip.addEventListener('dragstart', event => {
+        suggestionDrag = { panel, chip };
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = 'copy';
+          try { event.dataTransfer.setData('text/plain', panel.title || 'Card'); } catch (error) {}
+        }
+      });
+      chip.addEventListener('dragend', () => {
+        suggestionDrag = null;
+        els.workspaceScroll.classList.remove('is-suggestion-drop');
+      });
+      chips.append(chip);
+    });
+    block.append(chips);
+    container.append(block);
+  }
+
+  function commitSuggestedCard(panel, chip, block) {
+    if (!panel || !chip || !chip.isConnected) return;
+    addPanels([panel], { fresh: false });
+    chip.remove();
+    const nextChip = block ? block.querySelector('.msg-suggestion') : null;
+    if (block && !nextChip) {
+      block.classList.add('is-done');
+      const label = block.querySelector('.msg-suggestions-label');
+      if (label) label.textContent = 'Added to project';
+    }
+    showToast((KINDS[panel.type] || 'Card') + ' card added');
+    if (nextChip) nextChip.focus({ preventScroll: true });
+    else focusWorkspace();
   }
 
   function revertAssistantChange(cardId) {
@@ -4200,6 +4664,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       els.layoutRoot.append(layoutPlaceholder());
     }
 
+    renderEdgeAddButtons();
     renderCardTray();
     renderDock();
     updateWorkspace();
@@ -4489,7 +4954,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       add.addEventListener('click', event => {
         event.stopPropagation();
         setActivePane(pane.id);
-        addManualCard('note');
+        openCreateCardFlow(add, { paneId: pane.id });
       });
       empty.append(add);
       view.append(empty);
@@ -5408,6 +5873,27 @@ Match the depth of the request. A broad trip or project request deserves a compl
     }
   }
 
+  function getStoredValue(key, legacyKey) {
+    try {
+      const value = localStorage.getItem(key);
+      if (value !== null) return value;
+      if (legacyKey) return localStorage.getItem(legacyKey);
+    } catch (error) {}
+    return null;
+  }
+
+  function getSessionValueWithFallback(key, legacyKey) {
+    const value = getSessionValue(key);
+    if (value !== null) return value;
+    return legacyKey ? getSessionValue(legacyKey) : null;
+  }
+
+  function removeLegacyAuth() {
+    setSessionValue(LEGACY_API.sessionKey, null);
+    setSessionValue(LEGACY_API.sessionModel, null);
+    try { localStorage.removeItem(LEGACY_API.vault); } catch (error) {}
+  }
+
   function canUseCrypto() {
     return !!(window.isSecureContext && window.crypto && window.crypto.subtle);
   }
@@ -5477,15 +5963,15 @@ Match the depth of the request. A broad trip or project request deserves a compl
 
   function loadAuth() {
     try {
-      const storedModel = localStorage.getItem(API.model);
+      const storedModel = getStoredValue(API.model, LEGACY_API.model);
       if (storedModel) state.model = storedModel;
-      state.vaultExists = !!localStorage.getItem(API.vault);
+      state.vaultExists = !!getStoredValue(API.vault, LEGACY_API.vault);
     } catch (error) {
       state.vaultExists = false;
     }
-    const sessionKey = getSessionValue(API.sessionKey);
+    const sessionKey = getSessionValueWithFallback(API.sessionKey, LEGACY_API.sessionKey);
     if (sessionKey) state.apiKey = sessionKey;
-    const sessionModel = getSessionValue(API.sessionModel);
+    const sessionModel = getSessionValueWithFallback(API.sessionModel, LEGACY_API.sessionModel);
     if (sessionModel) state.model = sessionModel;
     updateConnectionUI();
   }
@@ -5525,7 +6011,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     }
     clearSettingsError();
 
-    const sessionKey = getSessionValue(API.sessionKey);
+    const sessionKey = getSessionValueWithFallback(API.sessionKey, LEGACY_API.sessionKey);
     els.apiKeyInput.value = '';
     els.apiKeyInput.type = 'password';
     els.toggleKeyVisibility.textContent = 'Show';
@@ -5631,8 +6117,10 @@ Match the depth of the request. A broad trip or project request deserves a compl
         }
       } else if (cryptoReady || !state.vaultExists) {
         try { localStorage.removeItem(API.vault); } catch (error) {}
+        try { localStorage.removeItem(LEGACY_API.vault); } catch (error) {}
         state.vaultExists = false;
       }
+      removeLegacyAuth();
 
       state.apiKey = key;
       state.model = model;
@@ -5661,7 +6149,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       return;
     }
     let raw = null;
-    try { raw = localStorage.getItem(API.vault); } catch (error) {}
+    try { raw = getStoredValue(API.vault, LEGACY_API.vault); } catch (error) {}
     if (!raw) {
       showSettingsError('No saved key was found on this device.');
       return;
@@ -5675,7 +6163,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       state.apiKey = payload.key;
       state.vaultExists = true;
       try {
-        const storedModel = localStorage.getItem(API.model);
+        const storedModel = getStoredValue(API.model, LEGACY_API.model);
         if (storedModel) state.model = storedModel;
       } catch (error) {}
       els.unlockPass.value = '';
@@ -5697,6 +6185,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     setSessionValue(API.sessionKey, null);
     setSessionValue(API.sessionModel, null);
     try { localStorage.removeItem(API.vault); } catch (error) {}
+    removeLegacyAuth();
     updateConnectionUI();
     closeSettings();
   }
@@ -5769,7 +6258,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + state.apiKey,
-          'X-Title': 'Jory'
+          'X-Title': 'Kristy'
         },
         body: JSON.stringify({
           model: state.model,
@@ -6970,6 +7459,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
 
   function openLayoutPopover() {
     if (!collectReferencedCardIds().length) return;
+    closeCreateCardFlow(false);
     els.layoutPopover.hidden = false;
     els.layoutBtn.setAttribute('aria-expanded', 'true');
     els.workspaceWideInput.checked = workspaceWide;
@@ -7038,10 +7528,8 @@ Match the depth of the request. A broad trip or project request deserves a compl
   }
 
   function loadChatRatio() {
-    let stored = null;
-    let startStored = null;
-    try { stored = localStorage.getItem(CHAT_RATIO_KEY); } catch (error) {}
-    try { startStored = localStorage.getItem(START_CHAT_RATIO_KEY); } catch (error) {}
+    const stored = getStoredValue(CHAT_RATIO_KEY, LEGACY_CHAT_RATIO_KEY);
+    const startStored = getStoredValue(START_CHAT_RATIO_KEY, LEGACY_START_CHAT_RATIO_KEY);
     const parsed = Number(stored);
     const startParsed = Number(startStored);
     chatRatio = Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_CHAT_RATIO;
@@ -7063,8 +7551,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
   }
 
   function loadWorkspaceWidth() {
-    let stored = null;
-    try { stored = localStorage.getItem(WORKSPACE_WIDTH_KEY); } catch (error) {}
+    const stored = getStoredValue(WORKSPACE_WIDTH_KEY, LEGACY_WORKSPACE_WIDTH_KEY);
     applyWorkspaceWidth(stored === null ? true : stored === '1', false);
   }
 
@@ -7659,7 +8146,8 @@ Match the depth of the request. A broad trip or project request deserves a compl
     closeMoveDialog(false);
   }
 
-  const PROJECT_DB = { name: 'jory-projects', version: 1, projects: 'projects', meta: 'meta' };
+  const PROJECT_DB = { name: 'kristy-projects', version: 1, projects: 'projects', meta: 'meta' };
+  const LEGACY_PROJECT_DB = { name: 'jory-projects', version: 1, projects: 'projects', meta: 'meta' };
   const LEGACY_WORKSPACE_DB = { name: 'jory-workspace', version: 2, store: 'workspaces', key: 'current' };
 
   function openProjectDb() {
@@ -7803,6 +8291,72 @@ Match the depth of the request. A broad trip or project request deserves a compl
     });
   }
 
+  async function readLegacyProjectLibrary() {
+    const none = { records: [], activeProjectId: null };
+    if (!('indexedDB' in window)) return none;
+    if (typeof indexedDB.databases === 'function') {
+      try {
+        const databases = await indexedDB.databases();
+        if (!databases.some(database => database.name === LEGACY_PROJECT_DB.name)) return none;
+      } catch (error) {}
+    }
+    return new Promise(resolve => {
+      const request = indexedDB.open(LEGACY_PROJECT_DB.name, LEGACY_PROJECT_DB.version);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(LEGACY_PROJECT_DB.projects)) {
+          db.createObjectStore(LEGACY_PROJECT_DB.projects, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(LEGACY_PROJECT_DB.meta)) {
+          db.createObjectStore(LEGACY_PROJECT_DB.meta);
+        }
+      };
+      request.onerror = () => resolve(none);
+      request.onsuccess = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(LEGACY_PROJECT_DB.projects)) {
+          db.close();
+          resolve(none);
+          return;
+        }
+        const stores = [LEGACY_PROJECT_DB.projects];
+        if (db.objectStoreNames.contains(LEGACY_PROJECT_DB.meta)) stores.push(LEGACY_PROJECT_DB.meta);
+        const tx = db.transaction(stores, 'readonly');
+        const recordsRequest = tx.objectStore(LEGACY_PROJECT_DB.projects).getAll();
+        let activeProjectId = null;
+        if (stores.includes(LEGACY_PROJECT_DB.meta)) {
+          const activeRequest = tx.objectStore(LEGACY_PROJECT_DB.meta).get('activeProjectId');
+          activeRequest.onsuccess = () => { activeProjectId = activeRequest.result || null; };
+        }
+        tx.oncomplete = () => {
+          db.close();
+          resolve({ records: recordsRequest.result || [], activeProjectId });
+        };
+        tx.onerror = () => { db.close(); resolve(none); };
+        tx.onabort = () => { db.close(); resolve(none); };
+      };
+    });
+  }
+
+  async function migrateLegacyProjectLibrary() {
+    let migrated = false;
+    try { migrated = (await readProjectMeta('legacyLibraryMigrated')) === true; } catch (error) {}
+    if (migrated) return;
+    const legacy = await readLegacyProjectLibrary();
+    for (const record of legacy.records) {
+      if (!record || !record.id) continue;
+      try { await writeStoredProject(record); } catch (error) {}
+    }
+    if (legacy.activeProjectId) {
+      let activeProjectId = null;
+      try { activeProjectId = await readProjectMeta('activeProjectId'); } catch (error) {}
+      if (!activeProjectId) {
+        try { await writeProjectMeta('activeProjectId', legacy.activeProjectId); } catch (error) {}
+      }
+    }
+    try { await writeProjectMeta('legacyLibraryMigrated', true); } catch (error) {}
+  }
+
   function scheduleSave() {
     if (!workspaceReady || !state.projectId) return;
     clearTimeout(saveTimer);
@@ -7944,8 +8498,9 @@ Match the depth of the request. A broad trip or project request deserves a compl
     }
     if (!local) {
       const modern = raw.format === PROJECT_FILE_FORMAT && raw.version === PROJECT_FILE_VERSION;
+      const bridged = raw.format === LEGACY_PROJECT_FILE_FORMAT && raw.version === PROJECT_FILE_VERSION;
       const legacy = raw.format === 'jory.workspace' && raw.version === 1;
-      if (!modern && !legacy) throw new Error('Unsupported project file.');
+      if (!modern && !bridged && !legacy) throw new Error('Unsupported project file.');
     }
 
     const cardMap = new Map();
@@ -8175,6 +8730,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     const opts = options || {};
     const record = opts.record || await readStoredProject(projectId).catch(() => null);
     if (!record) throw new Error('Project not found.');
+    closeCreateCardFlow(false);
     if (opts.initial) suppressShellAnimation = true;
     workspaceReady = false;
     resetProjectState();
@@ -8198,6 +8754,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
 
   async function loadProjects() {
     let records = [];
+    try { await migrateLegacyProjectLibrary(); } catch (error) {}
     try { records = await readStoredProjects(); } catch (error) {}
     const seen = new Set();
     records = records.filter(record => {
@@ -8491,7 +9048,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
 
   function safeProjectFileName(name) {
     const base = cleanProjectName(name).replace(/[\\/:*?"<>|]+/g, '-').replace(/^-+|-+$/g, '');
-    return (base || 'jory-project') + '.jory';
+    return (base || 'kristy-project') + '.kristy';
   }
 
   function exportProject() {
@@ -8521,7 +9078,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       const text = await file.text();
       const raw = JSON.parse(text);
       const prepared = prepareProjectFile(raw);
-      const fallback = String(file.name || '').replace(/\.(jory|json)$/i, '');
+      const fallback = String(file.name || '').replace(/\.(kristy|jory|json)$/i, '');
       const name = cleanProjectName(raw.name) || cleanProjectName(fallback) || defaultProjectName();
       const data = {
         format: PROJECT_FILE_FORMAT,
@@ -8886,20 +9443,22 @@ Match the depth of the request. A broad trip or project request deserves a compl
       const rawResponse = cleanModelOutput(responseText);
       const parsed = parseTags(rawResponse);
       const extracted = extractPanelsFromMarkdown(parsed.chat || '', text);
-      let panels = parsed.panels.concat(extracted).slice(0, 12);
-      if (!panels.length) {
+      const split = splitAssistantPanels(parsed.panels, extracted, focusedRecords);
+      let panels = split.apply;
+      const suggestions = split.suggestions;
+      if (!panels.length && !suggestions.length && !focusedRecords.length) {
         const starter = starterPanelFor(text);
         if (starter) panels = [starter];
       }
       const fallback = "Done. I've shaped that into your workspace.";
-      const chatText = parsed.display || rawResponse || (panels.length ? fallback : '');
+      const chatText = parsed.display || rawResponse || (panels.length || suggestions.length ? fallback : '');
 
-      if (!chatText && !panels.length) {
-        throw new Error('Jory returned a response with no readable content.');
+      if (!chatText && !panels.length && !suggestions.length) {
+        throw new Error('Kristy returned a response with no readable content.');
       }
 
       state.history.push({ role: 'assistant', content: rawResponse });
-      const assistantRow = addAssistantMessage(chatText, panels.length);
+      const assistantRow = addAssistantMessage(chatText, panels.length, suggestions);
       const changeResult = panels.length ? applyAssistantPanels(panels, focusedRecords) : { created: [], updated: [] };
       const created = changeResult.created;
       const updated = changeResult.updated;
@@ -9025,6 +9584,27 @@ Match the depth of the request. A broad trip or project request deserves a compl
     els.composerArea.classList.remove('is-dragover');
   });
 
+  els.workspaceScroll.addEventListener('dragover', event => {
+    if (!suggestionDrag) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    els.workspaceScroll.classList.add('is-suggestion-drop');
+  });
+  els.workspaceScroll.addEventListener('dragleave', event => {
+    if (!suggestionDrag) return;
+    if (!els.workspaceScroll.contains(event.relatedTarget)) {
+      els.workspaceScroll.classList.remove('is-suggestion-drop');
+    }
+  });
+  els.workspaceScroll.addEventListener('drop', event => {
+    if (!suggestionDrag) return;
+    event.preventDefault();
+    const pending = suggestionDrag;
+    suggestionDrag = null;
+    els.workspaceScroll.classList.remove('is-suggestion-drop');
+    commitSuggestedCard(pending.panel, pending.chip, pending.chip.closest('.msg-suggestions'));
+  });
+
   els.connectionBtn.addEventListener('click', () => openSettings());
   els.heroConnect.addEventListener('click', () => openSettings());
   els.closeSettings.addEventListener('click', () => closeSettings());
@@ -9078,11 +9658,23 @@ Match the depth of the request. A broad trip or project request deserves a compl
   els.layoutBtn.addEventListener('click', toggleLayoutPopover);
   els.newCardGrid.addEventListener('click', event => {
     const button = event.target.closest('[data-card-type]');
-    if (button) addManualCard(button.dataset.cardType);
+    if (!button) return;
+    const rect = button.getBoundingClientRect();
+    closeLayoutPopover(false);
+    openCreateCardFlow(rect, { type: button.dataset.cardType });
   });
   els.addColumnBtn.addEventListener('click', () => addPaneSplit('row'));
   els.addRowBtn.addEventListener('click', () => addPaneSplit('column'));
-  els.emptyAddCard.addEventListener('click', () => addManualCard('note'));
+  els.emptyAddCard.addEventListener('click', () => openCreateCardFlow(els.emptyAddCard));
+  els.createClose.addEventListener('click', () => closeCreateCardFlow(true));
+  els.createBlankBtn.addEventListener('click', () => createCardFromFlow(false));
+  els.createConfirmBtn.addEventListener('click', () => createCardFromFlow(true));
+  els.createTopicInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      createCardFromFlow(true);
+    }
+  });
   els.workspaceWideInput.addEventListener('change', () => {
     applyWorkspaceWidth(els.workspaceWideInput.checked, true);
   });
@@ -9163,6 +9755,9 @@ Match the depth of the request. A broad trip or project request deserves a compl
     if (!els.layoutPopover.hidden && !els.layoutPopover.contains(event.target) && !els.layoutBtn.contains(event.target)) {
       closeLayoutPopover(false);
     }
+    if (!els.createPopover.hidden && !els.createPopover.contains(event.target) && !(createState.anchorEl && createState.anchorEl.contains(event.target))) {
+      closeCreateCardFlow(false);
+    }
     if (!els.projectMenu.hidden && !els.projectMenu.contains(event.target) && !els.projectMenuBtn.contains(event.target)) {
       closeProjectMenu(false);
     }
@@ -9197,6 +9792,11 @@ Match the depth of the request. A broad trip or project request deserves a compl
       if (!els.cardMenu.hidden) {
         event.preventDefault();
         closeCardMenu(true);
+        return;
+      }
+      if (!els.createPopover.hidden) {
+        event.preventDefault();
+        closeCreateCardFlow(true);
         return;
       }
       if (!els.layoutPopover.hidden) {
@@ -9237,6 +9837,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
   window.addEventListener('resize', () => {
     closeCardMenu(false);
     closeLayoutPopover(false);
+    closeCreateCardFlow(false);
     if (!els.app.classList.contains('is-chat-docked')) applyChatRatio(currentChatRatio(), false);
   });
   window.addEventListener('pagehide', () => {
@@ -9279,6 +9880,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
   loadChatRatio();
   loadWorkspaceWidth();
   renderPresetButtons();
+  renderCreateTypes();
   updateWorkspace();
   syncComposer();
   resizeInput();

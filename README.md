@@ -1,8 +1,12 @@
-# Jory
+# Kristy
 
-Jory is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual project cards.
+Kristy is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual project cards.
 
-**Current version:** `0.13.0`
+## Brand mark
+
+The Kristy mark keeps the four-point spark of a thought and cuts it along the vertical and horizontal axes of the project layout, with one facet lit. It reads at once as a spark (conversation), a faceted crystal (clarity), and a four-pane workspace (structure).
+
+**Current version:** `0.15.0`
 
 ## Run
 
@@ -14,7 +18,7 @@ python -m http.server 8765
 
 Then open `http://127.0.0.1:8765/index.html`. Use a local HTTP server for IndexedDB and CSP behavior.
 
-Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRouter API key and model ID, and save. The default model is `openai/gpt-4o-mini`.
+Kristy uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRouter API key and model ID, and save. The default model is `openai/gpt-4o-mini`.
 
 ## Current capabilities
 
@@ -35,12 +39,15 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 - Pane tabs, maximize/restore, pane minimize to dock chips, and per-card minimize to a bottom card tray.
 - Drag a card tab downward to Minimize it to the tray or drop it on Delete to remove it with an undo toast.
 - Dragging a card tab also reveals a far-right full-height action menu: the top third maximizes the card’s pane, the middle third saves the project, and the bottom third deletes the card with undo. The strip is narrow and padded from the right edge.
-- Manual note, checklist, tasks, and table cards can be added from the empty state, the Layout popover, or an empty pane.
-- Add column and Add row actions split the active pane and create an empty pane ready for a manual card.
+- A guided Create flow adds a Table, Note, List, or Tasks card: choose the type, then choose Blank card or type what the card is about. The topic becomes the card title.
+- The guided creator is available from the empty state, the Layout popover, and an empty pane.
+- A plus on the rightmost project border adds a new full-height column, and a plus on the bottom border adds a new full-width row. Both are undoable and open the creator for the new pane.
+- Add column and Add row actions in the Layout popover also split the active pane and create an empty pane ready for a manual card.
 - Table cards support a row filter and ascending/descending/unsorted column sorting; the view state persists with the project.
 - Type @ in the composer to reference a workspace card. Focused card content is included in the assistant request, and the assistant can update a focused card in place.
+- Assistant replies about an @mentioned card keep commentary and non-update panels in chat as suggestion chips. Clicking or dragging a chip adds that card; only explicit same-title panels update the focused card automatically.
 - Assistant changes highlight the affected card/tab. The card menu can revert an assistant update or remove a newly added assistant card.
-- Layout undo/redo, per-project IndexedDB autosave, and `.jory` project export/import.
+- Layout undo/redo, per-project IndexedDB autosave, and `.kristy` project export/import (legacy `.jory` files still import).
 - Explicit `Ctrl/Cmd+S` project save alongside the autosave debounce.
 - Resizable chat/project shell boundary that gives chat the majority while a project is empty and settles to about one-third once cards exist; each mode has a persisted local ratio.
 - Animated start-to-project split, empty-state crossfade, and staggered card/tab lift for newly created cards.
@@ -61,13 +68,13 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 ## Security and persistence
 
 - API keys are never committed or logged. Storage is memory by default, optional tab-scoped session storage, or an optional AES-GCM encrypted device vault with a passphrase.
-- Requests go directly from the browser to OpenRouter. There is no Jory server.
+- Requests go directly from the browser to OpenRouter. There is no Kristy server.
 - Chat and chat docking are session-only.
-- Attachments are session-only. Images and text excerpts are sent only to OpenRouter with the request; they are not written to IndexedDB, included in `.jory`, or logged.
+- Attachments are session-only. Images and text excerpts are sent only to OpenRouter with the request; they are not written to IndexedDB, included in `.kristy`, or logged.
 - Attachment limits: 4 per message; 8 MB per image and 12 MB total images; 1 MB, 16,000 characters per text file, and 24,000 characters of text files per message. SVG and unsupported types are rejected.
-- Each project autosaves locally in the `jory-projects` IndexedDB database. The active project ID is also local. Project content is included in `.jory` exports and is not encrypted; do not put secrets in cards.
-- The legacy `jory-workspace` database is read once for migration and left intact. New writes go only to `jory-projects`.
-- Exports use the `jory.project` format version 2. Legacy Jory `jory.workspace` version 1 files remain importable.
+- Each project autosaves locally in the `kristy-projects` IndexedDB database. The active project ID is also local. Project content is included in `.kristy` exports and is not encrypted; do not put secrets in cards.
+- The legacy `jory-projects` library and `jory-workspace` autosave are read once for migration and left intact. New writes go only to `kristy-projects`.
+- Exports use the `kristy.project` format version 2. Legacy Jory `jory.project` version 2 and `jory.workspace` version 1 files remain importable.
 - The docked Chat card and chat content are excluded from project persistence and exports.
 - Imported projects are validated and ID-remapped before rendering; values render with `textContent`.
 - CSP restricts connections to OpenRouter and blocks third-party scripts.
@@ -86,7 +93,7 @@ Every iteration must update the decision log, changelog, and version.
 ## Branch map
 
 - `main` — integrated line: layout checkpoint, multimodal chat with crafted-card animation, and the tabbed project library.
-- `feature/Projects` — project tabs, project library, `.jory` import/export, welcome-first start screen, motion polish, and drag-down targets. Merged into `main`.
+- `feature/Projects` — project tabs, project library, `.kristy` import/export, welcome-first start screen, motion polish, and drag-down targets. Merged into `main`.
 - `feature/Chat` — multimodal chat attachments and crafted-card animation. Merged into `main`.
 - `feature/layout` — layout checkpoint with the layout, shell, chat docking, card tray, and handoff documentation.
 - `features/Global` — parked on the layout checkpoint. No feature work yet.
@@ -108,6 +115,9 @@ Every iteration must update the decision log, changelog, and version.
 - Table filtering and sorting are a persisted view; filtered rows are hidden from editing until cleared.
 - @ mentions require an exact card title, and duplicate titles resolve to the first card.
 - Assistant updates require the model to return the same title and type; only the latest assistant change per card can be reverted, and snapshots/highlights are session-only.
+- Assistant commentary about an @mentioned card stays in chat as a suggestion until clicked or dragged; suggestions are session-only and are not persisted or exported before promotion.
+- The meta-comment title heuristic can keep a commentary-shaped card in chat even when the user may have wanted it saved immediately.
+- The right and bottom edge add controls create full-axis panes and are pointer targets; keyboard users can tab to them.
 - The shred animation delays deletion briefly; reduced motion deletes immediately.
 - Chat docking is not persisted; reload returns chat to the side.
 - Project content is local and unencrypted.
@@ -122,7 +132,7 @@ Every iteration must update the decision log, changelog, and version.
 ## Verification
 
 - Extract the inline script and run `node --check`.
-- Headless Chromium has covered desktop and mobile layout flows, project creation/rename/switch/delete, autosave and reload, chat docking, card minimization/tray behavior, undo/redo, and `.jory` round trips.
+- Headless Chromium has covered desktop and mobile layout flows, project creation/rename/switch/delete, autosave and reload, chat docking, card minimization/tray behavior, undo/redo, and `.kristy` round trips with legacy `.jory` import.
 - Headless Chromium with a mocked OpenRouter endpoint has covered image and text-file attachments, `text` plus `image_url` content parts, attachment-only pending sends after connecting, previews and removal, user-message thumbnails/file chips, and the fresh-card crafting classes.
 - Headless Chromium has covered Focus/Duo/Studio/Quad dealing, later cards distributing across existing panes, drag-to-tray minimization, drag-to-trash shredding with Undo, and full-axis edge-pane drops.
 - Headless Chromium has covered rich Markdown responses producing note/table/checklist cards while rendering the full answer in chat, chat-only and poem responses not producing fallback cards, tagged responses, inert raw HTML, code fences, source-to-workspace flight ghosts, and landing pulses on every tab.
@@ -130,5 +140,7 @@ Every iteration must update the decision log, changelog, and version.
 - Headless Chromium covered the drag-down Minimize and Delete targets, target hiding, and the existing edge and center pane drops.
 - Headless Chromium covered the far-right drag menu: visibility before/during/after drag, top/middle/bottom order, hover highlighting, maximize + restore, project-save toast, delete shredding with Undo, and post-drop hiding.
 - Headless Chromium covered manual note/table creation, add column/row, empty-pane card addition, table filtering, clearing, sorting, and reload persistence.
+- Headless Chromium covered the guided Create flow, typed table creation, right and bottom edge adds, and typed cards in the new panes.
 - Headless Chromium covered @ autocomplete, focused-card API context, in-place assistant card updates, highlight classes, update revert, and removal of a new assistant card.
+- Headless Chromium covered focused-card meta commentary staying in chat as a chip, click and drag promotion into the project, and explicit same-title updates still applying automatically.
 - Use a real browser and a valid OpenRouter key for final live API and vision smoke testing.

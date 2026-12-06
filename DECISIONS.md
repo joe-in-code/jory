@@ -1,15 +1,15 @@
-# Jory — Decision Log
+# Kristy — Decision Log
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.13.0`
+- **Current version:** `0.15.0`
 - **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
 
 ## How this log works
 
-1. Read this file before changing Jory.
+1. Read this file before changing Kristy.
 2. Add a new `D-XXX` entry for every material decision during an iteration.
 3. Do not delete or silently rewrite history. If a decision changes, add a new entry and mark the old one `Superseded` or `Amended`, referencing the replacement.
 4. Update the index and `Last updated` date.
@@ -97,6 +97,11 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-074 | Table filtering and sorting | Accepted |
 | D-075 | @ card mentions and focused context | Accepted |
 | D-076 | Assistant card updates, highlighting, and per-card revert | Accepted |
+| D-077 | Meta commentary stays in chat as promotable card suggestions | Accepted |
+| D-078 | Edge add controls for columns and rows | Accepted |
+| D-079 | Guided create-card flow | Accepted |
+| D-080 | Kristy rebrand and the crystallized spark mark | Accepted |
+| D-081 | Kristy-native storage with Jory compatibility | Accepted |
 
 ---
 
@@ -721,3 +726,45 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** When an assistant reply panel’s title matches a focused card, update that card in place while preserving its ID and snapshot the previous panel. Activate the card’s pane and card and highlight the updated tab and card for about 2.2 seconds. New assistant cards record a create change. The card menu exposes Revert assistant change for updates (restores the snapshot) and Remove assistant card for new cards (deletes with undo). Manual edits clear the pending assistant change. Assistant change snapshots are session-only and are not serialized.
 - **Why:** Focused edits should not create duplicate cards, users should see what changed, and a single unwanted assistant change should be reversible without undoing everything.
 - **Consequences:** Only the latest assistant change per card is retained. Updates require the model to return the same title and type. Highlights are transient and session-only. The jump label reports updates when no new cards are created.
+
+## D-077 — Meta commentary stays in chat as promotable card suggestions
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-075, D-076
+- **Decision:** When the user @mentions a card, only explicit assistant panels with the same title as a focused card update that card automatically. All other panels, including Markdown-extracted sections, become in-chat suggestions instead of project cards. Without a focused card, panels whose titles look like commentary (“Comment on …”, “Thoughts about …”, “Feedback for …”, and similar) also become suggestions. Suggestions render under the assistant message as chips that add one card when clicked or dragged onto the project; they are session-only and are not serialized until promoted. The system prompt tells the model to keep commentary, reactions, and discussion in chat, and to emit a panel for a focused card only when the user explicitly asks to change or extend it.
+- **Why:** A request to comment on a referenced card was sometimes materialized as new “Comment on …” cards, polluting the project with meta commentary the user did not ask to save. Keeping meta content in chat by default preserves the conversation-first promise while retaining a deliberate one-step path into the project.
+- **Consequences:** Focused-card Markdown responses no longer update cards automatically; explicit same-title panel tags still do. Suggested cards are not persisted or exported until promoted. Dragging uses native HTML drag-and-drop and does not replace the existing pointer-based tab drag. The meta-title heuristic can also hold back a legitimate commentary-shaped card, but the chip keeps it one click away.
+
+## D-078 — Edge add controls for columns and rows
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Show a plus control centered on the rightmost layout border and another on the bottom-most border while a project has cards. Clicking the right control splits the entire layout into a new right-hand column; clicking the bottom control splits it into a new bottom row. Both operations use the normal undoable layout history, autosave, clear any maximized pane, and activate the new empty pane. The guided card creator opens immediately for the new pane so the space can be filled without hunting for an Add a card control.
+- **Why:** The existing Add column/Add row actions in the Layout popover were hidden behind a menu and split only the active pane. Visible edge controls make the layout’s outer boundaries feel directly editable.
+- **Consequences:** The edge controls are overlay chrome inside the layout padding and are not part of the serialized layout. They create full-axis panes rather than local splits. Empty panes remain valid state until pruned by another layout action. Keyboard users can reach the controls by tabbing.
+
+## D-079 — Guided create-card flow
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-073
+- **Decision:** Replace immediate blank-card insertion with a two-step creator: choose Table, Note, List, or Tasks, then choose Blank card or type what the card is about. The typed topic becomes the card title; blank uses the existing unique default title. The creator is available from the empty state, the Layout popover, an empty pane, and the new edge add controls, and it opens directly on the topic step when a type is already chosen. Escape, outside click, or the close control dismisses it and returns focus when possible.
+- **Why:** “Add a card” previously created a note with no chance to choose a type or name it, which made manual card creation feel accidental. A small type-then-topic flow mirrors how people sketch ideas before filling them in.
+- **Consequences:** Manual cards still skip the crafting animation. The chosen type’s empty structure is created with the topic as its title; the user fills the body inline. The Layout popover keeps its Add column and Add row split actions alongside the new type shortcuts.
+
+## D-080 — Kristy rebrand and the crystallized spark mark
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Rename the product from Jory to Kristy across every user-facing surface: document title and favicon, header brand, hero name and copy, composer placeholder and hint, connect sheet, system prompt, thinking label, OpenRouter attribution, errors, and project import/export copy. Hero copy becomes “Kristy is an AI companion that turns conversation into clear, structured projects.” Replace the single four-point sparkle with a faceted spark: keep the same four-point silhouette so the identity remains continuous, cut it with a wide vertical and horizontal facet gap matching the project-pane axes, light the upper-right facet, add a thin rim light, and reuse the mark in the header, hero, project empty state, connect sheet, and assistant avatar. The favicon uses a simplified solid spark so it survives at tab size. The mark reads as a spark (conversation), a faceted crystal (clarity, from the name Kristy), and a four-pane project layout (structure).
+- **Why:** The product’s promise is that conversation crystallizes into structure, and the name should carry that promise. The old sparkle was generic “AI magic”; the facet cut makes the logo specific to the pane model while preserving the recognizable spark.
+- **Consequences:** The mark is one inline SVG symbol reused through `<use>`, with no external asset or CSP change. The warm accent, dark tile, and serif hero remain, so the rebrand reads as an evolution rather than a new product. The OpenRouter `X-Title` header now reports Kristy.
+
+## D-081 — Kristy-native storage with Jory compatibility
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** New writes use the `kristy-projects` IndexedDB database, `kristy.*` local and session preference keys, the `kristy.project` format version 2, and the `.kristy` extension. On first load, copy the legacy `jory-projects` library into `kristy-projects` once, preserving project IDs and the active project, and leave the legacy library intact. Read legacy `jory.*` model, vault, session, and ratio values as fallbacks; clear legacy auth copies when saving or forgetting a key. Accept legacy `jory.project` version 2 and `jory.workspace` version 1 files on import and keep `.jory` in the import accept list. Export only the new format and extension. `jory-workspace` remains the last-resort autosave migration source.
+- **Why:** A rebrand must not strand existing local projects, files, or saved settings. New-brand identifiers keep the product coherent going forward, while one-way migration preserves user data without continuing to write the old brand.
+- **Consequences:** Legacy identifiers remain in the code only as read and migration paths. Two IndexedDB libraries can exist side by side during the transition. Exports written by Kristy are not readable by older Jory builds, which is expected for a forward rename. Migration runs before the project library loads and is guarded by a `meta` marker so copied records are not duplicated.
