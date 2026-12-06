@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://openrouter.ai; font-src 'self' data:; base-uri 'none'; form-action 'self';">
-<title>Jory — Start here.</title>
+<title>Jory — Welcome</title>
 <style>
   :root {
     color-scheme: dark;
@@ -89,7 +89,7 @@
     position: relative;
     z-index: 2;
     display: grid;
-    grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+    grid-template-columns: minmax(0, 68%) minmax(0, 32%);
     height: 100dvh;
   }
 
@@ -607,7 +607,126 @@
     50% { opacity: 1; transform: scale(1); }
   }
 
+  .project-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 28px 8px;
+  }
+  .project-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .project-tabs::-webkit-scrollbar { display: none; }
+  .project-tab {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    max-width: 210px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    transition: background .18s var(--ease), border-color .18s var(--ease);
+  }
+  .project-tab:hover { background: rgba(255,255,255,.025); }
+  .project-tab.is-active {
+    background: rgba(229,196,172,.07);
+    border-color: rgba(229,196,172,.16);
+  }
+  .project-tab-main {
+    border: 0;
+    background: none;
+    color: var(--text-3);
+    font-size: 12px;
+    padding: 6px 6px 6px 10px;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .18s var(--ease);
+  }
+  .project-tab:hover .project-tab-main { color: var(--text-2); }
+  .project-tab.is-active .project-tab-main { color: var(--text); }
+  .project-tab .project-tab-close {
+    width: 20px;
+    height: 20px;
+    margin-right: 3px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .18s var(--ease), color .18s var(--ease), background .18s var(--ease);
+  }
+  .project-tab:hover .project-tab-close,
+  .project-tab.is-active .project-tab-close,
+  .project-tab .project-tab-close:focus-visible { opacity: .55; }
+  .project-tab .project-tab-close:hover { color: var(--text); background: rgba(255,255,255,.07); opacity: 1; }
+  .project-tab .project-tab-close svg { width: 10px; height: 10px; }
+  .project-tab.is-single .project-tab-close { display: none; }
+  .project-tab-input {
+    width: 132px;
+    max-width: 170px;
+    border: 1px solid rgba(229,196,172,.4);
+    border-radius: 7px;
+    background: rgba(0,0,0,.28);
+    color: var(--text);
+    font-size: 12px;
+    padding: 4px 8px;
+    outline: none;
+  }
+  .project-add,
+  .project-more {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease);
+  }
+  .project-add:hover,
+  .project-more:hover,
+  .project-more[aria-expanded="true"] {
+    color: var(--text-2);
+    background: rgba(255,255,255,.045);
+    border-color: var(--line);
+  }
+  .project-add svg,
+  .project-more svg { width: 13px; height: 13px; }
+  .project-menu {
+    position: absolute;
+    top: calc(100% + 2px);
+    right: 28px;
+    z-index: 60;
+    min-width: 190px;
+    padding: 5px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #19191e, #121216);
+    box-shadow: 0 26px 70px -24px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05);
+    animation: popIn .18s var(--ease) both;
+  }
+  .project-menu[hidden] { display: none !important; }
+
   .workspace-scroll {
+    position: relative;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -623,6 +742,12 @@
     place-items: center;
     padding: 24px 32px 80px;
     animation: fadeIn .7s var(--ease) both;
+  }
+  .empty-state.is-leaving {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
   }
   .empty-inner { text-align: center; max-width: 348px; }
   .orbit { position: relative; width: 124px; height: 124px; margin: 0 auto 27px; }
@@ -1449,6 +1574,8 @@
     .empty-state { min-height: 62dvh; padding-top: 48px; padding-bottom: 60px; }
     .panels { padding: 20px 16px 64px; }
     .ws-head { padding-left: 18px; padding-right: 18px; }
+    .project-bar { padding-left: 18px; padding-right: 18px; }
+    .project-menu { right: 18px; }
     .ws-meta { display: none; }
     .hero h1 { font-size: clamp(44px, 12vw, 56px); }
     .hero-mark { width: 50px; height: 50px; }
@@ -1484,8 +1611,10 @@
   /* ===== Workspace layout engine ===== */
   .app {
     display: grid;
-    grid-template-columns: minmax(340px, 0.46fr) 8px minmax(360px, 0.54fr);
+    grid-template-columns: minmax(340px, 0.68fr) 8px minmax(360px, 0.32fr);
   }
+  .app.is-shell-animating { transition: grid-template-columns .58s var(--ease); }
+  body.is-resizing-shell .app { transition: none !important; }
   .workspace-pane { position: relative; border-left: 0; }
   .chat-head-actions { display: flex; align-items: center; gap: 6px; }
   .chat-dock-btn {
@@ -1847,7 +1976,30 @@
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    animation: cardIn .34s var(--ease) both;
+    animation: none;
+  }
+  .pane-card.is-lifting {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    animation: cardLift .68s var(--ease) both;
+    animation-delay: var(--lift-delay, 0ms);
+    will-change: transform, opacity, filter;
+  }
+  .pane-card.is-lifting::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(115deg, transparent 20%, rgba(229,196,172,.14) 48%, transparent 76%);
+    transform: translateX(-120%);
+    animation: cardSweep .7s var(--ease) both;
+    animation-delay: calc(var(--lift-delay, 0ms) + 70ms);
+  }
+  .pane-tab.is-lifting {
+    animation: tabLift .5s var(--ease) both;
+    animation-delay: var(--lift-delay, 0ms);
   }
   .pane-card.panel { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .pane-card.is-crafting {
@@ -2058,7 +2210,7 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 16px;
+    bottom: calc(16px + var(--tray-offset, 0px));
     z-index: 70;
     display: flex;
     justify-content: center;
@@ -2082,7 +2234,7 @@
     letter-spacing: .07em;
     text-transform: uppercase;
     transition: color .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease), transform .18s var(--ease);
-    animation: dropTargetIn .22s var(--ease) both;
+    animation: dropTargetIn .22s var(--ease) backwards;
   }
   .drag-drop-target svg { width: 16px; height: 16px; flex: 0 0 16px; }
   .drag-drop-target.is-active {
@@ -2177,7 +2329,7 @@
 
   .layout-popover {
     position: absolute;
-    top: 58px;
+    top: 104px;
     right: 28px;
     z-index: 40;
     width: min(326px, calc(100% - 32px));
@@ -2377,7 +2529,20 @@
   .toast button:hover { background: rgba(229,196,172,.09); }
   .toast.is-leaving { animation: toastOut .2s var(--ease) forwards; }
 
-  @keyframes cardIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes cardLift {
+    0% { opacity: 0; transform: translateY(18px) scale(.974); filter: blur(2.5px); }
+    55% { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes cardSweep {
+    0% { opacity: 0; transform: translateX(-120%); }
+    18% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(120%); }
+  }
+  @keyframes tabLift {
+    0% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: none; }
+  }
   @keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes toastIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes toastOut { to { opacity: 0; transform: translateY(6px) scale(.985); } }
@@ -2394,7 +2559,7 @@
     .workspace-layout { height: 72dvh; min-height: 470px; padding: 12px; }
     .card-tray { padding: 0 16px 8px; }
     .dock-rail { padding: 0 16px 16px; }
-    .layout-popover { position: fixed; top: 70px; right: 12px; left: 12px; width: auto; }
+    .layout-popover { position: fixed; top: 116px; right: 12px; left: 12px; width: auto; }
     .toast-region { position: fixed; bottom: calc(18px + var(--tray-offset, 0px)); }
     .pane-tab { max-width: 140px; }
     .pane-card .panel-body { padding-left: 15px; padding-right: 15px; }
@@ -2403,6 +2568,7 @@
   @media (max-width: 520px) {
     .workspace-layout { height: 68dvh; min-height: 430px; padding: 10px; }
     .ws-action-btn span { display: none; }
+    .project-tab-main { max-width: 120px; }
     .layout-btn, .restore-btn { width: 28px; padding: 0; justify-content: center; }
     .pane-tabs { padding-left: 5px; }
     .pane-tab { max-width: 122px; padding: 0 7px; }
@@ -2469,7 +2635,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     .pane-card, .layout-popover, .toast, .tab-ghost, .junction,
-    .drop-zone, .pane, .dock-chip, .pane-tab, .preset-btn, .context-menu {
+    .drop-zone, .pane, .dock-chip, .pane-tab, .preset-btn, .context-menu,
+    .project-menu, .project-tab {
       animation: none !important;
       transition: none !important;
     }
@@ -2492,7 +2659,7 @@
           <span id="connLabel">Connect</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
         </button>
-        <button class="chat-dock-btn" id="dockChatBtn" type="button" aria-label="Dock chat in workspace" title="Dock chat in workspace">
+        <button class="chat-dock-btn" id="dockChatBtn" type="button" aria-label="Dock chat in project" title="Dock chat in project">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="m13 9.5 3 2.5-3 2.5"/></svg>
         </button>
       </div>
@@ -2504,8 +2671,8 @@
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c.4 5.1 4.5 9.2 9.6 9.6-5.1.4-9.2 4.5-9.6 9.6-.4-5.1-4.5-9.2-9.6-9.6 5.1-.4 9.2-4.5 9.6-9.6Z"/></svg>
         </div>
         <div class="hero-name">Jory</div>
-        <h1>Start here.</h1>
-        <p class="hero-copy">Jory is an AI companion that intuitively turns your thoughts into visual workspaces.</p>
+        <h1>Welcome</h1>
+        <p class="hero-copy">Jory is an AI companion that intuitively turns your thoughts into visual projects.</p>
         <div class="suggestions" aria-label="Suggested prompts">
           <button class="suggestion" type="button" data-prompt="Plan my week">Plan my week</button>
           <button class="suggestion" type="button" data-prompt="Organize a project">Organize a project</button>
@@ -2541,14 +2708,14 @@
     </div>
   </section>
 
-  <div class="shell-divider" id="shellDivider" role="separator" aria-orientation="vertical" aria-label="Resize chat and workspace" aria-valuemin="20" aria-valuemax="80" aria-valuenow="46" tabindex="0" title="Drag to resize · Double-click for an even split">
+  <div class="shell-divider" id="shellDivider" role="separator" aria-orientation="vertical" aria-label="Resize chat and project" aria-valuemin="20" aria-valuemax="80" aria-valuenow="68" tabindex="0" title="Drag to resize · Double-click to reset">
     <span class="shell-grip" aria-hidden="true"></span>
   </div>
 
-  <section class="workspace-pane" aria-label="Workspace">
+  <section class="workspace-pane" aria-label="Projects">
     <header class="top ws-head">
       <div class="ws-title-group">
-        <span class="ws-title">Workspace</span>
+        <span class="ws-title">Projects</span>
         <span class="ws-count" id="panelCount" hidden></span>
       </div>
       <div class="ws-right">
@@ -2571,7 +2738,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 21h5v-5M3 8l6-6M21 16l-6 6"/></svg>
             <span>Restore</span>
           </button>
-          <button class="ws-action-btn layout-btn" id="layoutBtn" type="button" aria-haspopup="dialog" aria-controls="layoutPopover" aria-expanded="false" title="Arrange workspace">
+          <button class="ws-action-btn layout-btn" id="layoutBtn" type="button" aria-haspopup="dialog" aria-controls="layoutPopover" aria-expanded="false" title="Arrange project">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 12h17M12 4.5v15"/></svg>
             <span>Layout</span>
           </button>
@@ -2579,7 +2746,26 @@
       </div>
     </header>
 
-    <div class="layout-popover" id="layoutPopover" role="dialog" aria-label="Workspace layouts" hidden>
+    <div class="project-bar" id="projectBar">
+      <div class="project-tabs" id="projectTabs" role="tablist" aria-label="Projects"></div>
+      <button class="project-add" id="newProjectBtn" type="button" aria-label="New project" title="New project">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="project-more" id="projectMenuBtn" type="button" aria-haspopup="menu" aria-controls="projectMenu" aria-expanded="false" aria-label="Project actions" title="Project actions">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      </button>
+      <div class="project-menu" id="projectMenu" role="menu" aria-label="Project actions" hidden>
+        <button class="menu-item" type="button" data-project-action="save" role="menuitem">Save project</button>
+        <button class="menu-item" type="button" data-project-action="rename" role="menuitem">Rename project</button>
+        <div class="menu-sep" role="separator"></div>
+        <button class="menu-item" type="button" data-project-action="export" role="menuitem">Export project…</button>
+        <button class="menu-item" type="button" data-project-action="import" role="menuitem">Import project…</button>
+        <div class="menu-sep" role="separator"></div>
+        <button class="menu-item danger" type="button" data-project-action="delete" role="menuitem">Delete project</button>
+      </div>
+    </div>
+
+    <div class="layout-popover" id="layoutPopover" role="dialog" aria-label="Project layouts" hidden>
       <div class="popover-head">
         <span>Arrange cards</span>
         <span class="popover-sub">5 layouts</span>
@@ -2588,14 +2774,14 @@
       <label class="width-option">
         <input type="checkbox" id="workspaceWideInput" checked>
         <span class="width-copy">
-          <strong>Full-width workspace</strong>
-          <small>Let panes use the whole workspace.</small>
+          <strong>Full-width project</strong>
+          <small>Let panes use the whole project.</small>
         </span>
       </label>
       <div class="popover-foot">
         <button class="popover-action" id="exportBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
-          <span>Export workspace</span>
+          <span>Export project</span>
         </button>
         <button class="popover-action" id="importBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 19h16"/></svg>
@@ -2619,10 +2805,10 @@
           <h2 class="empty-title">Thoughts, made visible.</h2>
           <p class="empty-copy">Structured content created during your conversation appears here.</p>
           <span class="empty-tip"><span class="tiny-dot"></span>Try “Plan a camping trip”</span>
-          <button class="empty-link" id="emptyImport" type="button">Import a saved workspace</button>
+          <button class="empty-link" id="emptyImport" type="button">Import a saved project</button>
         </div>
       </div>
-      <div class="workspace-layout" id="layoutRoot" role="group" aria-label="Workspace layout" hidden></div>
+      <div class="workspace-layout" id="layoutRoot" role="group" aria-label="Project layout" hidden></div>
       <div class="outer-drop-preview" id="outerDropPreview" aria-hidden="true" hidden></div>
       <div class="card-tray" id="cardTray" role="toolbar" aria-label="Minimized cards" hidden></div>
       <div class="dock-rail" id="dockRail" role="toolbar" aria-label="Minimized panes" hidden></div>
@@ -2827,6 +3013,10 @@
     layoutBtn: $('#layoutBtn'),
     layoutPopover: $('#layoutPopover'),
     presetGrid: $('#presetGrid'),
+    projectTabs: $('#projectTabs'),
+    newProjectBtn: $('#newProjectBtn'),
+    projectMenuBtn: $('#projectMenuBtn'),
+    projectMenu: $('#projectMenu'),
     exportBtn: $('#exportBtn'),
     importBtn: $('#importBtn'),
     importFile: $('#importFile'),
@@ -2875,7 +3065,7 @@
     maxHistoryImages: 4
   };
 
-  const SYSTEM_PROMPT = `You are Jory, an AI companion that turns thoughts into visual workspaces.
+  const SYSTEM_PROMPT = `You are Jory, an AI companion that turns thoughts into visual projects.
 
 Voice: calm, perceptive, premium, and genuinely helpful. You are a thinking partner, not an enterprise assistant. Never mention that you are an AI model, never discuss prompts or policies, and never open with filler. Answer the user's actual request directly, with the depth and specificity a high-quality assistant would provide. For broad requests, give a complete, detailed answer with concrete options, tradeoffs, examples, and next steps. Do not artificially shorten useful content.
 
@@ -2922,6 +3112,7 @@ Rules:
 - Only include an image tag when the user supplies an image URL or specifically asks for a visual. Never invent URLs.
 - Do not omit useful detail from the chat just because it also appears in a card. The chat is the complete answer; cards are a different view of it.
 - If the user asks for a poem, story, lyric, or reflection, give the actual work in the chat and do not create panels.
+- The starter prompts "Plan my week", "Organize a project", "Take meeting notes", "Plan a camping trip", and "Brainstorm ideas" must always produce at least one panel. Never answer a starter prompt with only a question or a request for details; use sensible defaults or leave fields empty for the user to fill in.
 - Answer in the user's language.
 
 Examples of good routing:
@@ -2938,12 +3129,28 @@ Examples of good routing:
 
 Match the depth of the request. A broad trip or project request deserves a complete, specific answer, not a short summary. Use up to 12 cards when the answer has multiple distinct structures.`;
 
+  const STARTER_PANELS = {
+    'plan my week': { type: 'tasks', title: 'This week', headers: ['Task', 'Status', 'Priority', 'Due Date'], rows: [] },
+    'organize a project': { type: 'tasks', title: 'Project plan', headers: ['Task', 'Status', 'Priority', 'Due Date'], rows: [] },
+    'take meeting notes': { type: 'note', title: 'Meeting notes', text: 'Date: \nAttendees: \nAgenda: \nDecisions: \nAction items: ' },
+    'plan a camping trip': { type: 'checklist', title: 'Camping checklist', items: [] },
+    'brainstorm ideas': { type: 'note', title: 'Ideas', text: '' }
+  };
+
+  function starterPanelFor(text) {
+    const template = STARTER_PANELS[String(text || '').trim().toLowerCase()];
+    return template ? JSON.parse(JSON.stringify(template)) : null;
+  }
+
   const state = {
     busy: false,
     apiKey: null,
     model: 'openai/gpt-4o-mini',
     vaultExists: false,
     history: [],
+    projectId: null,
+    projectName: 'Untitled project',
+    projects: [],
     workspace: {
       root: null,
       panes: {},
@@ -2976,14 +3183,32 @@ Match the depth of the request. A broad trip or project request deserves a compl
   let menuContext = null;
   let dragState = null;
   let toastTimer = null;
+  let renamingProjectId = null;
+  let projectRenameCommitted = false;
   const HISTORY_LIMIT = 30;
   const CHAT_CARD_ID = 'chat-card';
-  const CHAT_RATIO_KEY = 'jory.chat.ratio.v1';
+  const CHAT_RATIO_KEY = 'jory.chat.ratio.v2';
+  const START_CHAT_RATIO_KEY = 'jory.chat.startRatio.v1';
   const WORKSPACE_WIDTH_KEY = 'jory.workspace.wide.v1';
-  const DEFAULT_CHAT_RATIO = 0.46;
+  const PROJECT_NAME_MAX = 60;
+  const PROJECT_FILE_FORMAT = 'jory.project';
+  const PROJECT_FILE_VERSION = 2;
+  const DEFAULT_CHAT_RATIO = 0.34;
+  const DEFAULT_START_CHAT_RATIO = 0.68;
   let chatRatio = DEFAULT_CHAT_RATIO;
+  let startChatRatio = DEFAULT_START_CHAT_RATIO;
   let workspaceWide = true;
+  let lastShellMode = null;
+  let suppressShellAnimation = false;
+  let shellTransitionTimer = null;
+  let emptyFadeTimer = null;
   const nextId = prefix => prefix + '-' + (uid++);
+  const newProjectId = () => {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return 'project-' + window.crypto.randomUUID();
+    } catch (error) {}
+    return 'project-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -3116,7 +3341,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       const jump = el('button', 'msg-jump');
       jump.type = 'button';
       jump.innerHTML = '<span></span>' + SVG.arrow;
-      jump.firstElementChild.textContent = panelCount + (panelCount === 1 ? ' card' : ' cards') + ' added to workspace';
+      jump.firstElementChild.textContent = panelCount + (panelCount === 1 ? ' card' : ' cards') + ' added to project';
       jump.addEventListener('click', revealWorkspace);
       content.append(jump);
     }
@@ -3155,6 +3380,39 @@ Match the depth of the request. A broad trip or project request deserves a compl
     scrollChat();
   }
 
+  function hideEmptyState(animate) {
+    if (els.empty.hidden || els.empty.classList.contains('is-leaving')) return;
+    clearTimeout(emptyFadeTimer);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!animate || reduceMotion) {
+      els.empty.hidden = true;
+      return;
+    }
+    els.empty.classList.add('is-leaving');
+    const animation = els.empty.animate([
+      { opacity: 1, transform: 'translateY(0) scale(1)' },
+      { opacity: 0, transform: 'translateY(8px) scale(.995)' }
+    ], { duration: 320, easing: 'cubic-bezier(.22,.68,0,1)', fill: 'both' });
+    const finish = () => {
+      if (!els.empty.classList.contains('is-leaving')) return;
+      els.empty.hidden = true;
+      els.empty.classList.remove('is-leaving');
+      animation.cancel();
+    };
+    animation.onfinish = finish;
+    emptyFadeTimer = setTimeout(finish, 360);
+  }
+
+  function showEmptyState() {
+    if (!els.empty.hidden && !els.empty.classList.contains('is-leaving')) return;
+    clearTimeout(emptyFadeTimer);
+    els.empty.getAnimations().forEach(animation => animation.cancel());
+    els.empty.classList.remove('is-leaving');
+    els.empty.hidden = false;
+    els.empty.style.opacity = '';
+    els.empty.style.transform = '';
+  }
+
   function updateWorkspace() {
     if (!Array.isArray(state.workspace.minimizedCards)) state.workspace.minimizedCards = [];
     const count = collectReferencedCardIds().length;
@@ -3162,7 +3420,8 @@ Match the depth of the request. A broad trip or project request deserves a compl
     const minimizedCards = state.workspace.minimizedCards.filter(cardId => state.cards[cardId]).length;
     els.count.hidden = !hasCards;
     els.count.textContent = hasCards ? count + (count === 1 ? ' card' : ' cards') : '';
-    els.empty.hidden = hasCards;
+    if (hasCards) hideEmptyState(!suppressShellAnimation);
+    else showEmptyState();
     els.workspacePane.classList.toggle('has-cards', hasCards);
     els.layoutRoot.hidden = !hasCards;
     els.wsActions.hidden = !hasCards;
@@ -3181,6 +3440,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       if (!els.layoutPopover.hidden) closeLayoutPopover(false);
       if (!els.cardMenu.hidden) closeCardMenu(false);
     }
+    applyChatRatio(hasCards ? chatRatio : startChatRatio, false);
   }
 
   function ensureItemIds(items) {
@@ -3549,6 +3809,35 @@ Match the depth of the request. A broad trip or project request deserves a compl
       animation.onfinish = cleanup;
       animation.oncancel = cleanup;
       setTimeout(cleanup, 2100 + index * 90);
+    });
+  }
+
+  function markCardLifting(record, index) {
+    if (!record || !record.el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    record.el.style.setProperty('--lift-delay', (index * 70) + 'ms');
+    record.el.classList.add('is-lifting');
+  }
+
+  function animateLiftedTabs(records) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    records.forEach((record, index) => {
+      const tab = document.querySelector('.pane-tab[data-card-id="' + record.id + '"]');
+      const delay = 900 + index * 70;
+      if (tab) {
+        tab.style.setProperty('--lift-delay', (index * 70) + 'ms');
+        tab.classList.add('is-lifting');
+      }
+      setTimeout(() => {
+        if (record.el) {
+          record.el.classList.remove('is-lifting');
+          record.el.style.removeProperty('--lift-delay');
+        }
+        if (tab) {
+          tab.classList.remove('is-lifting');
+          tab.style.removeProperty('--lift-delay');
+        }
+      }, delay);
     });
   }
 
@@ -6289,32 +6578,58 @@ Match the depth of the request. A broad trip or project request deserves a compl
     return { min, max };
   }
 
+  function workspaceHasStructuredCards() {
+    return collectReferencedCardIds().length > 0;
+  }
+
+  function currentChatRatio() {
+    return workspaceHasStructuredCards() ? chatRatio : startChatRatio;
+  }
+
   function applyChatRatio(value, persist) {
+    const hasCards = workspaceHasStructuredCards();
+    const modeChanged = lastShellMode !== null && lastShellMode !== hasCards;
+    if (modeChanged && !suppressShellAnimation && !els.app.classList.contains('is-chat-docked')) {
+      els.app.classList.add('is-shell-animating');
+      clearTimeout(shellTransitionTimer);
+      shellTransitionTimer = setTimeout(() => els.app.classList.remove('is-shell-animating'), 620);
+    }
+    lastShellMode = hasCards;
+    const fallback = hasCards ? DEFAULT_CHAT_RATIO : DEFAULT_START_CHAT_RATIO;
+    const numeric = Number(value);
+    const target = Number.isFinite(numeric) && numeric > 0 ? numeric : fallback;
     const bounds = chatRatioBounds();
-    chatRatio = Math.min(bounds.max, Math.max(bounds.min, Number(value) || DEFAULT_CHAT_RATIO));
+    const ratio = Math.min(bounds.max, Math.max(bounds.min, target));
+    if (hasCards) chatRatio = ratio;
+    else startChatRatio = ratio;
     els.shellDivider.setAttribute('aria-valuemin', String(Math.round(bounds.min * 100)));
     els.shellDivider.setAttribute('aria-valuemax', String(Math.round(bounds.max * 100)));
-    els.shellDivider.setAttribute('aria-valuenow', String(Math.round(chatRatio * 100)));
-    els.shellDivider.setAttribute('aria-valuetext', Math.round(chatRatio * 100) + '% chat, ' + Math.round((1 - chatRatio) * 100) + '% workspace');
+    els.shellDivider.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+    els.shellDivider.setAttribute('aria-valuetext', Math.round(ratio * 100) + '% chat, ' + Math.round((1 - ratio) * 100) + '% project');
     if (els.app.classList.contains('is-chat-docked')) {
       els.app.style.gridTemplateColumns = 'minmax(0, 1fr)';
     } else {
-      els.app.style.gridTemplateColumns = 'minmax(340px, ' + chatRatio + 'fr) 8px minmax(360px, ' + (1 - chatRatio) + 'fr)';
+      els.app.style.gridTemplateColumns = 'minmax(340px, ' + ratio + 'fr) 8px minmax(360px, ' + (1 - ratio) + 'fr)';
     }
     if (persist) {
-      try { localStorage.setItem(CHAT_RATIO_KEY, String(chatRatio)); } catch (error) {}
+      try { localStorage.setItem(hasCards ? CHAT_RATIO_KEY : START_CHAT_RATIO_KEY, String(ratio)); } catch (error) {}
     }
   }
 
   function loadChatRatio() {
     let stored = null;
+    let startStored = null;
     try { stored = localStorage.getItem(CHAT_RATIO_KEY); } catch (error) {}
+    try { startStored = localStorage.getItem(START_CHAT_RATIO_KEY); } catch (error) {}
     const parsed = Number(stored);
-    applyChatRatio(Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_CHAT_RATIO, false);
+    const startParsed = Number(startStored);
+    chatRatio = Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_CHAT_RATIO;
+    startChatRatio = Number.isFinite(startParsed) && startParsed > 0 ? startParsed : DEFAULT_START_CHAT_RATIO;
+    applyChatRatio(currentChatRatio(), false);
   }
 
   function resetChatRatio() {
-    applyChatRatio(0.5, true);
+    applyChatRatio(workspaceHasStructuredCards() ? DEFAULT_CHAT_RATIO : DEFAULT_START_CHAT_RATIO, true);
   }
 
   function applyWorkspaceWidth(value, persist) {
@@ -6341,7 +6656,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     const bounds = chatRatioBounds();
     const appWidth = Math.max(els.app.getBoundingClientRect().width - 8, 1);
     const startX = event.clientX;
-    const startRatio = chatRatio;
+    const startRatio = currentChatRatio();
     document.body.classList.add('is-resizing-shell');
 
     const move = moveEvent => {
@@ -6355,7 +6670,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
-      applyChatRatio(chatRatio, true);
+      applyChatRatio(currentChatRatio(), true);
     };
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', end);
@@ -6366,9 +6681,10 @@ Match the depth of the request. A broad trip or project request deserves a compl
     if (els.app.classList.contains('is-chat-docked')) return;
     const bounds = chatRatioBounds();
     const step = event.shiftKey ? 0.05 : 0.015;
-    let next = chatRatio;
-    if (event.key === 'ArrowLeft') next = chatRatio - step;
-    else if (event.key === 'ArrowRight') next = chatRatio + step;
+    const start = currentChatRatio();
+    let next = start;
+    if (event.key === 'ArrowLeft') next = start - step;
+    else if (event.key === 'ArrowRight') next = start + step;
     else if (event.key === 'Home') next = bounds.min;
     else if (event.key === 'End') next = bounds.max;
     else if (event.key === 'Enter' || event.key === ' ') {
@@ -6404,7 +6720,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
 
   function updateChatDockButton(docked) {
     els.dockChatBtn.innerHTML = docked ? SVG.undock : SVG.dock;
-    const label = docked ? 'Undock chat to the side' : 'Dock chat in workspace';
+    const label = docked ? 'Undock chat to the side' : 'Dock chat in project';
     els.dockChatBtn.setAttribute('aria-label', label);
     els.dockChatBtn.title = label;
   }
@@ -6421,7 +6737,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
       if (els.chatPane.parentElement !== els.app) {
         els.app.insertBefore(els.chatPane, els.shellDivider);
       }
-      applyChatRatio(chatRatio, false);
+      applyChatRatio(currentChatRatio(), false);
     }
   }
 
@@ -6882,81 +7198,184 @@ Match the depth of the request. A broad trip or project request deserves a compl
     closeMoveDialog(false);
   }
 
-  const WORKSPACE_DB = { name: 'jory-workspace', version: 2, store: 'workspaces', key: 'current' };
+  const PROJECT_DB = { name: 'jory-projects', version: 1, projects: 'projects', meta: 'meta' };
+  const LEGACY_WORKSPACE_DB = { name: 'jory-workspace', version: 2, store: 'workspaces', key: 'current' };
 
-  function openWorkspaceDb() {
+  function openProjectDb() {
     return new Promise((resolve, reject) => {
       if (!('indexedDB' in window)) {
         reject(new Error('IndexedDB is unavailable.'));
         return;
       }
-      const request = indexedDB.open(WORKSPACE_DB.name, WORKSPACE_DB.version);
+      const request = indexedDB.open(PROJECT_DB.name, PROJECT_DB.version);
       request.onupgradeneeded = () => {
         const db = request.result;
-        const tx = request.transaction;
-        const legacyStores = Array.from(db.objectStoreNames).filter(name => name !== WORKSPACE_DB.store);
-        if (!db.objectStoreNames.contains(WORKSPACE_DB.store)) db.createObjectStore(WORKSPACE_DB.store);
-        if (!legacyStores.length) return;
-        const target = tx.objectStore(WORKSPACE_DB.store);
-        legacyStores.forEach(storeName => {
-          const source = tx.objectStore(storeName);
-          const keysRequest = source.getAllKeys();
-          keysRequest.onsuccess = () => {
-            keysRequest.result.forEach(key => {
-              const valueRequest = source.get(key);
-              valueRequest.onsuccess = () => {
-                if (valueRequest.result !== undefined) target.put(valueRequest.result, WORKSPACE_DB.key);
-              };
-            });
-          };
-        });
+        if (!db.objectStoreNames.contains(PROJECT_DB.projects)) {
+          db.createObjectStore(PROJECT_DB.projects, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(PROJECT_DB.meta)) {
+          db.createObjectStore(PROJECT_DB.meta);
+        }
       };
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error('Could not open workspace storage.'));
+      request.onerror = () => reject(request.error || new Error('Could not open project storage.'));
     });
   }
 
-  async function readSavedWorkspace() {
-    const db = await openWorkspaceDb();
+  function requestResult(request, message) {
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(WORKSPACE_DB.store, 'readonly');
-      const request = tx.objectStore(WORKSPACE_DB.store).get(WORKSPACE_DB.key);
-      request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => reject(request.error || new Error('Could not read workspace.'));
-      tx.oncomplete = () => db.close();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error(message));
     });
   }
 
-  async function writeSavedWorkspace(workspaceFile) {
-    const db = await openWorkspaceDb();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(WORKSPACE_DB.store, 'readwrite');
-      tx.objectStore(WORKSPACE_DB.store).put(workspaceFile, WORKSPACE_DB.key);
-      tx.oncomplete = () => {
-        db.close();
-        resolve();
+  async function readStoredProjects() {
+    const db = await openProjectDb();
+    try {
+      const tx = db.transaction(PROJECT_DB.projects, 'readonly');
+      return await requestResult(tx.objectStore(PROJECT_DB.projects).getAll(), 'Could not read projects.');
+    } finally {
+      db.close();
+    }
+  }
+
+  async function readStoredProject(projectId) {
+    const db = await openProjectDb();
+    try {
+      const tx = db.transaction(PROJECT_DB.projects, 'readonly');
+      return await requestResult(tx.objectStore(PROJECT_DB.projects).get(projectId), 'Could not read project.');
+    } finally {
+      db.close();
+    }
+  }
+
+  async function writeStoredProject(record) {
+    const db = await openProjectDb();
+    try {
+      const tx = db.transaction(PROJECT_DB.projects, 'readwrite');
+      await new Promise((resolve, reject) => {
+        tx.objectStore(PROJECT_DB.projects).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('Could not save project.'));
+        tx.onabort = () => reject(tx.error || new Error('Project save was aborted.'));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function deleteStoredProject(projectId) {
+    const db = await openProjectDb();
+    try {
+      const tx = db.transaction(PROJECT_DB.projects, 'readwrite');
+      await new Promise((resolve, reject) => {
+        tx.objectStore(PROJECT_DB.projects).delete(projectId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('Could not delete project.'));
+        tx.onabort = () => reject(tx.error || new Error('Project delete was aborted.'));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function readProjectMeta(key) {
+    const db = await openProjectDb();
+    try {
+      const tx = db.transaction(PROJECT_DB.meta, 'readonly');
+      return await requestResult(tx.objectStore(PROJECT_DB.meta).get(key), 'Could not read project state.');
+    } finally {
+      db.close();
+    }
+  }
+
+  async function writeProjectMeta(key, value) {
+    const db = await openProjectDb();
+    try {
+      const tx = db.transaction(PROJECT_DB.meta, 'readwrite');
+      await new Promise((resolve, reject) => {
+        tx.objectStore(PROJECT_DB.meta).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('Could not save project state.'));
+        tx.onabort = () => reject(tx.error || new Error('Project state save was aborted.'));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function readLegacyWorkspace() {
+    if (!('indexedDB' in window)) return null;
+    if (typeof indexedDB.databases === 'function') {
+      try {
+        const databases = await indexedDB.databases();
+        if (!databases.some(database => database.name === LEGACY_WORKSPACE_DB.name)) return null;
+      } catch (error) {}
+    }
+    return new Promise(resolve => {
+      if (!('indexedDB' in window)) {
+        resolve(null);
+        return;
+      }
+      const request = indexedDB.open(LEGACY_WORKSPACE_DB.name, LEGACY_WORKSPACE_DB.version);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(LEGACY_WORKSPACE_DB.store)) {
+          db.createObjectStore(LEGACY_WORKSPACE_DB.store);
+        }
       };
-      tx.onerror = () => {
-        db.close();
-        reject(tx.error || new Error('Could not save workspace.'));
+      request.onerror = () => resolve(null);
+      request.onsuccess = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(LEGACY_WORKSPACE_DB.store)) {
+          db.close();
+          resolve(null);
+          return;
+        }
+        const tx = db.transaction(LEGACY_WORKSPACE_DB.store, 'readonly');
+        const get = tx.objectStore(LEGACY_WORKSPACE_DB.store).get(LEGACY_WORKSPACE_DB.key);
+        get.onsuccess = () => resolve(get.result || null);
+        get.onerror = () => resolve(null);
+        tx.oncomplete = () => db.close();
+        tx.onabort = () => db.close();
       };
     });
   }
 
   function scheduleSave() {
-    if (!workspaceReady) return;
+    if (!workspaceReady || !state.projectId) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      saveWorkspaceNow();
+      saveProjectNow();
     }, 450);
   }
 
-  async function saveWorkspaceNow() {
-    if (!workspaceReady) return;
+  async function saveProjectNow(options) {
+    if (!workspaceReady || !state.projectId) return false;
+    const opts = options || {};
     try {
-      await writeSavedWorkspace(buildWorkspaceFile());
+      const data = buildProjectFile();
+      const now = new Date().toISOString();
+      const existing = state.projects.find(project => project.id === state.projectId);
+      const record = {
+        id: state.projectId,
+        name: state.projectName,
+        createdAt: existing ? existing.createdAt : now,
+        updatedAt: now,
+        data
+      };
+      await writeStoredProject(record);
+      if (existing) {
+        existing.name = state.projectName;
+        existing.updatedAt = now;
+      } else {
+        state.projects.push({ id: record.id, name: record.name, createdAt: record.createdAt, updatedAt: now });
+      }
+      if (opts.notify) showToast('Project saved');
+      return true;
     } catch (error) {
-      /* Browsers can disable IndexedDB; the workspace still works in memory. */
+      if (opts.notify) showToast('Project could not be saved');
+      return false;
     }
   }
 
@@ -7035,7 +7454,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     return layout;
   }
 
-  function buildWorkspaceFile() {
+  function buildProjectFile() {
     const layout = stripTransientCards(JSON.parse(JSON.stringify(state.workspace)));
     const referenced = collectLayoutCardIds(layout);
     const cards = {};
@@ -7048,21 +7467,24 @@ Match the depth of the request. A broad trip or project request deserves a compl
       cards[cardId] = data;
     });
     return {
-      format: 'jory.workspace',
-      version: 1,
+      format: PROJECT_FILE_FORMAT,
+      version: PROJECT_FILE_VERSION,
+      name: state.projectName,
       exportedAt: new Date().toISOString(),
       layout,
       cards
     };
   }
 
-  function prepareWorkspaceFile(raw, options) {
+  function prepareProjectFile(raw, options) {
     const local = !!(options && options.local);
     if (!raw || typeof raw !== 'object' || !raw.layout || typeof raw.layout !== 'object' || !raw.cards || typeof raw.cards !== 'object') {
-      throw new Error('Invalid workspace file.');
+      throw new Error('Invalid project file.');
     }
-    if (!local && (raw.format !== 'jory.workspace' || raw.version !== 1)) {
-      throw new Error('Unsupported workspace file.');
+    if (!local) {
+      const modern = raw.format === PROJECT_FILE_FORMAT && raw.version === PROJECT_FILE_VERSION;
+      const legacy = raw.format === 'jory.workspace' && raw.version === 1;
+      if (!modern && !legacy) throw new Error('Unsupported project file.');
     }
 
     const cardMap = new Map();
@@ -7216,7 +7638,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
     };
   }
 
-  function commitPreparedWorkspace(prepared, options) {
+  function commitPreparedProject(prepared, options) {
     Object.keys(prepared.cardData).forEach(cardId => {
       const data = prepared.cardData[cardId];
       createCardRecord(data, { id: cardId, collapsed: !!data.collapsed });
@@ -7226,55 +7648,434 @@ Match the depth of the request. A broad trip or project request deserves a compl
     if (!options || options.save !== false) scheduleSave();
   }
 
-  async function initWorkspace() {
-    let saved = null;
-    try {
-      saved = await readSavedWorkspace();
-    } catch (error) {}
-    if (saved && Object.keys(state.cards).length === 0) {
-      try {
-        commitPreparedWorkspace(prepareWorkspaceFile(saved, { local: true }), { save: false });
-      } catch (error) {}
-    }
-    workspaceReady = true;
-    renderWorkspace();
-    if (Object.keys(state.cards).length) scheduleSave();
+  function emptyWorkspace() {
+    return { root: null, panes: {}, docked: [], maximized: null, activePaneId: null, minimizedCards: [] };
   }
 
-  function exportWorkspace() {
+  function cleanProjectName(value) {
+    return String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, PROJECT_NAME_MAX);
+  }
+
+  function uniqueProjectName(value, ignoreId) {
+    const base = cleanProjectName(value) || 'Untitled project';
+    const names = new Set(state.projects.filter(project => project.id !== ignoreId).map(project => project.name));
+    if (!names.has(base)) return base;
+    let index = 2;
+    while (names.has(base + ' ' + index)) index++;
+    return base + ' ' + index;
+  }
+
+  function defaultProjectName() {
+    return uniqueProjectName('Untitled project');
+  }
+
+  function emptyProjectFile(name) {
+    return {
+      format: PROJECT_FILE_FORMAT,
+      version: PROJECT_FILE_VERSION,
+      name: cleanProjectName(name) || 'Untitled project',
+      exportedAt: new Date().toISOString(),
+      layout: emptyWorkspace(),
+      cards: {}
+    };
+  }
+
+  function projectMeta(record) {
+    return { id: record.id, name: record.name, createdAt: record.createdAt, updatedAt: record.updatedAt };
+  }
+
+  function resetProjectState() {
+    state.cards = {};
+    state.workspace = emptyWorkspace();
+    state.undo = [];
+    state.redo = [];
+    layoutIndex = { splits: new Map(), panes: new Map() };
+    moveContext = null;
+    menuContext = null;
+    dragState = null;
+    els.layoutRoot.innerHTML = '';
+    els.cardTray.innerHTML = '';
+    els.dockRail.innerHTML = '';
+    updateHistoryUI();
+    syncChatPlacement();
+  }
+
+  function applyPreparedProject(record) {
+    let prepared = null;
     try {
-      const workspaceFile = buildWorkspaceFile();
-      const blob = new Blob([JSON.stringify(workspaceFile, null, 2)], { type: 'application/json' });
+      prepared = prepareProjectFile(record.data || record, { local: true });
+    } catch (error) {
+      prepared = prepareProjectFile(emptyProjectFile(record.name), { local: true });
+    }
+    commitPreparedProject(prepared, { save: false });
+  }
+
+  async function activateProject(projectId, options) {
+    const opts = options || {};
+    const record = opts.record || await readStoredProject(projectId).catch(() => null);
+    if (!record) throw new Error('Project not found.');
+    if (opts.initial) suppressShellAnimation = true;
+    workspaceReady = false;
+    resetProjectState();
+    state.projectId = record.id;
+    state.projectName = cleanProjectName(record.name) || 'Untitled project';
+    const projectIndex = state.projects.findIndex(project => project.id === record.id);
+    if (projectIndex >= 0) state.projects[projectIndex] = projectMeta(record);
+    else state.projects.push(projectMeta(record));
+    applyPreparedProject(record);
+    renderWorkspace();
+    renderProjectTabs();
+    workspaceReady = true;
+    if (opts.initial) suppressShellAnimation = false;
+    writeProjectMeta('activeProjectId', record.id).catch(() => {});
+    scheduleSave();
+    if (!opts.initial && !opts.quiet) {
+      showToast('Switched to “' + state.projectName + '”');
+      if (window.innerWidth > 860) focusWorkspace();
+    }
+  }
+
+  async function loadProjects() {
+    let records = [];
+    try { records = await readStoredProjects(); } catch (error) {}
+    const seen = new Set();
+    records = records.filter(record => {
+      if (!record || !record.id || seen.has(record.id)) return false;
+      seen.add(record.id);
+      return true;
+    });
+    records.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    if (!records.length) {
+      let legacy = null;
+      try { legacy = await readLegacyWorkspace(); } catch (error) {}
+      const name = legacy ? 'My project' : 'Untitled project';
+      const now = new Date().toISOString();
+      const record = {
+        id: newProjectId(),
+        name,
+        createdAt: now,
+        updatedAt: now,
+        data: legacy || emptyProjectFile(name)
+      };
+      try { await writeStoredProject(record); } catch (error) {}
+      records = [record];
+    }
+    state.projects = records.map(projectMeta);
+    let activeId = null;
+    try { activeId = await readProjectMeta('activeProjectId'); } catch (error) {}
+    const active = records.find(record => record.id === activeId) || records[0];
+    try {
+      await activateProject(active.id, { initial: true, record: active });
+    } catch (error) {
+      const fallback = records[0];
+      state.projects = [projectMeta(fallback)];
+      try { await activateProject(fallback.id, { initial: true, record: fallback }); } catch (inner) {}
+    }
+    renderProjectTabs();
+  }
+
+  async function switchProject(projectId) {
+    if (!projectId || projectId === state.projectId) return;
+    if (state.busy) {
+      showToast('Finish the current reply before switching projects');
+      return;
+    }
+    const hadFocus = els.projectTabs.contains(document.activeElement);
+    closeProjectMenu(false);
+    closeLayoutPopover(false);
+    await saveProjectNow();
+    try {
+      await activateProject(projectId);
+      if (hadFocus) {
+        const activeTab = els.projectTabs.querySelector('.project-tab.is-active .project-tab-main');
+        if (activeTab) activeTab.focus({ preventScroll: true });
+      }
+    } catch (error) {
+      showToast('That project could not be opened');
+    }
+  }
+
+  async function createProject(options) {
+    const opts = options || {};
+    if (state.busy) {
+      showToast('Finish the current reply before creating a project');
+      return;
+    }
+    closeProjectMenu(false);
+    await saveProjectNow();
+    const name = uniqueProjectName(opts.name || defaultProjectName());
+    const now = new Date().toISOString();
+    const record = {
+      id: newProjectId(),
+      name,
+      createdAt: now,
+      updatedAt: now,
+      data: opts.data || emptyProjectFile(name)
+    };
+    try {
+      await writeStoredProject(record);
+    } catch (error) {
+      showToast('Project could not be created');
+      return;
+    }
+    const existingIndex = state.projects.findIndex(project => project.id === record.id);
+    if (existingIndex >= 0) state.projects[existingIndex] = projectMeta(record);
+    else state.projects.push(projectMeta(record));
+    try {
+      await activateProject(record.id, { record, quiet: !!opts.quiet });
+    } catch (error) {
+      showToast('Project could not be opened');
+      return;
+    }
+    if (opts.rename !== false) beginProjectRename(record.id);
+    if (!opts.quiet) showToast('New project created');
+  }
+
+  function beginProjectRename(projectId) {
+    if (!projectId) return;
+    renamingProjectId = projectId;
+    projectRenameCommitted = false;
+    renderProjectTabs();
+  }
+
+  function cancelProjectRename() {
+    if (!renamingProjectId) return;
+    renamingProjectId = null;
+    renderProjectTabs();
+  }
+
+  async function commitProjectRename(projectId, value) {
+    if (projectRenameCommitted) return;
+    projectRenameCommitted = true;
+    const project = state.projects.find(item => item.id === projectId);
+    renamingProjectId = null;
+    if (!project) {
+      renderProjectTabs();
+      return;
+    }
+    const name = uniqueProjectName(value, projectId);
+    if (!name || name === project.name) {
+      renderProjectTabs();
+      return;
+    }
+    project.name = name;
+    if (project.id === state.projectId) {
+      state.projectName = name;
+      renderProjectTabs();
+      await saveProjectNow();
+    } else {
+      renderProjectTabs();
+      try {
+        const record = await readStoredProject(project.id);
+        if (record) {
+          record.name = name;
+          record.updatedAt = new Date().toISOString();
+          await writeStoredProject(record);
+        }
+      } catch (error) {}
+    }
+    requestAnimationFrame(() => {
+      const tab = Array.from(els.projectTabs.querySelectorAll('.project-tab'))
+        .find(item => item.dataset.projectId === project.id);
+      const button = tab && tab.querySelector('.project-tab-main');
+      if (button) button.focus({ preventScroll: true });
+    });
+    showToast('Project renamed');
+  }
+
+  function requestDeleteProject(projectId) {
+    const project = state.projects.find(item => item.id === projectId);
+    if (!project) return;
+    if (state.busy) {
+      showToast('Finish the current reply before deleting a project');
+      return;
+    }
+    if (state.projects.length <= 1) {
+      showToast('Keep at least one project');
+      return;
+    }
+    closeProjectMenu(false);
+    showToast('Delete “' + project.name + '”?', 'Delete', () => performDeleteProject(projectId));
+  }
+
+  async function performDeleteProject(projectId) {
+    if (state.busy) {
+      showToast('Finish the current reply before deleting a project');
+      return;
+    }
+    try {
+      await deleteStoredProject(projectId);
+    } catch (error) {
+      showToast('Project could not be deleted');
+      return;
+    }
+    state.projects = state.projects.filter(project => project.id !== projectId);
+    if (state.projectId === projectId) {
+      const next = state.projects[0];
+      try {
+        await activateProject(next.id, { quiet: true });
+      } catch (error) {
+        showToast('Could not open another project');
+      }
+    } else {
+      renderProjectTabs();
+    }
+    showToast('Project deleted');
+  }
+
+  function openProjectMenu() {
+    if (els.projectMenu.hidden === false) return;
+    els.projectMenu.hidden = false;
+    els.projectMenuBtn.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => {
+      const first = els.projectMenu.querySelector('.menu-item');
+      if (first) first.focus({ preventScroll: true });
+    });
+  }
+
+  function closeProjectMenu(restoreFocus) {
+    if (els.projectMenu.hidden) return;
+    els.projectMenu.hidden = true;
+    els.projectMenuBtn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) els.projectMenuBtn.focus({ preventScroll: true });
+  }
+
+  function toggleProjectMenu() {
+    if (els.projectMenu.hidden) openProjectMenu();
+    else closeProjectMenu(true);
+  }
+
+  function handleProjectAction(action) {
+    closeProjectMenu(false);
+    if (action === 'save') saveProjectNow({ notify: true });
+    else if (action === 'rename') beginProjectRename(state.projectId);
+    else if (action === 'export') exportProject();
+    else if (action === 'import') els.importFile.click();
+    else if (action === 'delete') requestDeleteProject(state.projectId);
+  }
+
+  function renderProjectTab(project, active, single) {
+    const tab = el('div', 'project-tab' + (active ? ' is-active' : '') + (single ? ' is-single' : ''));
+    tab.dataset.projectId = project.id;
+
+    if (renamingProjectId === project.id) {
+      const input = el('input', 'project-tab-input');
+      input.type = 'text';
+      input.value = project.name;
+      input.maxLength = PROJECT_NAME_MAX;
+      input.setAttribute('aria-label', 'Project name');
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          commitProjectRename(project.id, input.value);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          projectRenameCommitted = true;
+          cancelProjectRename();
+        }
+      });
+      input.addEventListener('blur', () => commitProjectRename(project.id, input.value));
+      tab.append(input);
+      requestAnimationFrame(() => {
+        input.focus({ preventScroll: true });
+        input.select();
+      });
+      return tab;
+    }
+
+    const button = el('button', 'project-tab-main');
+    button.type = 'button';
+    button.textContent = project.name;
+    button.title = project.name + ' — double-click to rename';
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-selected', active ? 'true' : 'false');
+    button.tabIndex = active ? 0 : -1;
+    button.addEventListener('click', () => switchProject(project.id));
+    button.addEventListener('dblclick', event => {
+      event.preventDefault();
+      if (project.id === state.projectId) beginProjectRename(project.id);
+    });
+    button.addEventListener('keydown', event => {
+      if (event.key === 'F2') {
+        event.preventDefault();
+        beginProjectRename(project.id);
+      } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        const index = state.projects.findIndex(item => item.id === project.id);
+        const delta = event.key === 'ArrowRight' ? 1 : -1;
+        const next = state.projects[(index + delta + state.projects.length) % state.projects.length];
+        if (next) switchProject(next.id);
+      } else if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+        event.preventDefault();
+        openProjectMenu();
+      }
+    });
+
+    const close = iconButton('project-tab-close', SVG.x, 'Delete project ' + project.name);
+    close.addEventListener('click', event => {
+      event.stopPropagation();
+      requestDeleteProject(project.id);
+    });
+    tab.append(button, close);
+    return tab;
+  }
+
+  function renderProjectTabs() {
+    els.projectTabs.innerHTML = '';
+    const single = state.projects.length <= 1;
+    state.projects.forEach(project => {
+      els.projectTabs.append(renderProjectTab(project, project.id === state.projectId, single));
+    });
+  }
+
+  function safeProjectFileName(name) {
+    const base = cleanProjectName(name).replace(/[\\/:*?"<>|]+/g, '-').replace(/^-+|-+$/g, '');
+    return (base || 'jory-project') + '.jory';
+  }
+
+  function exportProject() {
+    try {
+      const projectFile = buildProjectFile();
+      const blob = new Blob([JSON.stringify(projectFile, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'jory-workspace.jory';
+      link.download = safeProjectFileName(state.projectName);
       document.body.append(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       closeLayoutPopover(false);
-      showToast('Workspace exported');
+      closeProjectMenu(false);
+      showToast('Project exported');
     } catch (error) {
-      showToast('Workspace could not be exported');
+      showToast('Project could not be exported');
     }
   }
 
-  async function importWorkspaceFile(file) {
+  async function importProjectFile(file) {
     if (!file) return;
     try {
       if (file.size > 8 * 1024 * 1024) throw new Error('File too large');
       const text = await file.text();
       const raw = JSON.parse(text);
-      const prepared = prepareWorkspaceFile(raw);
-      pushHistory('Import workspace');
-      commitPreparedWorkspace(prepared);
+      const prepared = prepareProjectFile(raw);
+      const fallback = String(file.name || '').replace(/\.(jory|json)$/i, '');
+      const name = cleanProjectName(raw.name) || cleanProjectName(fallback) || defaultProjectName();
+      const data = {
+        format: PROJECT_FILE_FORMAT,
+        version: PROJECT_FILE_VERSION,
+        name,
+        exportedAt: new Date().toISOString(),
+        layout: prepared.layout,
+        cards: prepared.cardData
+      };
+      await createProject({ name, data, rename: false, quiet: true });
       closeLayoutPopover(false);
-      showToast('Workspace imported', 'Undo', undoLayout);
-      focusWorkspace();
+      showToast('Project imported');
     } catch (error) {
       closeLayoutPopover(false);
-      showToast('That workspace file could not be imported');
+      showToast('That project file could not be imported');
     }
   }
 
@@ -7468,7 +8269,11 @@ Match the depth of the request. A broad trip or project request deserves a compl
       const rawResponse = cleanModelOutput(responseText);
       const parsed = parseTags(rawResponse);
       const extracted = extractPanelsFromMarkdown(parsed.chat || '', text);
-      const panels = parsed.panels.concat(extracted).slice(0, 12);
+      let panels = parsed.panels.concat(extracted).slice(0, 12);
+      if (!panels.length) {
+        const starter = starterPanelFor(text);
+        if (starter) panels = [starter];
+      }
       const fallback = "Done. I've shaped that into your workspace.";
       const chatText = parsed.display || rawResponse || (panels.length ? fallback : '');
 
@@ -7661,7 +8466,33 @@ Match the depth of the request. A broad trip or project request deserves a compl
   els.undoBtn.addEventListener('click', undoLayout);
   els.redoBtn.addEventListener('click', redoLayout);
   els.restoreBtn.addEventListener('click', restoreFullLayout);
-  els.exportBtn.addEventListener('click', exportWorkspace);
+  els.exportBtn.addEventListener('click', exportProject);
+  els.newProjectBtn.addEventListener('click', () => createProject());
+  els.projectMenuBtn.addEventListener('click', toggleProjectMenu);
+  els.projectMenu.addEventListener('click', event => {
+    const action = event.target.closest('[data-project-action]');
+    if (action) handleProjectAction(action.dataset.projectAction);
+  });
+  els.projectMenu.addEventListener('keydown', event => {
+    const items = $$('.menu-item:not([disabled])', els.projectMenu);
+    const index = items.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      const next = items[(index + delta + items.length) % items.length];
+      if (next) next.focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const target = event.key === 'Home' ? items[0] : items[items.length - 1];
+      if (target) target.focus();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      closeProjectMenu(true);
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      closeProjectMenu(true);
+    }
+  });
   els.importBtn.addEventListener('click', () => {
     els.importFile.click();
     closeLayoutPopover(false);
@@ -7669,7 +8500,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
   els.importFile.addEventListener('change', () => {
     const file = els.importFile.files && els.importFile.files[0];
     els.importFile.value = '';
-    if (file) importWorkspaceFile(file);
+    if (file) importProjectFile(file);
   });
 
   $$('.menu-item', els.cardMenu).forEach(item => {
@@ -7700,6 +8531,9 @@ Match the depth of the request. A broad trip or project request deserves a compl
     if (!els.cardMenu.hidden && !els.cardMenu.contains(event.target)) closeCardMenu(false);
     if (!els.layoutPopover.hidden && !els.layoutPopover.contains(event.target) && !els.layoutBtn.contains(event.target)) {
       closeLayoutPopover(false);
+    }
+    if (!els.projectMenu.hidden && !els.projectMenu.contains(event.target) && !els.projectMenuBtn.contains(event.target)) {
+      closeProjectMenu(false);
     }
   }, true);
 
@@ -7739,11 +8573,22 @@ Match the depth of the request. A broad trip or project request deserves a compl
         closeLayoutPopover(true);
         return;
       }
+      if (!els.projectMenu.hidden) {
+        event.preventDefault();
+        closeProjectMenu(true);
+        return;
+      }
     }
   }, true);
 
   document.addEventListener('keydown', event => {
     if (!(event.metaKey || event.ctrlKey)) return;
+    if (event.key.toLowerCase() === 's') {
+      event.preventDefault();
+      if (!els.settingsLayer.hidden || !els.moveLayer.hidden) return;
+      saveProjectNow({ notify: true });
+      return;
+    }
     const target = event.target;
     if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
     if (!els.settingsLayer.hidden || !els.moveLayer.hidden) return;
@@ -7761,16 +8606,16 @@ Match the depth of the request. A broad trip or project request deserves a compl
   window.addEventListener('resize', () => {
     closeCardMenu(false);
     closeLayoutPopover(false);
-    if (!els.app.classList.contains('is-chat-docked')) applyChatRatio(chatRatio, false);
+    if (!els.app.classList.contains('is-chat-docked')) applyChatRatio(currentChatRatio(), false);
   });
   window.addEventListener('pagehide', () => {
     clearTimeout(saveTimer);
-    saveWorkspaceNow();
+    saveProjectNow();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
       clearTimeout(saveTimer);
-      saveWorkspaceNow();
+      saveProjectNow();
     }
   });
 
@@ -7799,7 +8644,7 @@ Match the depth of the request. A broad trip or project request deserves a compl
   updateWorkspace();
   syncComposer();
   resizeInput();
-  initWorkspace();
+  loadProjects();
 
   if (!window.matchMedia('(max-width: 860px)').matches) {
     setTimeout(() => els.input.focus({ preventScroll: true }), 260);

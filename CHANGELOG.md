@@ -9,7 +9,29 @@ Jory uses semver-style versioning for a single-file prototype:
 
 The newest entry appears first. Every iteration must add a dated entry and update `VERSION`. Version numbers 0.1.0 through 0.2.0 were assigned retroactively when the log was introduced; the work itself happened in the same build session on 2026-12-05.
 
-**Current version:** `0.10.0`
+The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
+
+**Current version:** `0.11.0`
+
+---
+
+## 0.11.0 - 2026-12-06 - Integrate projects with the chat line
+
+**Type:** Minor
+
+### Added
+- Integrated `feature/Projects` into `main`: project tabs and the local project library now coexist with multimodal chat attachments, Markdown extraction, crafted-card animation, and card dealing.
+- The integrated app combines the welcome-first start split, starter-prompt card fallback, start-to-project motion, and drag-down Minimize/Delete targets with the chat line's Focus/Duo/Studio/Quad dealing, outer-edge drops, and "Crafting N cards" sequence.
+
+### Changed
+- Project-line decisions that reused IDs D-048 through D-056 were renumbered to D-062 through D-070; the chat line keeps D-048 through D-061.
+- The changelog keeps parallel-line entries below 0.11.0 with a line label because the two lines independently used some of the same version numbers.
+
+### Verified
+- `node --check` passes on the merged inline script.
+- Headless Chromium exercised the merged runtime with mocked completions: project tabs, the Welcome start split, starter-prompt fallback, four-card Quad dealing, the crafting status, drag-to-tray/minimize and drag-to-trash/delete targets, and switching between empty and populated projects, with no console errors.
+
+**Decisions:** D-071.
 
 ---
 
@@ -195,6 +217,121 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 - Multi-model routing remains a later feature.
 
 **Decisions:** D-048 through D-050.
+
+---
+
+---
+
+## 0.9.2 — 2026-12-06 — Restored drag-down minimize and delete targets
+
+**Type:** Patch on the `feature/Projects` line
+
+### Added
+- Pane-tab drag now reveals a centered Minimize target and a right-aligned Delete target at the bottom of the project pane, offset above the card tray.
+- Dropping on Minimize moves the card to the bottom tray; dropping on Delete plays a shred animation and deletes the card with undo.
+- The targets highlight when hovered, take precedence over the pane’s drop zones, and hide on release or cancel.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium covered target visibility during drag, active-state highlighting, drag-to-minimize and tray restore, drag-to-delete with shred cleanup and toast, target hiding after drop, and the existing right-edge split and center-tab drops.
+- Headless Chromium with `prefers-reduced-motion: reduce` deleted immediately without shred travel or a leftover ghost.
+
+**Decisions:** D-070.
+
+---
+
+## 0.9.1 — 2026-12-06 — Smoother start-to-project transition and card lift
+
+**Type:** Patch on the `feature/Projects` line
+
+### Changed
+- The chat/project split now animates between the 68% start mode and the one-third content mode instead of snapping. Divider drags stay immediate, and the initial project load skips the animation.
+- The workspace empty state now crossfades into the project layout when the first card arrives.
+- Newly created cards and their pane tabs lift in with a staggered entrance, a short blur, and a soft shimmer. The lift runs only for new cards, not whenever the workspace re-renders.
+- Reduced motion hides the empty state immediately, skips the card lift, and effectively removes the split transition.
+
+### Fixed
+- Removed the old card entrance animation that replayed on structural re-renders and was too subtle to read as a lift.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium sampled the split animating across roughly 580ms in both directions, the empty state fading before hiding, `cardLift` and `tabLift` running and cleaning up, the reverse transition after deleting the last card, and project switching without an intermediate bounce.
+- Headless Chromium with `prefers-reduced-motion: reduce` confirmed the empty state hides immediately, the card lift does not run, and the split transition duration collapses to near zero.
+
+**Decisions:** D-069.
+
+---
+
+## 0.9.0 — 2026-12-06 — Welcome-first start screen and guaranteed starter cards
+
+**Type:** Minor on the `feature/Projects` line
+
+### Added
+- Content-aware shell split: the chat pane takes the majority (default 68%) while the active project is empty, then settles to about one-third once the project has cards, and returns to the start split when the last card is removed.
+- Deterministic fallback cards for the five start-screen prompts when a successful model reply contains no panels.
+
+### Changed
+- The start-screen heading is now “Welcome”; the document title is `Jory — Welcome`.
+- The system prompt now requires the five starter prompts to produce at least one panel and forbids answering them with only a question or a request for details.
+- The chat/project divider double-click now resets the split to the current mode’s default instead of an even split.
+- The content split now defaults to one-third and uses a new persisted key; the start split has its own persisted key.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium at desktop width covered the welcome heading, the 68% empty-project split, the 34% split after cards, starter fallback card creation for a chat-only model reply, switching to a new empty project (split returns to 68%), a non-starter chat-only prompt creating no card, and restoring the card and split on switch-back.
+- No new external dependencies; the CSP is unchanged.
+
+### Known limitations
+- The starter fallback creates an empty or templated card when the model supplies no structure; card content still depends on the model.
+- The split change is desktop-only; the stacked mobile layout still ignores the ratio.
+- The live OpenRouter path is not exercised by automated tests; the starter fallback was verified with a mocked completion.
+
+**Decisions:** D-066 through D-068.
+
+---
+
+## 0.8.0 — 2026-12-05 — Projects with tabs and a project library
+
+**Type:** Minor on the `feature/Projects` line with a storage and file-format change in the 0.x prototype
+
+### Added
+- Project tabs in the workspace header: one tab per project, with click-to-switch, double-click or F2 rename, and a close control.
+- New project action that creates an empty project without overwriting the current one.
+- Project actions menu with Save project, Rename project, Export project, Import project, and Delete project.
+- Explicit save with `Ctrl/Cmd+S`; autosave still runs on a short debounce and on page hide.
+- Unique project names: new, imported, and renamed projects receive a numeric suffix when a name is already in use.
+- Keyboard support for project tabs: arrow keys move between projects, F2 renames, and Shift+F10 or the Context Menu key opens project actions.
+- A project library in IndexedDB: projects are stored by random project ID, with a persisted active project ID.
+- One-time migration of the previous single-workspace autosave into a project named “My project”.
+
+### Changed
+- User-facing “workspace” language is now “project”: the header, hero, layout actions, exports, imports, toasts, and system prompt.
+- Project exports use the `jory.project` format version 2 and include the project name. The `.jory` extension is unchanged.
+- Importing a project now creates and activates a new project instead of replacing the current layout.
+- Legacy Jory `jory.workspace` version 1 files remain importable and are normalized into the current project format.
+- The project bar stays visible and scrolls horizontally on narrow screens; the layout popover is positioned below it.
+
+### Persistence and privacy
+- Each project autosaves independently in the `jory-projects` database. The legacy `jory-workspace` database is read once for migration and left intact.
+- Project content, including imported projects, is stored locally and unencrypted. Chat history and chat docking remain session-only.
+- Imported project files are treated as untrusted: shape, card types, and IDs are validated and remapped before rendering.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium at desktop width covered project creation, rename, duplicate-name suffixing, tab switching, project-specific card content, autosave and reload, active-project restore, project menu save, `.jory` export, modern import, legacy `jory.workspace` import, deletion, and the last-project guard.
+- Switching away from and back to a project preserved independently edited card content.
+- No new external dependencies; the CSP is unchanged.
+
+### Known limitations
+- Chat history is global to the session, not stored per project. Switching projects does not clear or branch the conversation.
+- The model is not given the active project or its cards as context.
+- Project tabs cannot be reordered or dragged.
+- Project deletion is confirmed through a short-lived toast action rather than a modal.
+- If IndexedDB is unavailable, the initial project works in memory but creating additional projects may fail.
+
+**Decisions:** D-062 through D-065.
+
+---
 
 ---
 
