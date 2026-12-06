@@ -11,7 +11,38 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.19.0`
+**Current version:** `0.19.1`
+
+---
+
+## 0.19.1 - 2026-12-06 - Import safety, durable empty panes, and shell fixes
+
+**Type:** Patch
+
+### Fixed
+- Open from disk now links the chosen file only after the import commits. A failed or unsupported import leaves the active project and the chosen file untouched.
+- A failed new-project activation deletes the just-written record, removes the tab, and restores the previous project instead of leaving a broken project in IndexedDB.
+- Empty panes created by Add column/Add row are preserved in autosave, `.kristy` exports, and reloads while the project has cards.
+- Adding cards to a workspace that contains only empty panes now distributes into those panes instead of rebuilding the layout.
+- Imported card fields are sanitized per type before storage; malformed titles, headers, rows, checklist items, filters, and sort metadata can no longer throw during activation.
+- `shellCollapsed.project` was corrected to `shellCollapsed.projects`, so the all-panes-collapsed guard works and docking chat expands Projects.
+- `@` card mentions now require a start or whitespace boundary and a non-word ending, so `@Plan` no longer matches `@Planet`.
+- Assistant updates to minimized or docked cards highlight the tray or dock chip instead of updating an invisible surface.
+
+### Changed
+- `createProject` and `importProjectFile` now return the created record or null so callers can distinguish success from failure.
+- Project files retain intentionally empty panes during save/load pruning while still dropping panes whose only card was transient or minimized.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium verified empty-pane save/load, sanitization of a malformed imported card, failed-import safety (no linked handle and no new project), successful import activation, the all-panes-collapsed guard, and a clean console.
+- The live OpenRouter path still requires a real key.
+
+### Known limitations
+- Page-hide autosave remains best-effort; an immediately terminated tab can lose the last debounced write.
+- Layout operations that remove the last card from a pane may still prune that pane during the live session.
+
+**Decisions:** D-092 through D-095.
 
 ---
 

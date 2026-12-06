@@ -2345,6 +2345,8 @@
   }
   .pane-tab.is-dragging { opacity: .35; cursor: grabbing; }
   .pane-tab.is-assistant-changed { color: var(--accent); background: rgba(229,196,172,.08); }
+  .tray-chip.is-assistant-changed,
+  .dock-chip.is-assistant-changed { color: var(--accent); background: rgba(229,196,172,.08); }
   .pane-card.is-assistant-changed { animation: assistantCardChange 1.8s var(--ease) both; }
   @keyframes assistantCardChange {
     0% { box-shadow: inset 0 0 0 0 rgba(229,196,172,0); }
@@ -4501,62 +4503,68 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   }
 
   function ensureItemIds(items) {
-    return (items || []).map(item => ({
-      id: item.id || nextId('item'),
-      text: item.text || '',
-      done: !!item.done,
-      collapsed: !!item.collapsed,
-      children: ensureItemIds(item.children || [])
-    }));
+    if (!Array.isArray(items)) return [];
+    return items.map(item => {
+      const source = item && typeof item === 'object' ? item : {};
+      return {
+        id: typeof source.id === 'string' && /^[A-Za-z0-9_-]+$/.test(source.id) ? source.id : nextId('item'),
+        text: source.text == null ? '' : String(source.text),
+        done: !!source.done,
+        collapsed: !!source.collapsed,
+        children: ensureItemIds(source.children)
+      };
+    });
   }
 
   function normalizePanel(data) {
-    const type = data.type;
-    const title = (data.title || KINDS[type] || 'Untitled').trim();
+    const source = data && typeof data === 'object' ? data : {};
+    const type = source.type;
+    const title = String(source.title || KINDS[type] || 'Untitled').trim();
     if (type === 'note') {
-      return { id: nextId('panel'), type: 'note', title, text: data.text || '' };
+      return { id: nextId('panel'), type: 'note', title, text: source.text == null ? '' : String(source.text) };
     }
     if (type === 'checklist') {
-      return { id: nextId('panel'), type: 'checklist', title, items: ensureItemIds(data.items || []) };
+      return { id: nextId('panel'), type: 'checklist', title, items: ensureItemIds(source.items) };
     }
     if (type === 'tasks') {
       const base = ['Task', 'Status', 'Priority', 'Due Date'];
-      const headers = (data.headers && data.headers.length ? data.headers : base).slice(0, 4);
+      const headers = (Array.isArray(source.headers) && source.headers.length ? source.headers : base).slice(0, 4).map(value => String(value == null ? '' : value));
       while (headers.length < 4) headers.push(base[headers.length]);
-      const rows = (data.rows || []).map(row => {
-        const next = row.slice(0, 4);
+      const rows = (Array.isArray(source.rows) ? source.rows : []).map(row => {
+        const next = (Array.isArray(row) ? row : []).slice(0, 4).map(value => String(value == null ? '' : value));
         while (next.length < 4) next.push('');
         return next;
       });
       return { id: nextId('panel'), type: 'tasks', title, headers, rows };
     }
     if (type === 'table') {
-      const headers = (data.headers && data.headers.length ? data.headers.slice() : ['Column 1', 'Column 2']);
-      let rows = (data.rows || []).map(row => row.slice());
-      const width = Math.max(headers.length, ...rows.map(row => row.length), 1);
+      const headers = (Array.isArray(source.headers) && source.headers.length ? source.headers.slice() : ['Column 1', 'Column 2']).map(value => String(value == null ? '' : value));
+      let rows = (Array.isArray(source.rows) ? source.rows : []).map(row => (Array.isArray(row) ? row.slice() : []).map(value => String(value == null ? '' : value)));
+      let width = Math.max(headers.length, 1);
+      rows.forEach(row => { width = Math.max(width, row.length); });
       while (headers.length < width) headers.push('Column ' + (headers.length + 1));
       rows = rows.map(row => {
         const next = row.slice();
         while (next.length < width) next.push('');
         return next;
       });
-      const sortData = data.sort || null;
+      const sortData = source.sort && typeof source.sort === 'object' ? source.sort : null;
       const sort = sortData && Number.isInteger(sortData.column) && sortData.column >= 0 && sortData.column < headers.length && (sortData.direction === 'asc' || sortData.direction === 'desc')
         ? { column: sortData.column, direction: sortData.direction }
         : null;
-      return { id: nextId('panel'), type: 'table', title, headers, rows, filter: String(data.filter || '').slice(0, 120), sort };
+      return { id: nextId('panel'), type: 'table', title, headers, rows, filter: String(source.filter == null ? '' : source.filter).slice(0, 120), sort };
     }
     if (type === 'image') {
       return {
         id: nextId('panel'),
         type: 'image',
         title,
-        url: data.url || '',
-        description: data.description || '',
-        notes: data.notes || ''
+        url: source.url == null ? '' : String(source.url),
+        description: source.description == null ? '' : String(source.description),
+        notes: source.notes == null ? '' : String(source.notes)
       };
     }
-    return { id: nextId('panel'), type: 'note', title, text: data.text || '' };
+    return { id: nextId('panel'), type: 'note', title, text: source.text == null ? '' : String(source.text) };
   }
 
   const PRESETS = [
@@ -4776,7 +4784,8 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     if (!panels || !panels.length) return [];
     pushHistory('Add cards');
     const records = panels.map(data => createCardRecord(data));
-    const workspaceEmpty = collectReferencedCardIds().length === 0;
+    const hasPanes = paneIdsInTree(state.workspace.root).length > 0;
+    const workspaceEmpty = collectReferencedCardIds().length === 0 && !hasPanes;
 
     if (workspaceEmpty) {
       state.workspace = buildDealtWorkspace(records);
@@ -5012,7 +5021,12 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   function highlightAssistantChanges(records) {
     records.forEach(record => {
       const tab = document.querySelector('.pane-tab[data-card-id="' + record.id + '"]');
-      [record.el, tab].forEach(node => {
+      const trayChip = document.querySelector('.tray-chip[data-tray-card-id="' + record.id + '"]');
+      const pane = paneForCard(record.id);
+      const dockChip = pane && !paneInTree(pane.id)
+        ? document.querySelector('.dock-chip[data-dock-pane-id="' + pane.id + '"]')
+        : null;
+      [record.el, tab, trayChip, dockChip].forEach(node => {
         if (!node) return;
         node.classList.remove('is-assistant-changed');
         void node.offsetWidth;
@@ -5053,11 +5067,11 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         target.el = buildCardElement(target);
         target.assistantChange = { before: before, at: Date.now() };
         Object.values(state.workspace.panes).forEach(pane => {
-          if (pane.cardIds.includes(target.id)) {
-            pane.activeId = target.id;
-            state.workspace.activePaneId = pane.id;
-            if (state.workspace.maximized && state.workspace.maximized !== pane.id) state.workspace.maximized = null;
-          }
+          if (!pane.cardIds.includes(target.id)) return;
+          pane.activeId = target.id;
+          if (!paneInTree(pane.id)) return;
+          state.workspace.activePaneId = pane.id;
+          if (state.workspace.maximized && state.workspace.maximized !== pane.id) state.workspace.maximized = null;
         });
         updated.push(target);
       });
@@ -5676,6 +5690,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       const pane = state.workspace.panes[paneId];
       const chip = el('button', 'dock-chip');
       chip.type = 'button';
+      chip.dataset.dockPaneId = paneId;
       chip.setAttribute('aria-label', 'Restore ' + paneLabel(pane) + ' pane with ' + pane.cardIds.length + ' cards');
       chip.title = 'Restore pane';
       const icon = el('span', '');
@@ -8258,7 +8273,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     if (shellMode === 'rows') {
       SHELL_PANE_IDS.forEach(id => { shellCollapsed[id] = false; });
     }
-    if (!SHELL_PANE_IDS.some(id => !shellCollapsed[id])) shellCollapsed.project = false;
+    if (!SHELL_PANE_IDS.some(id => !shellCollapsed[id])) shellCollapsed.projects = false;
     const storedWidth = Number(localStorage.getItem(CONVERSATION_WIDTH_KEY));
     if (Number.isFinite(storedWidth) && storedWidth > 0) {
       conversationWidth = Math.min(420, Math.max(200, storedWidth));
@@ -9160,7 +9175,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     if (chatIsDocked()) return;
     pushHistory('Dock chat');
     shellCollapsed.chat = false;
-    shellCollapsed.project = false;
+    shellCollapsed.projects = false;
     saveShellPrefs();
     const record = ensureChatCardRecord();
     record.collapsed = false;
@@ -9952,8 +9967,11 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
 
   function stripTransientCards(layout) {
     const transient = new Set([CHAT_CARD_ID, ...Object.values(state.cards).filter(record => record.transient).map(record => record.id)]);
-    Object.values(layout.panes || {}).forEach(pane => {
+    const emptiedByTransient = new Set();
+    Object.entries(layout.panes || {}).forEach(([paneId, pane]) => {
+      const hadTransient = (pane.cardIds || []).some(cardId => transient.has(cardId));
       pane.cardIds = (pane.cardIds || []).filter(cardId => !transient.has(cardId));
+      if (hadTransient && !pane.cardIds.length) emptiedByTransient.add(paneId);
       if (transient.has(pane.activeId) || !pane.cardIds.includes(pane.activeId)) {
         pane.activeId = pane.cardIds[0] || null;
       }
@@ -9964,7 +9982,8 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       if (!node) return null;
       if (node.type === 'leaf') {
         const pane = layout.panes && layout.panes[node.paneId];
-        return pane && pane.cardIds.length ? node : null;
+        if (!pane) return null;
+        return pane.cardIds.length || !emptiedByTransient.has(node.paneId) ? node : null;
       }
       const left = prune(node.children[0]);
       const right = prune(node.children[1]);
@@ -10032,16 +10051,46 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       if (!modern && !bridged && !legacy) throw new Error('Unsupported project file.');
     }
 
+    const asText = value => value == null ? '' : String(value);
+    const asTextList = value => (Array.isArray(value) ? value.map(asText) : []);
+    const asRows = value => (Array.isArray(value) ? value.map(row => asTextList(row)) : []);
+    const sanitizeChecklistItems = items => (Array.isArray(items) ? items.filter(item => item && typeof item === 'object').map(item => ({
+      id: typeof item.id === 'string' && /^[A-Za-z0-9_-]+$/.test(item.id) ? item.id : undefined,
+      text: asText(item.text),
+      done: !!item.done,
+      collapsed: !!item.collapsed,
+      children: sanitizeChecklistItems(item.children)
+    })) : []);
+    const sanitizeCard = card => {
+      const title = asText(card.title);
+      if (card.type === 'note') return { type: 'note', title, text: asText(card.text) };
+      if (card.type === 'checklist') return { type: 'checklist', title, items: sanitizeChecklistItems(card.items) };
+      if (card.type === 'tasks') return { type: 'tasks', title, headers: asTextList(card.headers), rows: asRows(card.rows) };
+      if (card.type === 'table') {
+        const sortData = card.sort && typeof card.sort === 'object' ? card.sort : null;
+        const sort = sortData && Number.isInteger(sortData.column) && sortData.column >= 0 && (sortData.direction === 'asc' || sortData.direction === 'desc')
+          ? { column: sortData.column, direction: sortData.direction }
+          : null;
+        return { type: 'table', title, headers: asTextList(card.headers), rows: asRows(card.rows), filter: asText(card.filter).slice(0, 120), sort };
+      }
+      if (card.type === 'image') {
+        return { type: 'image', title, url: asText(card.url), description: asText(card.description), notes: asText(card.notes) };
+      }
+      return null;
+    };
+
     const cardMap = new Map();
     const cardData = {};
     const collapsedCards = new Set();
     Object.keys(raw.cards).forEach(oldId => {
       const card = raw.cards[oldId];
       if (!card || typeof card !== 'object' || !KINDS[card.type] || card.type === 'chat') return;
+      const sanitized = sanitizeCard(card);
+      if (!sanitized) return;
       const cardId = nextId('card');
       cardMap.set(oldId, cardId);
       if (card.collapsed) collapsedCards.add(cardId);
-      cardData[cardId] = Object.assign({}, card, { id: cardId, collapsed: !!card.collapsed });
+      cardData[cardId] = Object.assign(sanitized, { id: cardId, collapsed: !!card.collapsed });
     });
 
     const rawPanes = raw.layout.panes && typeof raw.layout.panes === 'object' ? raw.layout.panes : {};
@@ -10087,14 +10136,16 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       return null;
     };
 
-    const pruneTree = node => {
+    const pruneTree = (node, dropEmpty) => {
       if (!node) return null;
       if (node.type === 'leaf') {
         const pane = panes[node.paneId];
-        return pane && pane.cardIds.length ? node : null;
+        if (!pane) return null;
+        if (!pane.cardIds.length && dropEmpty && dropEmpty.has(node.paneId)) return null;
+        return node;
       }
-      const left = pruneTree(node.children[0]);
-      const right = pruneTree(node.children[1]);
+      const left = pruneTree(node.children[0], dropEmpty);
+      const right = pruneTree(node.children[1], dropEmpty);
       if (!left && !right) return null;
       if (!left) return right;
       if (!right) return left;
@@ -10114,21 +10165,27 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     });
     collapsedCards.forEach(addMinimized);
     const minimizedSet = new Set(minimizedCards);
-    Object.values(panes).forEach(pane => {
+    const emptiedByMinimize = new Set();
+    Object.entries(panes).forEach(([paneId, pane]) => {
+      const before = pane.cardIds.length;
       pane.cardIds = pane.cardIds.filter(cardId => !minimizedSet.has(cardId));
+      if (before > 0 && !pane.cardIds.length) emptiedByMinimize.add(paneId);
       if (!pane.cardIds.includes(pane.activeId)) pane.activeId = pane.cardIds[0] || null;
     });
-    root = pruneTree(root);
+    root = pruneTree(root, emptiedByMinimize);
 
     const used = new Set();
+    const emptiedByDedupe = new Set();
     const dedupePane = paneId => {
       const pane = panes[paneId];
       if (!pane) return;
+      const before = pane.cardIds.length;
       pane.cardIds = pane.cardIds.filter(cardId => {
         if (used.has(cardId)) return false;
         used.add(cardId);
         return true;
       });
+      if (before > 0 && !pane.cardIds.length) emptiedByDedupe.add(paneId);
       if (!pane.cardIds.includes(pane.activeId)) pane.activeId = pane.cardIds[0] || null;
     };
 
@@ -10145,7 +10202,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     docked.forEach(dedupePane);
     docked = docked.filter(paneId => panes[paneId] && panes[paneId].cardIds.length > 0);
 
-    root = pruneTree(root);
+    root = pruneTree(root, emptiedByDedupe);
     treePanes = [];
     collectTreePanes(root);
     treeSet = new Set(treePanes);
@@ -10176,6 +10233,11 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     if (!maximized || !finalTreeSet.has(maximized)) maximized = null;
     let activePaneId = raw.layout.activePaneId ? paneMap.get(raw.layout.activePaneId) : null;
     if (!activePaneId || !finalTreeSet.has(activePaneId)) activePaneId = finalTreePanes[0] || null;
+
+    const usedPanes = new Set([...finalTreePanes, ...docked]);
+    Object.keys(panes).forEach(paneId => {
+      if (!usedPanes.has(paneId)) delete panes[paneId];
+    });
 
     return {
       layout: { root, panes, docked, maximized, activePaneId, minimizedCards },
@@ -10350,10 +10412,11 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const opts = options || {};
     if (state.busy) {
       showToast('Finish the current reply before creating a project');
-      return;
+      return null;
     }
     closeProjectMenu(false);
     await saveProjectNow();
+    const previousProjectId = state.projectId;
     const name = uniqueProjectName(opts.name || defaultProjectName());
     const now = new Date().toISOString();
     const record = {
@@ -10367,7 +10430,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       await writeStoredProject(record);
     } catch (error) {
       showToast('Project could not be created');
-      return;
+      return null;
     }
     const existingIndex = state.projects.findIndex(project => project.id === record.id);
     if (existingIndex >= 0) state.projects[existingIndex] = projectMeta(record);
@@ -10375,11 +10438,18 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     try {
       await activateProject(record.id, { record, quiet: !!opts.quiet });
     } catch (error) {
+      try { await deleteStoredProject(record.id); } catch (cleanupError) {}
+      state.projects = state.projects.filter(project => project.id !== record.id);
+      if (previousProjectId && previousProjectId !== record.id) {
+        try { await activateProject(previousProjectId, { quiet: true }); } catch (restoreError) {}
+      }
+      renderProjectTabs();
       showToast('Project could not be opened');
-      return;
+      return null;
     }
     if (opts.rename !== false) beginProjectRename(record.id);
     if (!opts.quiet) showToast('New project created');
+    return record;
   }
 
   function beginProjectRename(projectId) {
@@ -10631,15 +10701,17 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   }
 
   async function importProjectFile(file) {
-    if (!file) return;
+    if (!file) return null;
+    let data = null;
+    let name = '';
     try {
       if (file.size > 8 * 1024 * 1024) throw new Error('File too large');
       const text = await file.text();
       const raw = JSON.parse(text);
       const prepared = prepareProjectFile(raw);
       const fallback = String(file.name || '').replace(/\.(kristy|jory|json)$/i, '');
-      const name = cleanProjectName(raw.name) || cleanProjectName(fallback) || defaultProjectName();
-      const data = {
+      name = cleanProjectName(raw.name) || cleanProjectName(fallback) || defaultProjectName();
+      data = {
         format: PROJECT_FILE_FORMAT,
         version: PROJECT_FILE_VERSION,
         name,
@@ -10647,13 +10719,23 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         layout: prepared.layout,
         cards: prepared.cardData
       };
-      await createProject({ name, data, rename: false, quiet: true });
-      closeLayoutPopover(false);
-      showToast('Project imported');
     } catch (error) {
       closeLayoutPopover(false);
       showToast('That project file could not be imported');
+      return null;
     }
+    let record = null;
+    try {
+      record = await createProject({ name, data, rename: false, quiet: true });
+    } catch (error) {
+      closeLayoutPopover(false);
+      showToast('That project file could not be imported');
+      return null;
+    }
+    closeLayoutPopover(false);
+    if (!record) return null;
+    showToast('Project imported');
+    return record;
   }
 
   const DISK_FILE_TYPES = [{ description: 'Jory project', accept: { 'application/json': ['.kristy', '.jory'] } }];
@@ -10704,11 +10786,10 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       const handle = handles && handles[0];
       if (!handle) return;
       const file = await handle.getFile();
-      await importProjectFile(file);
-      if (state.projectId) {
-        projectFileHandle = handle;
-        try { await writeProjectMeta(PROJECT_HANDLE_META_PREFIX + state.projectId, handle); } catch (error) {}
-      }
+      const record = await importProjectFile(file);
+      if (!record || !record.id) return;
+      if (state.projectId === record.id) projectFileHandle = handle;
+      try { await writeProjectMeta(PROJECT_HANDLE_META_PREFIX + record.id, handle); } catch (error) {}
     } catch (error) {
       if (!error || error.name !== 'AbortError') showToast('That project file could not be opened');
     }
@@ -10990,13 +11071,16 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       if (key && !byTitle.has(key)) byTitle.set(key, record);
     });
     const titles = Array.from(byTitle.keys()).sort((a, b) => b.length - a.length);
+    const isWordChar = char => /[a-z0-9_]/i.test(char || '');
     const ranges = [];
     titles.forEach(title => {
       const needle = '@' + title;
       let index = lower.indexOf(needle);
       while (index >= 0) {
         const end = index + needle.length;
-        if (!ranges.some(range => index < range[1] && end > range[0])) {
+        const startsClean = index === 0 || /\s/.test(lower.charAt(index - 1));
+        const endsClean = !isWordChar(lower.charAt(end));
+        if (startsClean && endsClean && !ranges.some(range => index < range[1] && end > range[0])) {
           ranges.push([index, end]);
         }
         index = lower.indexOf(needle, index + 1);

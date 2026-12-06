@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.19.0`
+- **Current version:** `0.19.1`
 - **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -112,6 +112,10 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-089 | Projects and Workspace as separate atomic panes | Accepted |
 | D-090 | Menu stack and built-in assistant personalities | Accepted |
 | D-091 | Launcher spacing, Work mode, and workspace Clear | Accepted |
+| D-092 | Transactional disk import and project activation rollback | Accepted |
+| D-093 | Durable empty panes in autosave and project files | Accepted |
+| D-094 | Per-type import sanitization and defensive panel normalization | Accepted |
+| D-095 | Mention boundaries and off-pane update visibility | Accepted |
 
 ---
 
@@ -864,3 +868,36 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Increase the vertical spacing and visual weight of the Hello mode row, change the mode labels/order to Chat, Create, Learn, Research, Work, and add more space above the starter prompts. Add a visible Clear action to the Workspace header that saves and clears the current workspace and returns to the Hello screen through the existing clear-workspace flow. The Clear action is available when the workspace has content; the project menu and Conversations pane keep their clear controls.
 - **Why:** The launcher modes are primary navigation and should read as deliberate choices rather than a faint filter row. Clear belongs on the surface being cleared, not only in a project menu or conversation control.
 - **Consequences:** Work replaces the former Project mode label and filters the same project-oriented prompts. The Workspace Clear button shares Clear workspace behavior: archive the conversation, save the project, create a fresh empty project when needed, and reload to Hello. Starter prompts remain visible below the modes and filter when a mode is selected.
+
+## D-092 — Transactional disk import and project activation rollback
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-088
+- **Decision:** Make project creation and import report success explicitly. `createProject` returns the created record or null, and `importProjectFile` returns the imported record or null. Open from disk links the chosen file handle only after the imported project has committed and activated; a failed import or activation must not link or overwrite the chosen file. If activation of a newly written project fails, delete its stored record, remove its tab, and reactivate the previous project when one exists.
+- **Why:** A failed import previously left the active project linked to the chosen file, so the next autosave could overwrite a valid user file with unrelated content. A failed activation could also leave a broken record in IndexedDB.
+- **Consequences:** Disk autosave begins only for successfully imported projects. Callers must handle a null return. Restoring the previous project is best-effort; if that restore also fails, the workspace remains empty rather than adopting the broken project.
+
+## D-093 — Durable empty panes in autosave and project files
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Treat intentionally empty panes as durable layout state while a project has cards. Save/load pruning removes only panes that became empty because their cards were transient (the docked chat card) or minimized; panes that were already empty are retained in autosave, `.kristy` files, and reloads. Adding cards to a workspace with existing panes distributes into those panes rather than rebuilding the layout. Live layout operations that remove the last card from a pane may still prune that pane.
+- **Why:** Add column and Add row create empty panes as part of a structural layout action. Dropping them on the next autosave made the action non-durable and contradicted the rule that structural layout actions are autosaved.
+- **Consequences:** Project files can contain empty pane leaves. Empty panes remain hidden while the project has no cards. Restoring or moving cards may still collapse empty panes during the live session.
+
+## D-094 — Per-type import sanitization and defensive panel normalization
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Sanitize imported cards by type before they are stored or activated. Coerce titles and cell text to strings, require arrays for checklist items, headers, and rows, clamp table filters, and accept sort metadata only when the column and direction are valid. `normalizePanel` must tolerate missing or malformed fields instead of throwing, regenerating invalid checklist item IDs. Drop cards with unsupported types instead of failing the whole project.
+- **Why:** Imported `.kristy` files are untrusted. A non-string title or non-array row previously passed shape validation and could throw during activation after the record had already been written to IndexedDB.
+- **Consequences:** Malformed fields degrade to empty strings, empty arrays, or cleared sort/filter state rather than losing the project. Sanitization runs on both legacy and current project files and is repeated defensively by `normalizePanel`.
+
+## D-095 — Mention boundaries and off-pane update visibility
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Match `@` card mentions only when the `@` starts the message or follows whitespace and the matched title ends at a non-word character, so `@Plan` does not also match `@Planet`. When an assistant update targets a minimized card or a card in a docked pane, highlight the tray chip or dock chip; do not make a docked pane the active pane.
+- **Why:** Substring matching could focus the wrong card, and updating a card with no visible surface made the update and its highlight invisible.
+- **Consequences:** Titles followed immediately by letters, digits, or underscores are not matched. Tray and dock chips share the assistant-change highlight styling; the card content still updates in place for when the user restores it.
