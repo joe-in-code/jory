@@ -2,8 +2,8 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.10.0`
-- **Last updated:** 2026-12-05
+- **Current version:** `0.11.0`
+- **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
 
@@ -21,7 +21,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 
 | ID | Decision | Status |
 | --- | --- | --- |
-| D-001 | Product premise: chat-first companion with an automatic visual workspace | Accepted |
+| D-001 | Product premise: chat-first companion with an automatic visual workspace | Amended by D-062 |
 | D-002 | Single-file vanilla HTML/CSS/JS deliverable | Amended by D-014 |
 | D-003 | Dark-only premium visual direction | Accepted |
 | D-004 | Two-pane responsive layout | Accepted |
@@ -56,10 +56,10 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-033 | Unified junction anchors at split crossings | Accepted |
 | D-034 | Pane tabs, menus, docking, and maximize behavior | Amended by D-042 |
 | D-035 | Layout undo/redo with retained card records | Accepted |
-| D-036 | IndexedDB autosave and `.jory` portability | Amended by D-047 |
+| D-036 | IndexedDB autosave and `.jory` portability | Amended by D-047, D-063 |
 | D-037 | Layout accessibility and focus management | Accepted |
 | D-038 | Progressive-disclosure layout chrome | Accepted |
-| D-039 | Layout-specific limitations and residual risks | Accepted |
+| D-039 | Layout-specific limitations and residual risks | Amended by D-065 |
 | D-040 | Resizable chat/workspace shell boundary | Accepted |
 | D-041 | Chat can dock into the workspace as a transient card | Accepted |
 | D-042 | Per-card minimize controls and state | Amended by D-045 |
@@ -67,7 +67,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-044 | Full-width workspace default with a contained option | Accepted |
 | D-045 | Minimized cards leave panes for a bottom tray | Accepted |
 | D-046 | Layout checkpoint and branch handoff baseline | Accepted |
-| D-047 | Jory-native workspace file naming and storage migration | Accepted |
+| D-047 | Jory-native workspace file naming and storage migration | Amended by D-063, D-064 |
 | D-048 | Multimodal chat attachments with client-side limits | Accepted |
 | D-049 | Draft-first default prompts | Amended by D-053 |
 | D-050 | Crafted card animation for generated panels | Amended by D-056 |
@@ -82,14 +82,25 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-059 | Distribute new cards across existing panes | Accepted |
 | D-060 | Full-axis outer-edge drop panes | Accepted |
 | D-061 | Drag-to-tray minimize and drag-to-trash shred | Accepted |
+| D-062 | Rename workspaces to projects with tabbed project navigation | Accepted |
+| D-063 | Project library storage, active project, and legacy migration | Accepted |
+| D-064 | `jory.project` version 2 format and import-as-new-project | Accepted |
+| D-065 | Project-model limitations and resolved clean-start question | Accepted |
+| D-066 | Adaptive start/content chat width | Accepted |
+| D-067 | Welcome heading and document title | Accepted |
+| D-068 | Starter prompts always create a card | Accepted |
+| D-069 | Animated start-to-project transition and card lift | Accepted |
+| D-070 | Drag-down Minimize and Delete targets | Accepted |
+| D-071 | Integrate feature/Projects with feature/Chat on main | Accepted |
 
 ---
 
 ## D-001 — Product premise: chat-first companion with an automatic visual workspace
 
 - **Date:** 2026-12-05
-- **Status:** Accepted
+- **Status:** Amended by D-062
 - **Decision:** Jory is a conversation-first AI companion. Conversation is the primary interface; structured workspace panels are materialized from the conversation. Authentication, databases, collaboration, multi-workspace, agents, RAG, memory systems, plugins, kanban, and infinite canvases are out of scope.
+- **Amendment:** D-062 renames the user-facing concept to “projects” and adds a small local project library. Collaboration, accounts, agents, RAG, and other server-backed management features remain out of scope.
 - **Why:** The product brief defines the defining moment as “a conversation that becomes visible structure.” Scope discipline keeps the prototype focused on that moment.
 - **Consequences:** The chat is always the entry point. Workspace panels are derivative artifacts, not a second authoring surface. Product management features must not be added by default.
 
@@ -369,7 +380,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-036 — IndexedDB autosave and `.jory` portability
 
 - **Date:** 2026-12-05
-- **Status:** Amended by D-047
+- **Status:** Amended by D-047, D-063
 - **Amends:** D-010
 - **Decision:** Autosave the workspace to IndexedDB with a debounce, and expose Export `.jory` / Import `.jory` actions. The workspace includes the layout and referenced card data with a format/version envelope. Imports are validated, IDs are remapped to avoid collisions, and unreferenced cards in an imported file are preserved by attaching them to a new pane. Import replaces the current layout but is undoable. Chat history remains memory-only.
 - **Why:** The requested layout feature needs recovery across reloads and a portable way to move a workspace.
@@ -394,7 +405,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-039 — Layout-specific limitations and residual risks
 
 - **Date:** 2026-12-05
-- **Status:** Accepted
+- **Status:** Amended by D-065
 - **Amends:** D-027
 - **Decision:** Accept these known layout limitations: narrow panes scroll internally and can make wide tables horizontal; cards cannot be reordered inside a tab strip (center-drop is a no-op for the same pane); restoring a docked pane appends it at the root rather than its original position; undo covers layout state, not text edits or tab activation; workspace autosave is unencrypted local storage; the model is not given the restored workspace as context; `.jory` is version 1 only; and browser testing was automated at desktop and mobile widths without a live OpenRouter API key.
 - **Why:** These are acceptable tradeoffs for a single-file prototype and avoid adding a backend or a second persistence layer.
@@ -461,7 +472,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-047 — Jory-native workspace file naming and storage migration
 
 - **Date:** 2026-12-05
-- **Status:** Accepted
+- **Status:** Amended by D-063, D-064
 - **Amends:** D-036
 - **Decision:** Remove the borrowed external project’s naming from Jory’s workspace file, storage, and documentation. The workspace format is now `jory.workspace` with format version 1, and the export extension is `.jory`. UI actions are “Export workspace” and “Import”. The IndexedDB database version is 2 with the `workspaces` store. On upgrade, all legacy stores are enumerated and copied into `workspaces`, so the prior local workspace is preserved. The local loader tolerates the legacy stored payload shape, then autosaves it in the current format. Imported files must use the Jory format; older exported workspace files are not supported. Current code, UI, README, decisions, and changelog use Jory-native terminology.
 - **Why:** The workspace export and persistence belong to Jory, not a previous project. Removing the borrowed extension, format string, and terminology prevents product and maintenance confusion.
@@ -581,3 +592,87 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** While a card tab is being dragged, show a bottom-center Minimize target and a lower-right Delete target over the workspace. Dropping on Minimize sends the card to the card tray through the existing minimize path. Dropping on Delete plays a short shred animation on the drag ghost, then deletes the card through the existing delete path, preserving its undo snapshot and toast. Drop targets are pointer-only visuals; keyboard users continue to use the card menu and Move dialog.
 - **Why:** The tray and trash are natural drop destinations, and a shred animation gives deletion a clear, satisfying but restrained consequence. Reusing the existing minimize/delete paths preserves undo, autosave, and accessibility behavior.
 - **Consequences:** Deletion is delayed by the shred animation; reduced motion deletes immediately. The drop targets are transient chrome and do not affect layout. Dragging the docked chat tab to Delete undocks it through the existing chat rule rather than deleting chat content.
+
+## D-062 — Rename workspaces to projects with tabbed project navigation
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Amends:** D-001
+- **Decision:** Rename the user-facing “workspace” concept to “project.” Multiple projects are shown as tabs in a persistent project bar in the workspace header. Each project tab supports click-to-activate, double-click or F2 rename, and a close control. A new-project button creates an empty project without overwriting the current one. A project actions menu exposes Save project, Rename project, Export project, Import project, and Delete project. Explicit save is available with `Ctrl/Cmd+S`; debounced autosave remains. Project names are unique: duplicate new, imported, or renamed names receive a numeric suffix. The last remaining project cannot be deleted. The internal layout state and renderer keep `workspace` naming for continuity; all user-facing copy, the system prompt, and the project bar use “project.”
+- **Why:** A single overwritten autosave slot made starting clean destructive and made multiple projects impossible. Tabs are the lightest way to switch between independent layouts while keeping the chat-first shell. This resolves the clean-start architectural question without adding accounts or a server.
+- **Consequences:** The workspace header gains one persistent row of chrome, including on first load. Project switching flushes the current project, resets layout undo/redo, and returns a docked chat to the shell because chat remains transient. Project tabs are not draggable or reorderable yet. Chat history is global to the session rather than per project.
+
+## D-063 — Project library storage, active project, and legacy migration
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Amends:** D-036
+- **Decision:** Store projects in IndexedDB database `jory-projects` version 1, with a `projects` object store keyed by project ID and a `meta` store holding the active project ID. Project IDs use `crypto.randomUUID()` with a timestamp/random fallback so a page reload that resets the layout ID counter cannot reuse an existing project key. Each project record contains `id`, `name`, `createdAt`, `updatedAt`, and its serialized project data. Saves are debounced at roughly 450ms, flushed when switching projects, and attempted on page hide. On first load, if no project exists, read the legacy `jory-workspace` version 2 `workspaces`/`current` record once and migrate it into a project named “My project”; leave the legacy database intact.
+- **Why:** Multiple projects require independent records and a remembered active project. Random project IDs eliminate a collision class discovered when `uid` reset on reload and a new project reused an existing key. Reading the old autosave in place preserves prior work without a destructive migration.
+- **Consequences:** The previous single workspace becomes one project on first run after upgrade. New writes go only to `jory-projects`; the old database remains unused but untouched. If IndexedDB is unavailable, the app still works in memory, but creating additional projects can fail. The active project is a local preference, not part of an exported project.
+
+## D-064 — `jory.project` version 2 format and import-as-new-project
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Amends:** D-047
+- **Decision:** Project exports use `format: "jory.project"`, `version: 2`, the project `name`, `exportedAt`, `layout`, and `cards`. The export extension remains `.jory`. Import validates the document, treats it as untrusted, remaps card/pane/split IDs, and creates a new project rather than replacing the active one. Legacy Jory `jory.workspace` version 1 files remain importable and are normalized to the current format; unknown formats and versions are rejected. Imported names come from the file’s `name` or file name and are deduplicated. Empty projects export a valid file.
+- **Why:** Importing into a tabbed library should add a project and preserve the current work. Keeping `.jory` avoids breaking the established extension while making the format name match the product vocabulary.
+- **Consequences:** Jory 0.7 `.jory` workspace exports remain usable. Imported project content is unencrypted local data and must not contain secrets. Any future format change requires a new version and validation path.
+
+## D-065 — Project-model limitations and resolved clean-start question
+
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Amends:** D-039
+- **Decision:** Accept these project-model limitations: chat history and chat docking remain global and session-only, so switching projects does not branch or clear the conversation; the model is not given the active project or its cards as context; project tabs cannot be reordered or dragged; deletion is confirmed with a short-lived toast action rather than a modal; project content remains unencrypted local storage; and IndexedDB-unavailable environments may not support creating additional projects. The former “workspace library / clean start” open question is resolved by D-062 and D-063.
+- **Why:** These choices keep a single-file, serverless prototype with predictable local persistence and avoid introducing per-project chat memory, a second backend, or unnecessary UI complexity.
+- **Consequences:** Revisit per-project chat, tab reordering, encrypted projects, or a confirmation modal only with a new decision and version entry. The repository memory and README no longer describe the clean-start question as open.
+
+## D-066 — Adaptive start/content chat width
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Make the chat/project split depend on whether the active project has structured cards. While a project is empty (including the welcome/start screen), the chat pane takes the majority of the shell at a default 68% with the project pane narrowed but above its 360px minimum. Once the active project has at least one card, the chat pane settles to roughly one-third (default 0.34) and the project gets the larger area. Both modes keep the existing 340px chat and 360px project minimums, the keyboard-accessible divider, and window-bounds clamping. Divider drags persist per mode under `jory.chat.startRatio.v1` and `jory.chat.ratio.v2`; the previous `jory.chat.ratio.v1` key is retired so the new one-third content default applies. Double-click resets the current mode to its default. The content-state transition runs on every workspace update, so switching projects or adding/removing the last card changes the split automatically.
+- **Why:** The welcome experience should fill the screen, while structured project content should become the primary surface once it exists. A content-aware split avoids a manual step and keeps chat as a companion column during project work.
+- **Consequences:** A manual resize in one mode does not change the other. Narrow desktop widths clamp the start pane toward a simple majority, and the stacked layout below 860px is unchanged. The retired v1 ratio preference is not migrated.
+
+## D-067 — Welcome heading and document title
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Replace the start-screen heading “Start here.” with “Welcome” and change the document title to `Jory — Welcome`. Keep the existing hero copy, icon, and suggested prompts.
+- **Why:** The requested wording is warmer and pairs with the chat pane taking the majority of the start screen.
+- **Consequences:** Only copy changes; there is no functional or storage impact.
+
+## D-068 — Starter prompts always create a card
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Treat the five start-screen prompts — “Plan my week”, “Organize a project”, “Take meeting notes”, “Plan a camping trip”, and “Brainstorm ideas” — as guaranteed card-producing prompts. Add an explicit system-prompt rule that they must produce at least one panel and must not answer with only a question or a request for details. Add a client-side fallback in the reply path: if a successful model reply yields zero parsed panels and the user text matches a starter prompt, add a deterministic default card (tasks for the week and project prompts, a meeting-notes template note, an empty camping checklist, and an empty ideas note). Matching is by trimmed, case-insensitive text so the fallback also applies to a prompt held while the user connects a key. The fallback does not run for non-starter prompts or failed API calls.
+- **Why:** The model sometimes replied to a starter prompt with a clarifying question and created no structure, which contradicts the start-screen promise that prompts become cards.
+- **Consequences:** A starter prompt can produce an empty or templated card when the model supplies no structure; the card is editable and autosaves normally. Ordinary chat prompts retain the existing conversation-versus-structure routing. The system prompt and client fallback must stay in sync if the starter prompt set changes.
+
+## D-069 — Animated start-to-project transition and card lift
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Animate the shell’s `grid-template-columns` between the empty-project (68% chat) and content (one-third chat) modes with a roughly 580ms ease-out transition. Divider drags and the initial project load remain immediate; a transition guard class is applied only when the content mode actually changes. Crossfade the workspace empty state into the project layout with a 320ms fade and overlay during the first-card transition. Newly created cards and their pane tabs use a staggered lift entrance with a short blur and a soft shimmer; the lift is applied only to cards created by `addPanels`, not to every workspace re-render. `prefers-reduced-motion` skips the crossfade, the card lift, and effectively removes the split transition.
+- **Why:** The previous split change snapped from a wide chat pane to one-third in a single frame, and the empty state disappeared instantly, making the first card feel abrupt. The old card entrance was also subtle and replayed whenever the workspace re-rendered. A deliberate transition and a one-time lift make the moment read as structure being created rather than a layout jump.
+- **Consequences:** Loading or switching to an existing project does not replay the card-lift entrance for every card; only newly created cards animate. Structural re-renders no longer restart card animations. The split transition uses CSS Grid track interpolation, which current Chromium supports; reduced-motion users get a near-instant layout. The initial load snaps to the saved mode to avoid a delayed layout shift.
+
+## D-070 — Drag-down Minimize and Delete targets
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Restore the drag-down actions from the feature/Chat line. When a pane-tab drag becomes active, show a centered Minimize target and a right-aligned Delete target at the bottom of the workspace pane, offset above any visible card tray. Hovering either target highlights it and makes it the drop action, taking precedence over the pane’s five drop zones. Dropping on Minimize sends the card to the card tray; dropping on Delete shreds the drag ghost toward the target and deletes the card with undo. Target visibility and active state are cleared on drop, cancel, or pointer release. Windows with `prefers-reduced-motion` skip the shred travel and delete immediately. The existing edge and center pane drops and the keyboard Move dialog remain unchanged.
+- **Why:** The drag-down minimize and delete targets existed in the previous feature line but were missing from the project branch, leaving pointer users without the quickest way to minimize or remove a card.
+- **Consequences:** The targets are pointer-only and are not focusable; keyboard users continue to use the card menu and Move dialog. The bottom-center and bottom-right regions of the workspace now belong to the Minimize and Delete targets while dragging, so the pane’s bottom drop zone is reachable elsewhere along the bottom edge. The delete flow keeps the tab ghost alive through the shred animation before removing the card.
+
+## D-071 — Integrate feature/Projects with feature/Chat on main
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Merge the `feature/Projects` line into `main`, combining the tabbed project library, project files, welcome-first start screen, adaptive shell, starter-prompt fallback, start-to-project motion, and drag-down targets with the multimodal chat, Markdown extraction, crafted-card animation, card dealing, distribution, and outer-edge drops from `feature/Chat`. Because the two lines independently used decision IDs D-048 through D-056 for different decisions, keep the chat line’s D-048–D-061 and renumber the project-line decisions to D-062–D-070. The merged app uses both Markdown extraction and optional panel tags, guarantees a card for the five starter prompts, and keeps the project library and per-project persistence. The integrated line is version 0.11.0; future work branches from `main`.
+- **Why:** Both feature lines were needed in the mainline. Independent decision numbering after the shared D-047 baseline made a literal append collide; renumbering preserves the history and gives every decision a unique ID.
+- **Consequences:** `main` is now the integrated line and `feature/Projects` and `feature/Chat` are merged into it. The merged memory files reference the renumbered project-line decisions. Project-only decisions retain their original content but use D-062–D-070 in the index, body, changelog, and README.

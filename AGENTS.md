@@ -2,27 +2,27 @@
 
 ## Project
 
-Jory is a single-file, dark-mode AI companion prototype. It begins as a conversation and automatically materializes structured workspace panels from the conversation.
+Jory is a single-file, dark-mode AI companion prototype. It begins as a conversation and automatically materializes structured project cards from the conversation. Multiple projects are tabs in one local project library.
 
 - **Entry point:** `index.html` (vanilla HTML/CSS/JS; no build step).
 - **AI layer:** OpenRouter Chat Completions with a user-supplied API key (BYOK).
 - **Default model:** `openai/gpt-4o-mini`; any OpenRouter model ID can be entered in the connect sheet.
 - **Current version:** see `VERSION`.
-- **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Workspace cards and their layout autosave to local IndexedDB and are not sent to a Jory server. The optional encrypted API-key vault, non-secret model preference, chat/workspace split ratio, and full-width workspace preference may also persist. Attachments are sent only to OpenRouter with the current request.
+- **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Jory server. The optional encrypted API-key vault, non-secret model preference, chat/project split ratio, and full-width project preference may also persist. Attachments are sent only to OpenRouter with the current request.
 
 ## Repository state — handoff
 
 - `README.md` is the project entry summary for humans and fresh agent sessions.
-- `feature/Chat` is the current branch. It adds multimodal chat attachments and crafted-card animation on the layout checkpoint.
-- `feature/Projects` contains the tabbed project library and project-file work on its own branch; it is not merged into the chat line yet.
-- `feature/layout` is the layout checkpoint with the layout work, chat docking, card tray, and handoff documentation.
-- `features/Global` is parked on the layout checkpoint. It intentionally contains no feature work yet.
-- `main` remains the pre-layout checkpoint.
-- Keep the working tree clean before handing off. Commits and pushes only when requested; never commit secrets.
+- `main` is the integrated line: the layout checkpoint, multimodal chat with crafted-card animation, and the tabbed project library.
+- `feature/Projects` contains the project tabs, rename/save/delete, project library, `.jory` import/export, welcome-first start screen, motion polish, and drag-down targets. It is merged into `main`.
+- `feature/Chat` contains multimodal chat attachments and crafted-card animation. It is merged into `main`.
+- `feature/layout` is the layout checkpoint with the layout work, chat docking, card tray, and earlier handoff documentation.
+- `features/Global` is parked on the layout checkpoint.
+- Keep the integrated line mergeable and the working tree clean before handing off. Commits and pushes only when requested; never commit secrets.
 
-## Open architectural question
+## Project model
 
-Starting clean while retaining saved workspaces should use a workspace library with workspaces keyed by ID, a last-active workspace ID, and a cold-start chooser (continue / start clean / library). “Start clean” must create a new workspace without overwriting old ones. This is not implemented; see `README.md`.
+The former clean-start question is resolved. Jory keeps a local project library: projects are keyed by random ID, the active project ID is persisted, and startup restores the last active project. Projects are tabs. “New project” creates an empty project without overwriting the current one; importing a project also creates a new tab. Each project autosaves independently. The legacy single-workspace autosave migrates once into “My project.” Chat history remains session-global and is not project-scoped.
 
 ## Persistent project memory — mandatory
 
@@ -58,23 +58,26 @@ Use semver-style versions:
 - No frameworks, build system, CDN libraries, external fonts, analytics, or third-party scripts without an accepted decision and a CSP update.
 - Conversation is the primary interface. The user should rarely or never create panels manually.
 - Chat is for questions, discussion, explanations, advice, and creative work. Structured brainstorming can become cards when the user asks for a starting draft.
-- Workspace panels are for genuinely structured content: notes, checklists, tasks, comparisons, and images.
-- The model writes normal Markdown. The client extractor (`extractPanelsFromMarkdown`, card renderers in `index.html`) turns headings, tables, and lists into cards; optional panel tags remain a precise override. Keep the system prompt, extractor, and parser in sync.
+- Project cards are for genuinely structured content: notes, checklists, tasks, comparisons, and images.
+- The model writes normal Markdown. The client extractor (`extractPanelsFromMarkdown`, card renderers in `index.html`) turns headings, tables, and lists into cards; optional panel tags remain a precise override through `parseTags`. Keep the system prompt, extractor, and parser in sync.
+- Projects are tabs in a persistent project bar. Tabs switch projects, rename on double-click or F2, and expose save, export, import, and delete through project actions. New and imported projects are additive. The last project cannot be deleted.
 - Supported panel tags: `<note>`, `<checklist>`, `<tasks>`, `<table>`, `<image>`. Keep the system prompt and parser in sync.
 - Assistant Markdown renders in chat through the safe in-house renderer. Build DOM with `textContent`; never inject model HTML.
-- The workspace is a recursive split-pane tree. Leaves are panes; cards inside a pane are tabs. One card is visible per pane at a time.
+- A project’s workspace is a recursive split-pane tree. Leaves are panes; cards inside a pane are tabs. One card is visible per pane at a time. The internal layout state keeps `workspace` naming; user-facing copy says “project.”
 - Cards must remain inline-editable, collapsible, expandable, deletable, animated, and movable between panes. Presets, docking, maximizing, and edge drops must never drop a card.
 - All structural layout actions must be undoable and autosaved. Drag-and-drop must have keyboard parity through the Move dialog.
 - Panes must retain a usable minimum size; dividers and junctions must support pointer drag, keyboard adjustment, double-click even, ARIA values, and focus rings.
-- Preserve the dark-only premium visual language, responsive shell, and accessible keyboard behavior. Layout controls stay hidden until the workspace has content.
+- Preserve the dark-only premium visual language, responsive shell, and accessible keyboard behavior. Layout controls stay hidden until the project has content.
 - The empty-state and first-screen experience must stay simple; layout chrome is progressive disclosure, not a permanent control panel.
-- The outer chat/workspace boundary is resizable with a keyboard-accessible divider. The ratio is a non-secret local preference; keep minimum widths for both panes.
-- The workspace has a full-width default and a contained alternative. Expose the choice in the Layout popover and persist it as a non-secret local preference; it is not part of `.jory`.
-- The chat may be docked into the workspace as a transient “Chat” card and undocked back to the shell. Docking is undoable within the session but is not persisted; chat content never enters IndexedDB or `.jory` exports.
+- The outer chat/project boundary is resizable with a keyboard-accessible divider. The ratio is a non-secret local preference; keep minimum widths for both panes. While the active project has no cards, chat takes the majority of the shell; once cards exist it settles to about one-third and the project takes the larger area.
+- Programmatic shell ratio changes between the empty and content modes animate; divider drags and the initial load stay immediate. Newly created cards lift in once with a staggered entrance, and structural re-renders must not replay entrance animations. Respect `prefers-reduced-motion`.
+- The start-screen heading is “Welcome.” Keep the empty-project chat dominant and the project pane usable.
+- The project workspace has a full-width default and a contained alternative. Expose the choice in the Layout popover and persist it as a non-secret local preference; it is not part of `.jory`.
+- The chat may be docked into the project as a transient “Chat” card and undocked back to the shell. Docking is undoable within the session but is not persisted; chat content never enters IndexedDB or `.jory` exports.
 - Minimizing a card removes it from its pane and places it in the bottom card tray. Minimized cards must not occupy a panel. Restore returns the card to the active pane (or a newly created pane) and activates its tab.
 - Every card can be minimized independently from its pane. Keep per-card minimized state (`workspace.minimizedCards`) distinct from pane minimization (`workspace.docked`).
 
-## Workspace layout invariants
+## Project layout invariants
 
 - The layout state is the source of truth: root split tree, pane map, docked pane IDs, maximized pane ID, and active pane ID. Cards are stored by ID and referenced from panes.
 - Render panes and tabs from that state. Reuse existing card DOM nodes when re-rendering so typed content survives structural changes.
@@ -89,15 +92,19 @@ Use semver-style versions:
 - A unified junction handle is used when both children of a split are perpendicular splits with matching ratios. It adjusts the shared crossing.
 - Minimized panes become dock chips and retain their cards. Maximized panes hide the tree but never destroy it.
 - Cards minimize independently by leaving the pane for the bottom card tray; they can be restored from a tray chip. The tray state is part of the layout, undo snapshots, autosave, and `.jory` portability.
+- Dragging a pane tab downward reveals Minimize and Delete targets at the bottom of the project pane. Minimize sends the card to the tray; Delete shreds the ghost and deletes the card with undo. These pointer targets must not remove the pane edge/center drops or the keyboard Move dialog.
 - Layout undo snapshots the tree, pane assignments, minimized cards, and docked panes. Do not remove card content from memory when a card leaves the visible layout; restore it on undo.
-- The docked chat is a transient card. Filter it out of workspace serialization and export, including when it is minimized to the tray, and restore the chat shell on reload/import. 
-- Autosave the workspace to IndexedDB and support `.jory` export/import. Treat imported files as untrusted; validate and remap IDs before committing.
-- The workspace file format is `jory.workspace` and the export extension is `.jory`. The IndexedDB store is `workspaces`; legacy local stores are migrated once during the database upgrade. Imported files must use the Jory format; older exported workspace files are not supported.
+- The docked chat is a transient card. Filter it out of project serialization and export, including when it is minimized to the tray, and restore the chat shell on reload/import.
+- Autosave each project independently to IndexedDB and support `.jory` export/import. Treat imported files as untrusted; validate and remap IDs before committing.
+- The project file format is `jory.project` version 2 and the export extension is `.jory`. The IndexedDB database is `jory-projects`, with a `projects` store keyed by random project ID and a `meta` store for the active project ID. Legacy `jory-workspace` version 2 data is read once into a “My project” project and left intact. Legacy Jory `jory.workspace` version 1 files remain importable. Importing creates a new project rather than replacing the active one.
+- Project IDs must not be derived from the volatile layout ID counter; use `crypto.randomUUID()` with a timestamp/random fallback so a reload cannot reuse a stored key.
 - Keep file, storage, and UI naming Jory-native. Do not reintroduce borrowed external project naming.
 
 ## AI and request rules
 
 - The system prompt in `index.html` defines voice, content routing, panel formats, and output constraints. Read it before changing model behavior.
+- The five start-screen prompts (“Plan my week,” “Organize a project,” “Take meeting notes,” “Plan a camping trip,” “Brainstorm ideas”) must always create at least one card. Keep the system-prompt rule and the client fallback in `sendMessage` in sync.
+- The starter-prompt fallback creates a card, not a canned chat reply; it must not mask a failed API call. Failures still surface the error path.
 - Do not show raw panel markup in chat; parse it before rendering.
 - Do not use stored canned responses as a silent fallback for a failed LLM call. Surface the error and offer connection settings.
 - Keep conversation history in memory and bounded; do not add server-side memory or a database without a new decision.
@@ -108,6 +115,7 @@ Use semver-style versions:
 - Markdown block extraction and optional tags both drive workspace creation. A future streaming implementation must hide tag syntax and preserve reliable extraction.
 - Newly generated cards use the fresh-card animation path. Every card created by a chat response gets its own staggered landing pulse, not only the active card. Do not apply the sequence to imports, undo/redo, reloads, or workspace switches, and keep the global reduced-motion rule effective.
 - The source-to-workspace flight is pointer-transparent, waits for the empty-state hero to collapse before measuring its origin, and starts from the assistant avatar. It runs only when the target tab is visible and is skipped for reduced motion. A transient “Crafting N cards” status and per-tab landing pulses make the sequence legible. Do not block card creation or layout rendering on the animation.
+- Prefer non-streaming responses while tags drive project creation. A future streaming implementation must hide tag syntax and preserve reliable parsing.
 
 ## Security invariants
 
@@ -117,10 +125,10 @@ Use semver-style versions:
   - optional tab-scoped `sessionStorage`;
   - optional encrypted `localStorage` vault using AES-GCM 256, PBKDF2-SHA256 (310,000 iterations), random salt/IV.
 - Never store the passphrase or a plaintext key in persistent storage.
-- Workspace content is autosaved locally in IndexedDB and included in exported `.jory` files; it is not encrypted. Chat history stays in memory. Do not put secrets in workspace cards.
+- Project content is autosaved locally in IndexedDB and included in exported `.jory` files; it is not encrypted. Chat history stays in memory. Do not put secrets in project cards.
 - Attachments are session-only. Never write image data URLs or text-file contents to IndexedDB or `.jory`, and never log them. They may be sent only to OpenRouter as part of the current request.
 - Attachment limits: 4 per message; 8 MB per image and 12 MB total images; 1 MB and 16,000 characters per text file; 24,000 characters of text files per message; at most four images are included across trimmed history. Reject SVG and unsupported types.
-- The docked Chat card is transient and must be excluded from workspace autosave and export.
+- The docked Chat card is transient and must be excluded from project autosave and export.
 - Treat imported `.jory` content as untrusted: validate its shape, remap IDs, and render values with `textContent`.
 - Keep the CSP restrictive: connections only to OpenRouter, no third-party scripts, no external assets.
 - Render untrusted content with `textContent`; do not introduce HTML injection. Markdown links must be HTTP(S); Markdown images must be HTTP(S) or base64 image data URLs.
@@ -143,7 +151,12 @@ Use semver-style versions:
 - Confirm every card created by a response receives a landing pulse on its tab, including cards whose ghost flight is skipped on mobile, and that reduced motion disables the pulse.
 - Confirm the “Crafting N cards” status appears with the real count, does not shift header controls, and fades after the sequence.
 - For layout work, also test: drag with all five zones, keyboard Move, each preset, divider drag/keyboard/double-click, junction drag/keyboard/double-click, tab activation/maximize, pane minimize/restore, undo/redo, autosave reload, and `.jory` export/import at desktop and mobile widths.
-- Also test the chat/workspace divider (drag/keyboard/double-click), chat dock/undock and its transient persistence behavior, per-card minimize to the tray and restore, migration of legacy collapsed cards, mobile docked chat, and the full-width/contained workspace toggle including reload persistence.
-- Test the workspace storage upgrade: a legacy local workspace must migrate into `workspaces`, reload correctly, and be rewritten in the `jory.workspace` format. `.jory` export/import must round-trip.
+- Also test the chat/project divider (drag/keyboard/double-click), chat dock/undock and its transient persistence behavior, per-card minimize to the tray and restore, migration of legacy collapsed cards, mobile docked chat, and the full-width/contained project toggle including reload persistence.
+- Test the adaptive shell: an empty project uses the dominant chat split, adding a card moves chat to roughly one-third, removing the last card restores the start split, and switching between empty and populated projects updates the split.
+- Test the start-to-project motion: the split eases rather than snaps, the empty state crossfades into the layout, newly created cards and tabs lift once and clean up, structural re-renders do not replay the lift, and reduced motion suppresses the transition and lift.
+- Test drag-down targets: they appear on drag, highlight on hover, minimize to the tray, delete with undo, hide after release, and preserve the edge/center drops. Reduced motion skips the shred travel.
+- Test the starter prompts: each of the five prompts creates at least one card even when the model returns only chat text, while ordinary chat prompts still create no card.
+- Test the project library: create, rename, switch, save, delete, last-project guard, duplicate-name suffixing, per-project content isolation, active-project restore after reload, and project-tab keyboard behavior.
+- Test storage and portability: a legacy `jory-workspace` autosave must migrate once into “My project” and be rewritten as `jory.project` v2; `.jory` export/import must round-trip; a legacy `jory.workspace` v1 export must import as a new project.
 - Use a local HTTP server rather than `file://` when testing IndexedDB persistence and CSP behavior.
 - If browser testing is unavailable, record that limitation in the changelog and decision log.
