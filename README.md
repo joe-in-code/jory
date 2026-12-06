@@ -6,7 +6,7 @@ Jory is a single-file, dark-mode AI companion. It begins as a conversation and t
 
 The Jory mark keeps the four-point spark of a thought and cuts it along the vertical and horizontal axes of the project layout, with one facet lit. It reads at once as a spark (conversation), a faceted crystal (clarity), and a four-pane workspace (structure).
 
-**Current version:** `0.19.1`
+**Current version:** `0.20.0`
 
 ## Run
 
@@ -23,7 +23,7 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 ## Current capabilities
 
 - Conversation-first chat with a simulated thinking state and OpenRouter Chat Completions.
-- A four-pane shell: Chat, Conversations, Projects, and Workspace. Each pane collapses to a rail and can be docked by dragging its atomic-tile handle to a left, right, top, or bottom snap zone; order and layout persist locally.
+- A recursive four-space shell: Chat, Conversations, Projects, and Workspace form a split tree. Single-click a header or collapsed rail to collapse or expand that space; click-hold a header or rail to anchor it left, right, above, or below another space. Left/right drops make full-height columns, top/bottom drops make rows spanning the target space’s width, and spaces remain stackable and reorderable while collapsed. Split ratios, collapse state, and the tree persist locally. The Drop Menu and Tray remain contextual overlays, not shell spaces.
 - Projects is the vertical project library with search, new-project, and project actions. Workspace is the editable card surface with its own count, active-project label, layout controls, and Clear action.
 - The Jory menu stack at the left of the brand contains OpenRouter connection status and settings, plus a Personality selector with Balanced, Coach, Strategist, Muse, and Minimalist options.
 - Chat has message search with a match count. Projects has a search field that filters project tabs and workspace card tabs, and Conversations searches summary titles and text.
@@ -60,7 +60,7 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 - Assistant changes highlight the affected card/tab. The card menu can revert an assistant update or remove a newly added assistant card.
 - Layout undo/redo, per-project IndexedDB autosave, and `.kristy` project export/import (legacy `.jory` files still import).
 - Explicit `Ctrl/Cmd+S` project save alongside the autosave debounce.
-- Resizable chat/project shell boundary that gives chat the majority while a project is empty and settles to about one-third once cards exist; each mode has a persisted local ratio.
+- Resizable shell splits. The root split that separates Chat from Workspace gives chat the majority while a project is empty and settles to about one-third once cards exist; custom nested splits keep their own ratios.
 - Animated start-to-project split, empty-state crossfade, and staggered card/tab lift for newly created cards.
 - The Hello launcher shows the spark mark beside the heading, the Chat / Create / Learn / Research / Work mode row, and six starter prompts. Start-screen prompts always create a project card, with a deterministic fallback when the model returns no structure. Work filters the project-oriented prompts.
 - The Workspace header has a Clear action that saves the active project, archives the conversation, starts a fresh empty project when needed, and returns to Hello.
@@ -104,7 +104,7 @@ Every iteration must update the decision log, changelog, and version.
 
 ## Branch map
 
-- `main` — integrated line and tracked upstream: the layout checkpoint, multimodal chat, tabbed project library, four-pane shell, menu stack, personalities, and import/persistence hardening.
+- `main` — integrated line and tracked upstream: the layout checkpoint, multimodal chat, tabbed project library, recursive spaces shell, menu stack, personalities, and import/persistence hardening.
 - `feature/Projects` — project tabs, project library, `.kristy` import/export, start screen, motion polish, and drag-down targets. Merged into `main`.
 - `feature/Chat` — multimodal chat attachments and crafted-card animation. Merged into `main` through PR #3.
 - `feature/layout` — layout checkpoint with the layout, shell, chat docking, card tray, and handoff documentation.
@@ -129,10 +129,11 @@ Every iteration must update the decision log, changelog, and version.
 - Assistant updates require the model to return the same title and type; only the latest assistant change per card can be reverted, and snapshots/highlights are session-only.
 - Conversation archives and recent inputs are local and unencrypted. Archives store text only; attachments and focus context are not included, and restoring a conversation does not recreate project cards.
 - Clear workspace leaves the old project in the library as a separate tab; it does not delete saved content. The new empty project becomes active.
-- Drag docking is disabled on narrow viewports; use the pane handle menu. Row layout uses fixed relative row weights and does not expose draggable dividers.
+- Space dragging is disabled on narrow viewports; use the space handle menu there. Mobile renders the four spaces as a flat stack.
+- Deeply nested space layouts can produce small panes; drag the split dividers or collapse a space to make room. The Workspace follows the active project rather than a separate conversation card set.
 - Disk autosave writes only while the linked file handle still grants read/write permission. Unsupported browsers fall back to export/import. The page-hide save is best-effort; a tab terminated immediately after a change may lose the last debounced write.
 - Cards currently belong to the active project. Conversation-owned card storage and save-to-project promotion are not implemented; cards can be downloaded individually.
-- Four panes are tight on mid-size desktops; collapse or dock a pane to make room. The Workspace follows the active project rather than a separate conversation card set.
+- Four spaces are tight on mid-size desktops; collapse or dock a space to make room. The Workspace follows the active project rather than a separate conversation card set.
 - Personalities change the system prompt only; they do not change card formats, storage, or safety rules.
 - Assistant commentary about an @mentioned card stays in chat as a suggestion until clicked or dragged; suggestions are session-only and are not persisted or exported before promotion.
 - The companion name is local to this browser and is not synced. Renaming does not rename projects, exports, databases, or storage keys; exports still use the `.kristy` extension.
@@ -167,5 +168,6 @@ Every iteration must update the decision log, changelog, and version.
 - Headless Chromium covered the four-pane shell, Projects/Workspace separation, six starter prompts, Work mode filtering, conversation summary creation and search, recent-input reuse, pane collapse/dock, Clear workspace and its reload, archived conversation restore, chat dock/undock, and a clean console.
 - Headless Chromium covered the menu stack, personality persistence and system-prompt injection, Workspace Clear, row/column docking, and project-library collapse.
 - Headless Chromium covered hover pane handles, row/column dock actions, drag-snap docking and its overlay, chat/project search filtering, stubbed disk save and open, and a clean console.
+- Headless Chromium covered the 0.20.0 recursive Spaces shell: header and rail collapse/expand, click-hold anchor drags, left/right and top/bottom anchoring, collapsed-rail reordering, per-split divider keyboard resize, menu anchoring relative to Workspace, chat dock/undock, legacy preference migration, reload persistence, mobile flat stacking, and a clean console.
 - Headless Chromium verified the 0.19.1 empty-pane save/load path, per-type sanitization of a malformed imported card, failed and successful disk imports, the all-panes-collapsed guard, and a clean console.
 - Use a real browser and a valid OpenRouter key for final live API and vision smoke testing.

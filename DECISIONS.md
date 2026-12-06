@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.19.1`
+- **Current version:** `0.20.0`
 - **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -116,6 +116,8 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-093 | Durable empty panes in autosave and project files | Accepted |
 | D-094 | Per-type import sanitization and defensive panel normalization | Accepted |
 | D-095 | Mention boundaries and off-pane update visibility | Accepted |
+| D-096 | Recursive Spaces shell with relative anchoring | Accepted |
+| D-097 | Drop Menu and Tray remain contextual overlays | Accepted |
 
 ---
 
@@ -901,3 +903,20 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Match `@` card mentions only when the `@` starts the message or follows whitespace and the matched title ends at a non-word character, so `@Plan` does not also match `@Planet`. When an assistant update targets a minimized card or a card in a docked pane, highlight the tray chip or dock chip; do not make a docked pane the active pane.
 - **Why:** Substring matching could focus the wrong card, and updating a card with no visible surface made the update and its highlight invisible.
 - **Consequences:** Titles followed immediately by letters, digits, or underscores are not matched. Tray and dock chips share the assistant-change highlight styling; the card content still updates in place for when the user restores it.
+
+## D-096 — Recursive Spaces shell with relative anchoring
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-089
+- **Decision:** The four shell spaces — Chat, Conversations, Projects, and Workspace — form a recursive binary split tree. Each split has an orientation (`row` for side-by-side or `column` for stacked) and a persisted ratio. A single click on a header or collapsed rail toggles that space. A click-hold drag on a header or rail anchors the space left, right, above, or below another space: left/right replaces the target with a full-height row split, and top/bottom replaces it with a column split spanning the target’s width. Collapsed spaces remain leaves in the tree, stay draggable, and reorder in either state. Every split gets a divider with pointer drag, keyboard arrows/Home/End/Enter, double-click reset, and ARIA values. Persist the tree, collapsed state, and split ratios under `shell.tree.v1`, migrating the legacy order/mode/width keys once. The adaptive chat ratio applies only when the root split separates Chat and Workspace; custom nested splits keep their own ratios. Mobile renders the spaces as a flat stack and disables drag anchoring.
+- **Why:** The flat row/column shell could not anchor a space relative to another space, mix side-by-side and stacked groups, or reorder collapsed spaces. The requested behaviors require an actual layout tree.
+- **Consequences:** The older “atomic panes never nest; the shell is a single column or row” invariant is retired. Nested layouts can become dense, so dividers, collapse, and minimum-size clamping are required. Legacy conversation/projects widths become initial ratio weights rather than fixed pixel widths. Drop Menu and Tray are not part of this tree (see D-097).
+
+## D-097 — Drop Menu and Tray remain contextual overlays
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Decision:** Keep the far-right card-drag Drop Menu and the bottom minimized-card Tray as contextual overlays rather than shell Spaces. They do not participate in the shell split tree, collapse/expand behavior, or relative anchoring. Their existing card-drag and restore behavior is unchanged.
+- **Why:** Both surfaces are transient and depend on an active card drag or minimized cards. Making them first-class Spaces would require persistent headers/rails and new activation rules, and the requested scope explicitly deferred those changes.
+- **Consequences:** The Spaces tree contains only Chat, Conversations, Projects, and Workspace. Revisit this decision if persistent Drop Menu or Tray rails are requested.

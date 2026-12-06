@@ -11,7 +11,39 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.19.1`
+**Current version:** `0.20.0`
+
+---
+
+## 0.20.0 - 2026-12-06 - Recursive Spaces shell
+
+**Type:** Minor
+
+### Added
+- A recursive split-tree shell for Chat, Conversations, Projects, and Workspace. Spaces can be side-by-side or stacked in the same layout.
+- Single-click header and collapsed-rail collapse/expand.
+- Click-hold header and rail dragging with a live anchor preview. A space can be anchored left, right, above, or below another space.
+- Left/right anchoring creates a full-height column; top/bottom anchoring creates a row spanning the target space’s width, including the Workspace width when anchored to Workspace.
+- Collapsed spaces stay in the tree and remain draggable and reorderable, including as horizontal bars in stacked groups.
+- Per-split dividers generated from the tree with pointer drag, keyboard arrows/Home/End/Enter, double-click reset, and ARIA values.
+- `shell.tree.v1` persistence for the split tree, collapsed state, and split ratios. Legacy `shell.order.v1`, `shell.mode.v1`, collapsed, and width keys migrate once.
+
+### Changed
+- The shell no longer uses a flat row/column mode. The old panes are now recursive Spaces.
+- The adaptive chat ratio applies to the root split only when it separates Chat and Workspace; custom nested splits keep their own ratios.
+- Mobile renders the four spaces as a flat stack; desktop drag anchoring is disabled at 860px and below.
+- The pane menu now anchors relative to Workspace, or relative to Chat for Workspace itself.
+- The Drop Menu and Tray remain contextual overlays; they are not part of the Spaces tree in this iteration.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium verified header and rail collapse/expand, click-hold anchoring with preview, left/right and top/bottom drops, collapsed-rail reordering, stacking with matching Workspace width, per-split divider keyboard resize, menu anchoring, chat dock/undock, reload persistence, legacy preference migration, mobile flat stacking, and a clean console.
+
+### Known limitations
+- Space dragging is disabled on narrow viewports; mobile uses a flat stack and the space handle menu.
+- Deeply nested layouts can produce small spaces; use the dividers or collapse a space.
+
+**Decisions:** D-096, D-097.
 
 ---
 
