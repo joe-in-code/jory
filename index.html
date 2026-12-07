@@ -2495,15 +2495,10 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
   }
   .pane-tab.is-dragging { opacity: .35; cursor: grabbing; }
-  .pane-tab.is-assistant-changed { color: var(--accent); background: rgba(229,196,172,.08); }
+  .pane-tab.is-assistant-changed { color: var(--accent); background: rgba(229,196,172,.1); box-shadow: inset 0 0 0 1px rgba(229,196,172,.18); }
   .tray-chip.is-assistant-changed,
-  .dock-chip.is-assistant-changed { color: var(--accent); background: rgba(229,196,172,.08); }
-  .pane-card.is-assistant-changed { animation: assistantCardChange 1.8s var(--ease) both; }
-  @keyframes assistantCardChange {
-    0% { box-shadow: inset 0 0 0 0 rgba(229,196,172,0); }
-    22% { box-shadow: inset 0 0 0 2px rgba(229,196,172,.42); }
-    100% { box-shadow: inset 0 0 0 0 rgba(229,196,172,0); }
-  }
+  .dock-chip.is-assistant-changed { color: var(--accent); background: rgba(229,196,172,.1); box-shadow: inset 0 0 0 1px rgba(229,196,172,.16); }
+  .pane-card.is-assistant-changed { box-shadow: inset 0 0 0 1px rgba(229,196,172,.22), 0 0 30px -18px rgba(229,196,172,.3); }
   .tab-icon { display: inline-flex; flex: 0 0 12px; }
   .tab-icon svg { width: 12px; height: 12px; opacity: .72; }
   .pane-tab-empty { color: var(--text-3); opacity: .55; cursor: default; }
@@ -4365,8 +4360,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   const MAX_TEXT_CHARS = 16000;
   const MAX_TOTAL_TEXT_CHARS = 24000;
   const CARD_FLIGHT_DURATION_MS = 2000;
-  const CARD_FLIGHT_STAGGER_US = 250;
-  const CARD_FLIGHT_STAGGER_MS = CARD_FLIGHT_STAGGER_US / 1000;
+  const CARD_FLIGHT_STAGGER_MS = 100;
   const freshCards = new Map();
   let freshCardsTimer = null;
   let craftStatusTimer = null;
@@ -4916,6 +4910,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const article = el('article', 'panel pane-card');
     article.dataset.panelId = record.panel.id;
     article.dataset.type = record.panel.type;
+    if (record.reviewState) article.classList.add('is-assistant-changed');
     const body = el('div', 'panel-body');
     const refresh = () => {
       body.innerHTML = '';
@@ -4944,12 +4939,12 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     clearTimeout(freshCardsTimer);
     freshCards.clear();
     cardIds.forEach((cardId, index) => freshCards.set(cardId, index));
-    freshCardsTimer = setTimeout(() => freshCards.clear(), 2000 + Math.max(0, cardIds.length - 1) * 90);
+    freshCardsTimer = setTimeout(() => freshCards.clear(), CARD_FLIGHT_DURATION_MS + Math.max(0, cardIds.length - 1) * CARD_FLIGHT_STAGGER_MS);
   }
 
   function craftDelayFor(cardId) {
     const index = freshCards.get(cardId);
-    return typeof index === 'number' ? index * 90 : 0;
+    return typeof index === 'number' ? index * CARD_FLIGHT_STAGGER_MS : 0;
   }
 
   function showCraftStatus(count, duration) {
@@ -5000,11 +4995,19 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     };
   }
 
+  function ensureWorkspaceOpen() {
+    if (shellCollapsed.workspace) expandPane('workspace');
+  }
+
   function addPanels(panels, options) {
     const opts = options || {};
     if (!panels || !panels.length) return [];
     pushHistory('Add cards');
     const records = panels.map(data => createCardRecord(data));
+    if (opts.reviewState) records.forEach(record => {
+      record.reviewState = opts.reviewState;
+      if (record.el) record.el.classList.add('is-assistant-changed');
+    });
     const hasPanes = paneIdsInTree(state.workspace.root).length > 0;
     const workspaceEmpty = collectReferencedCardIds().length === 0 && !hasPanes;
 
@@ -5029,12 +5032,13 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       state.workspace.maximized = null;
     }
 
+    ensureWorkspaceOpen();
     if (opts.fresh === false) {
       renderWorkspace();
     } else {
       markFreshCards(records.map(record => record.id));
       renderWorkspace();
-      showCraftStatus(records.length, CARD_FLIGHT_DURATION_MS + 350 + Math.max(0, records.length - 1) * CARD_FLIGHT_STAGGER_MS);
+      showCraftStatus(records.length, CARD_FLIGHT_DURATION_MS + 400 + Math.max(0, records.length - 1) * CARD_FLIGHT_STAGGER_MS);
       animatePlacedTabs(records);
     }
     scheduleSave();
@@ -5239,22 +5243,23 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     });
   }
 
-  function highlightAssistantChanges(records) {
-    records.forEach(record => {
-      const tab = document.querySelector('.pane-tab[data-card-id="' + record.id + '"]');
-      const trayChip = document.querySelector('.tray-chip[data-tray-card-id="' + record.id + '"]');
-      const pane = paneForCard(record.id);
-      const dockChip = pane && !paneInTree(pane.id)
-        ? document.querySelector('.dock-chip[data-dock-pane-id="' + pane.id + '"]')
-        : null;
-      [record.el, tab, trayChip, dockChip].forEach(node => {
-        if (!node) return;
-        node.classList.remove('is-assistant-changed');
-        void node.offsetWidth;
-        node.classList.add('is-assistant-changed');
-        setTimeout(() => node.classList.remove('is-assistant-changed'), 2200);
-      });
+  function acceptCardReview(record) {
+    if (!record || !record.reviewState) return;
+    record.reviewState = null;
+    if (record.el) record.el.classList.remove('is-assistant-changed');
+    const tab = document.querySelector('.pane-tab[data-card-id="' + record.id + '"]');
+    if (tab) tab.classList.remove('is-assistant-changed');
+    const trayChip = document.querySelector('.tray-chip[data-tray-card-id="' + record.id + '"]');
+    if (trayChip) trayChip.classList.remove('is-assistant-changed');
+    const pane = paneForCard(record.id);
+    if (!pane) return;
+    const stillChanged = pane.cardIds.some(cardId => {
+      const other = state.cards[cardId];
+      return other && other.reviewState;
     });
+    if (stillChanged) return;
+    const dockChip = document.querySelector('.dock-chip[data-dock-pane-id="' + pane.id + '"]');
+    if (dockChip) dockChip.classList.remove('is-assistant-changed');
   }
 
   function applyAssistantPanels(panels, focusedRecords) {
@@ -5278,6 +5283,14 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     });
 
     const updated = [];
+    const modifiesWorkspace = updates.length > 0 || creates.length > 0;
+    if (modifiesWorkspace) {
+      Object.values(state.cards).forEach(record => {
+        record.reviewState = null;
+        if (record.el) record.el.classList.remove('is-assistant-changed');
+      });
+      ensureWorkspaceOpen();
+    }
     if (updates.length) {
       pushHistory('Update cards');
       updates.forEach(({ data, target }) => {
@@ -5285,6 +5298,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         const next = normalizePanel(data);
         next.id = target.id;
         target.panel = next;
+        target.reviewState = 'updated';
         target.el = buildCardElement(target);
         target.assistantChange = { before: before, at: Date.now() };
         Object.values(state.workspace.panes).forEach(pane => {
@@ -5300,11 +5314,10 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       scheduleSave();
     }
 
-    const created = creates.length ? addPanels(creates) : [];
+    const created = creates.length ? addPanels(creates, { reviewState: 'new' }) : [];
     created.forEach(record => {
       record.assistantChange = { before: null, at: Date.now() };
     });
-    if (updated.length) highlightAssistantChanges(updated);
     return { created, updated };
   }
 
@@ -5405,6 +5418,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     if (!record || !record.assistantChange) return;
     const change = record.assistantChange;
     record.assistantChange = null;
+    record.reviewState = null;
     if (change.before) {
       pushHistory('Revert assistant change');
       record.panel = change.before;
@@ -5427,7 +5441,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         if (!tab.isConnected) return;
         tab.classList.add('is-landed');
         setTimeout(() => tab.classList.remove('is-landed'), 620);
-      }, CARD_FLIGHT_DURATION_MS + index * CARD_FLIGHT_STAGGER_MS);
+      }, CARD_FLIGHT_DURATION_MS + 400 + index * CARD_FLIGHT_STAGGER_MS);
     });
   }
 
@@ -5797,6 +5811,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     tab.setAttribute('aria-selected', String(selected));
     tab.setAttribute('aria-controls', 'pane-view-' + pane.id);
     tab.setAttribute('aria-label', record.panel.title + ', ' + (KINDS[record.panel.type] || 'Card') + ' card');
+    if (record.reviewState) tab.classList.add('is-assistant-changed');
     if (freshCards.has(record.id)) {
       tab.classList.add('is-crafting');
       tab.style.setProperty('--craft-delay', craftDelayFor(record.id) + 'ms');
@@ -5881,6 +5896,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       const chip = el('button', 'tray-chip');
       chip.type = 'button';
       chip.dataset.trayCardId = cardId;
+      if (record.reviewState) chip.classList.add('is-assistant-changed');
       chip.setAttribute('aria-label', 'Restore ' + record.panel.title + ' from the minimized tray');
       chip.title = 'Restore ' + record.panel.title;
       const icon = el('span', 'tray-icon');
@@ -5912,6 +5928,10 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       const chip = el('button', 'dock-chip');
       chip.type = 'button';
       chip.dataset.dockPaneId = paneId;
+      if (pane.cardIds.some(cardId => {
+        const record = state.cards[cardId];
+        return record && record.reviewState;
+      })) chip.classList.add('is-assistant-changed');
       chip.setAttribute('aria-label', 'Restore ' + paneLabel(pane) + ' pane with ' + pane.cardIds.length + ' cards');
       chip.title = 'Restore pane';
       const icon = el('span', '');
@@ -12533,6 +12553,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const card = event.target && event.target.closest ? event.target.closest('.pane-card') : null;
     const record = card && state.cards[card.dataset.panelId];
     if (record && record.assistantChange) record.assistantChange = null;
+    if (record) acceptCardReview(record);
   };
   els.layoutRoot.addEventListener('input', clearAssistantChange);
   els.layoutRoot.addEventListener('change', clearAssistantChange);

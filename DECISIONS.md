@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.22.0`
+- **Current version:** `0.23.0`
 - **Last updated:** 2026-12-06
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -96,7 +96,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-073 | Manual cards and explicit layout splits | Accepted |
 | D-074 | Table filtering and sorting | Accepted |
 | D-075 | @ card mentions and focused context | Accepted |
-| D-076 | Assistant card updates, highlighting, and per-card revert | Accepted |
+| D-076 | Assistant card updates, highlighting, and per-card revert | Amended by D-102 |
 | D-077 | Meta commentary stays in chat as promotable card suggestions | Accepted |
 | D-078 | Edge add controls for columns and rows | Accepted |
 | D-079 | Guided create-card flow | Accepted |
@@ -119,9 +119,10 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-096 | Recursive Spaces shell with relative anchoring | Accepted |
 | D-097 | Drop Menu and Tray remain contextual overlays | Accepted |
 | D-098 | Hello launcher hierarchy and New chat | Accepted |
-| D-099 | Two-second ghost flight with microsecond multi-card stagger | Accepted |
+| D-099 | Two-second ghost flight with microsecond multi-card stagger | Amended by D-102 |
 | D-100 | Radial mode starters; seven mode pills | Amended by D-101 |
 | D-101 | Ellipsis primer seeds and a fixed composer placeholder | Accepted |
+| D-102 | Deal timing, workspace reveal, and persistent review highlights | Accepted |
 
 ---
 
@@ -742,7 +743,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-076 — Assistant card updates, highlighting, and per-card revert
 
 - **Date:** 2026-12-06
-- **Status:** Accepted
+- **Status:** Amended by D-102
 - **Decision:** When an assistant reply panel’s title matches a focused card, update that card in place while preserving its ID and snapshot the previous panel. Activate the card’s pane and card and highlight the updated tab and card for about 2.2 seconds. New assistant cards record a create change. The card menu exposes Revert assistant change for updates (restores the snapshot) and Remove assistant card for new cards (deletes with undo). Manual edits clear the pending assistant change. Assistant change snapshots are session-only and are not serialized.
 - **Why:** Focused edits should not create duplicate cards, users should see what changed, and a single unwanted assistant change should be reversible without undoing everything.
 - **Consequences:** Only the latest assistant change per card is retained. Updates require the model to return the same title and type. Highlights are transient and session-only. The jump label reports updates when no new cards are created.
@@ -937,7 +938,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-099 — Two-second ghost flight with microsecond multi-card stagger
 
 - **Date:** 2026-12-06
-- **Status:** Accepted
+- **Status:** Amended by D-102
 - **Amends:** D-057
 - **Decision:** Set the source-to-workspace ghost flight duration to 2000ms. Multiple ghosts start in creation order with a 250-microsecond (0.25ms) stagger. Schedule tab landing pulses after the two-second flight, extend the “Crafting N cards” status to cover it, and scroll the workspace after the flight. Clean up ghosts at 2400ms. Reduced motion skips the flight and its timing.
 - **Why:** The requested motion was a slower ghost rise with multiple cards following in sequence at microsecond intervals.
@@ -960,3 +961,12 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** When a radial prompt primer contains an ellipsis (`…` or `...`), remove the ellipsis, insert the remaining seed into the composer, focus the input, place the caret where the ellipsis was, and do not submit. Complete primers without an ellipsis still send immediately. The composer placeholder is always “Start a conversation…” and no longer follows the companion name; the name still drives the other branded surfaces. The seeded composer leaves the Hello screen and hero visible until the user sends.
 - **Why:** The user asked that ellipsis seeds land in the composer with the caret at the completion point so the sentence can be finished without corrective typing, and that the placeholder read “Start a conversation…”.
 - **Consequences:** Ellipsis seeds are editable and are not sent until the user presses Enter; the send button enables as soon as the seed is present. The placeholder remains fixed after renaming the companion. Complete primers and the Create and Work client actions are unchanged.
+
+## D-102 — Deal timing, workspace reveal, and persistent review highlights
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Amends:** D-076, D-099
+- **Decision:** Keep the source-to-workspace ghost flight at two seconds for the first card of every deal. Start the first ghost immediately; each subsequent card follows 100 ms after the previous one. Schedule tab landing pulses, the “Crafting N cards” status, and the workspace scroll after the flight; clean up ghosts after arrival. When an assistant response adds or updates workspace cards, expand the Workspace space if it is collapsed so the deal is visible. Give new and updated assistant cards a persistent soft review highlight on the card, tab, tray chip, or dock chip. The highlight remains until the card is accepted: another assistant response that modifies the workspace auto-accepts all previous highlights before applying new ones, and a manual edit, revert, or removal accepts that card. Do not highlight manual cards, suggestion-chip promotions, imports, undo/redo, reloads, or project switches. Review state is session-only and is not serialized.
+- **Why:** The ghost sequence was too fast and the later cards effectively launched together, a collapsed Workspace could hide a deal, and the previous 2.2-second highlight disappeared before the user could review the changes.
+- **Consequences:** The first card takes two seconds and each subsequent card adds 100 ms to the sequence. A collapsed Workspace expands before the deal finishes. Review highlights persist across layout interactions until accepted, but not across reloads or project switches. The next assistant workspace modification accepts prior highlights automatically; manual editing, reverting, or removing a card accepts it individually.

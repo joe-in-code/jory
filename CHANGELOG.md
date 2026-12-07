@@ -11,7 +11,31 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.22.0`
+**Current version:** `0.23.0`
+
+---
+
+## 0.23.0 - 2026-12-07 - Deal timing, workspace reveal, and persistent review
+
+**Type:** Minor
+
+### Added
+- The first card in each deal uses a two-second ghost flight; each subsequent card follows 100 ms after the previous one. Tab landing pulses and the “Crafting N cards” status follow the flight.
+- A collapsed Workspace expands automatically when an assistant response adds or updates cards.
+- New and updated assistant cards keep a soft review highlight on the card, tab, tray chip, or dock chip until accepted. The next assistant workspace modification auto-accepts previous highlights; a manual edit, revert, or removal accepts that card.
+
+### Changed
+- Review highlights are no longer dismissed by a 2.2-second timer. They are session-only and remain until accepted.
+- Ghost, landing-pulse, crafting-status, and workspace-scroll timing now use the shared 100 ms deal stagger.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium verified a two-second first ghost with 0/100/200 ms follow-ups, highlights surviving past the old timeout, a collapsed Workspace expanding on the next deal, old highlights clearing and new ones applying on the next assistant workspace change, modified-card highlighting, manual-edit acceptance, and a clean console.
+
+### Known limitations
+- Review highlights are session-only and do not persist across reloads or project switches.
+
+**Decisions:** D-102.
 
 ---
 
