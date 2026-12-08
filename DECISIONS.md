@@ -2,8 +2,8 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.23.0`
-- **Last updated:** 2026-12-06
+- **Current version:** `0.23.3`
+- **Last updated:** 2026-12-08
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
 
@@ -123,6 +123,10 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-100 | Radial mode starters; seven mode pills | Amended by D-101 |
 | D-101 | Ellipsis primer seeds and a fixed composer placeholder | Accepted |
 | D-102 | Deal timing, workspace reveal, and persistent review highlights | Accepted |
+| D-103 | Table grid normalization and plain-text tag cards | Accepted |
+| D-104 | Scroll stability across shell renders and adaptive ratios | Accepted |
+| D-105 | Token-conservative agent output | Accepted |
+| D-106 | Product and documentation repository roles | Accepted |
 
 ---
 
@@ -970,3 +974,35 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Keep the source-to-workspace ghost flight at two seconds for the first card of every deal. Start the first ghost immediately; each subsequent card follows 100 ms after the previous one. Schedule tab landing pulses, the “Crafting N cards” status, and the workspace scroll after the flight; clean up ghosts after arrival. When an assistant response adds or updates workspace cards, expand the Workspace space if it is collapsed so the deal is visible. Give new and updated assistant cards a persistent soft review highlight on the card, tab, tray chip, or dock chip. The highlight remains until the card is accepted: another assistant response that modifies the workspace auto-accepts all previous highlights before applying new ones, and a manual edit, revert, or removal accepts that card. Do not highlight manual cards, suggestion-chip promotions, imports, undo/redo, reloads, or project switches. Review state is session-only and is not serialized.
 - **Why:** The ghost sequence was too fast and the later cards effectively launched together, a collapsed Workspace could hide a deal, and the previous 2.2-second highlight disappeared before the user could review the changes.
 - **Consequences:** The first card takes two seconds and each subsequent card adds 100 ms to the sequence. A collapsed Workspace expands before the deal finishes. Review highlights persist across layout interactions until accepted, but not across reloads or project switches. The next assistant workspace modification accepts prior highlights automatically; manual editing, reverting, or removing a card accepts it individually.
+
+## D-103 — Table grid normalization and plain-text tag cards
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+- **Decision:** When a `<table>` or `<tasks>` tag body starts with a single-cell title or heading line and the next line has more cells, treat that first line as a title and drop it instead of promoting it to the header row. Strip inline Markdown from decoded table/task cells, checklist item text, note bodies, and image descriptions as model tags are ingested. Extend the chat renderer and the card text strippers to handle nested emphasis (`**bold with *italic* inside**`) and triple-asterisk emphasis without leaving literal markers, while preserving unpaired asterisks as text. Keep Markdown formatting in ordinary chat paragraphs.
+- **Why:** Chat updates were turning the real column names into row 1 whenever the model opened a table tag with a title line. Models also occasionally wrap table, checklist, and note content in Markdown even though workspace cards are plain text, which showed literal `**`, `#`, and backtick markers in cards.
+- **Consequences:** Real column headers survive chat updates; a malformed table whose header row is a lone cell followed by wider rows is interpreted as having a dropped title line. Tag-authored cards are plain text, so emphasis that exists only inside a tag body is not shown as rich text in the card or the tag-derived chat section; the complete Markdown answer outside the tag still renders fully.
+
+## D-104 — Scroll stability across shell renders and adaptive ratios
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+- **Decision:** Rebuild the four-space shell tree only when the chat dock state actually changes, and preserve the scroll offsets of Chat, Workspace, Conversations, and Projects across any required rebuild. For responses that add or update cards, defer the assistant auto-scroll until after the adaptive chat/workspace ratio transition, pinning immediately and again after 720 ms. Use `block: 'end'` for mobile auto-scroll. Keep explicit layout actions free to re-render without losing pane scroll.
+- **Why:** The shell was rebuilt on every workspace render, detaching and re-appending the chat pane and resetting its scroll to the top. Card responses also narrowed the chat pane, reflowing messages taller while a smooth scroll was in flight, so the view stopped short of the newest message and visibly jumped.
+- **Consequences:** Automatic card-response scrolling is not smooth and lands in two steps: an immediate pin and a final pin after the 620 ms shell transition. Pane scroll positions survive collapse, anchoring, reordering, and other layout changes. A manual scroll during the 720 ms window may be corrected once. The chat scrolls to the top only on explicit user action.
+
+## D-105 — Token-conservative agent output
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+- **Decision:** Require agents to minimize output tokens and agentic meta feedback. Do not narrate routine tool use, restate requests, or repeat tool output. Use a short start line for multi-step work and a compact final summary, with summary bullets per stage rather than prose. Expand only for material findings, blockers, security issues, or explicit user requests for detail, and prefer file:line references and terse lists.
+- **Why:** The user wants lower token use and less verbose agentic feedback.
+- **Consequences:** Routine work stays quiet and ends with compact stage bullets. Detailed explanations remain available when requested or when a finding warrants them.
+
+## D-106 — Product and documentation repository roles
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+- **Decision:** Treat `index.html` as the product and the entire runtime application: markup, styles, and behavior all live there. Treat `AGENTS.md`, `README.md`, `DECISIONS.md`, `CHANGELOG.md`, and `VERSION` as developer-facing documentation and project memory. The memory files explain how to develop, decide, version, and hand off; they are not runtime assets and are never loaded by the app.
+- **Why:** Agents and developers must edit the product in `index.html` and use the memory files only for guidance, decisions, and history, without mistaking them for runtime dependencies.
+- **Consequences:** Product changes belong in `index.html` unless a new decision changes the single-file structure. Documentation-only changes still follow the memory and versioning rules.

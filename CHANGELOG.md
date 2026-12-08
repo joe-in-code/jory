@@ -11,7 +11,61 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.23.0`
+**Current version:** `0.23.3`
+
+---
+
+## 0.23.3 - 2026-12-08 - Product and documentation repository roles
+
+**Type:** Patch
+
+### Changed
+- AGENTS.md now states that `index.html` is the product and the entire runtime application, while `AGENTS.md`, `README.md`, `DECISIONS.md`, `CHANGELOG.md`, and `VERSION` are developer-facing documentation and project memory that the app never loads.
+- README.md repeats the same repository-role boundary in its repository memory section.
+
+### Verified
+- Documentation-only change; no application code changed.
+
+**Decisions:** D-106.
+
+---
+
+## 0.23.2 - 2026-12-08 - Token-conservative agent output
+
+**Type:** Patch
+
+### Changed
+- Added an Output discipline section to AGENTS.md: be token-conservative, keep agentic meta feedback to the required minimum, use compact stage summary bullets, and expand only for material findings, blockers, security issues, or explicit detail requests.
+
+### Verified
+- Documentation-only change; no application code changed.
+
+**Decisions:** D-105.
+
+---
+
+## 0.23.1 - 2026-12-08 - Table headers, formatting marks, and chat scroll stability
+
+**Type:** Patch
+
+### Fixed
+- A `<table>` or `<tasks>` tag whose body starts with a single-cell title/heading line no longer promotes that line to the header row. The real column names stay in the header, and the title line is dropped instead of becoming row 1.
+- Table and task cells, checklist item text, note bodies, and image descriptions created from model tags are normalized to plain text, so Markdown markers no longer appear in workspace content.
+- The chat renderer handles nested emphasis (`**bold with *italic* inside**`) and triple-asterisk emphasis without leaving literal `*` markers. Stripping helpers handle the same forms.
+- The chat no longer resets to the top when the workspace renders: the shell tree is rebuilt only when chat docking actually changes, and the scroll offsets of Chat, Workspace, Conversations, and Projects are preserved across any rebuild.
+- Card responses no longer leave the chat scrolled short of the newest message. Automatic scrolling is deferred until after the adaptive chat/workspace ratio transition and re-pins to the true bottom; mobile scroll uses `block: 'end'`.
+
+### Verified
+- Inline JavaScript passes `node --check`.
+- Headless Chromium reproduced the original table bug (a title line inside the tag produced headers `People`/empty and pushed `Name`/`Role` into row 1), then confirmed the fixed headers and rows.
+- Headless Chromium confirmed nested and triple emphasis render with no literal markers, tag-authored notes show plain text, and chat scroll reaches the final bottom with no reset to the top during a card response.
+- Parser unit checks covered one-column tables, leading `#`/bold title lines, Markdown-formatted table cells, and Markdown-formatted checklist items.
+
+### Known limitations
+- Automatic response scrolling for card responses lands in two steps (immediately and after the 620 ms shell transition) rather than one continuous smooth scroll.
+- Tag bodies are treated as plain text; emphasis that appears only inside a tag body is preserved in the complete Markdown chat answer outside the tag, not in the card.
+
+**Decisions:** D-103, D-104.
 
 ---
 

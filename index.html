@@ -4416,6 +4416,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   let shellRoot = null;
   let shellSplitEls = new Map();
   let shellIsMobile = window.innerWidth <= 860;
+  let lastChatDocked = null;
   let conversationWidth = 280;
   let projectsWidth = 230;
   let conversationStore = [];
@@ -4423,6 +4424,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   let conversationQuery = '';
   let recentInputs = [];
   let heroHideAnimation = null;
+  let chatPinTimer = null;
   let heroRadialMode = null;
   let heroRadialPill = null;
   let heroRadialOpenTimer = null;
@@ -4493,11 +4495,20 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     requestAnimationFrame(() => {
       if (window.matchMedia('(max-width: 860px)').matches) {
         const last = els.messages.lastElementChild;
-        if (last) last.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'nearest' });
+        if (last) last.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'end' });
       } else {
         els.chatScroll.scrollTo({ top: els.chatScroll.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
       }
     });
+  }
+
+  function pinChatToBottom() {
+    requestAnimationFrame(() => scrollChat(false));
+    if (chatPinTimer) clearTimeout(chatPinTimer);
+    chatPinTimer = setTimeout(() => {
+      chatPinTimer = null;
+      scrollChat(false);
+    }, 720);
   }
 
   function scrollWorkspace() {
@@ -4602,7 +4613,8 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     scrollChat();
   }
 
-  function addAssistantMessage(text, panelCount, suggestedPanels) {
+  function addAssistantMessage(text, panelCount, suggestedPanels, options) {
+    const opts = options || {};
     const row = el('div', 'msg msg-assistant');
     row.append(makeAvatar());
     const content = el('div', 'msg-content');
@@ -4620,7 +4632,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     if (suggestedPanels && suggestedPanels.length) appendSuggestedCards(content, suggestedPanels);
     row.append(content);
     els.messages.append(row);
-    scrollChat();
+    if (!opts.deferScroll) scrollChat();
     return row;
   }
 
@@ -6623,14 +6635,15 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   }
 
   function splitRow(line) {
-    if (line.includes('\t')) return line.split('\t').map(part => part.trim());
+    const clean = part => stripInlineMarkdown(part.trim());
+    if (line.includes('\t')) return line.split('\t').map(clean);
     if (line.includes('|')) {
       const parts = line.split('|');
       if (parts.length && !parts[0].trim()) parts.shift();
       if (parts.length && !parts[parts.length - 1].trim()) parts.pop();
-      return parts.map(part => part.trim());
+      return parts.map(clean);
     }
-    return line.split(/\s{2,}/).map(part => part.trim());
+    return line.split(/\s{2,}/).map(clean);
   }
 
   function parseGrid(text) {
@@ -6639,9 +6652,15 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       .filter(line => line.trim().length && !/^[\s|:+-]+$/.test(line));
     if (!lines.length) return { headers: [], rows: [] };
     const rows = lines.map(splitRow);
+    while (rows.length > 1) {
+      const firstFilled = rows[0].filter(cell => cell !== '').length;
+      const nextFilled = rows[1].filter(cell => cell !== '').length;
+      if (firstFilled !== 1 || nextFilled <= 1) break;
+      rows.shift();
+    }
     const width = Math.max(...rows.map(row => row.length), 1);
     rows.forEach(row => { while (row.length < width) row.push(''); });
-    return { headers: rows[0], rows: rows.slice(1) };
+    return { headers: rows[0] || [], rows: rows.slice(1) };
   }
 
   function parseChecklist(text) {
@@ -6671,6 +6690,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         content = content.slice(mark[0].length);
       }
       content = content.replace(/^[-*•]\s+/, '').trim();
+      content = stripInlineMarkdown(content);
       let level = Math.max(0, Math.round(indents[index] / unit));
       level = Math.min(level, stack.length);
       while (stack.length > level) stack.pop();
@@ -6684,7 +6704,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
 
   function panelFromTag(type, title, body) {
     if (type === 'note') {
-      return { type: 'note', title: title || 'Note', text: body.trim() };
+      return { type: 'note', title: title || 'Note', text: stripMarkdownForCard(body) };
     }
     if (type === 'checklist') {
       return { type: 'checklist', title: title || 'Checklist', items: parseChecklist(body) };
@@ -6699,7 +6719,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     }
     if (type === 'image') {
       const lines = body.replace(/\r/g, '').split('\n').map(line => line.trim()).filter(Boolean);
-      return { type: 'image', title: title || 'Image', url: lines[0] || '', description: lines.slice(1).join(' ') };
+      return { type: 'image', title: title || 'Image', url: lines[0] || '', description: stripMarkdownForCard(lines.slice(1).join(' ')) };
     }
     return null;
   }
@@ -7290,9 +7310,12 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
 
   function stripInlineMarkdown(value) {
     return String(value || '')
-      .replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/__([^_]+)__/g, '$1')
+      .replace(/\*\*\*([^\n]+?)\*\*\*/g, '$1')
+      .replace(/\*\*([^\n]+?)\*\*/g, '$1')
+      .replace(/__([^\n]+?)__/g, '$1')
+      .replace(/~~([^\n]+?)~~/g, '$1')
       .replace(/`([^`]+)`/g, '$1')
+      .replace(/\*([^*\n]+?)\*/g, '$1')
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1 ($2)')
       .trim();
   }
@@ -7302,9 +7325,12 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       .replace(/\r\n/g, '\n')
       .replace(/^#{1,6}\s*/gm, '')
       .replace(/^\s*[-*+]\s+/gm, '• ')
-      .replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/__([^_]+)__/g, '$1')
+      .replace(/\*\*\*([^\n]+?)\*\*\*/g, '$1')
+      .replace(/\*\*([^\n]+?)\*\*/g, '$1')
+      .replace(/__([^\n]+?)__/g, '$1')
+      .replace(/~~([^\n]+?)~~/g, '$1')
       .replace(/`([^`]+)`/g, '$1')
+      .replace(/\*([^*\n]+?)\*/g, '$1')
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1 ($2)')
       .replace(/\n{3,}/g, '\n\n')
       .trim();
@@ -7564,7 +7590,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
 
   function appendInlineMarkdown(parent, text) {
     const source = String(text || '');
-    const pattern = /(!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|`[^`]+`|\*[^*\n]+\*|_[^_\n]+_)/g;
+    const pattern = /(!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\)|\*\*\*[^\n]+?\*\*\*|\*\*[^\n]+?\*\*|__[^\n]+?__|~~[^\n]+?~~|`[^`]+`|\*[^*\n]+\*|_[^_\n]+_)/g;
     let last = 0;
     let match;
     while ((match = pattern.exec(source))) {
@@ -7596,6 +7622,12 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         } else {
           appendTextNode(parent, token);
         }
+      } else if (token.startsWith('***')) {
+        const strong = document.createElement('strong');
+        const emphasis = document.createElement('em');
+        appendInlineMarkdown(emphasis, token.slice(3, -3));
+        strong.append(emphasis);
+        parent.append(strong);
       } else if (token.startsWith('**') || token.startsWith('__')) {
         const strong = document.createElement('strong');
         appendInlineMarkdown(strong, token.slice(2, -2));
@@ -8738,6 +8770,13 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     if (!els.shellTree) return;
     const mobile = window.innerWidth <= 860;
     const docked = chatIsDocked();
+    const scrollMemory = [els.chatScroll, els.workspaceScroll, els.conversationList, els.projectTabs]
+      .filter(Boolean)
+      .map(node => ({ node, top: node.scrollTop, left: node.scrollLeft }));
+    const restoreScroll = () => scrollMemory.forEach(({ node, top, left }) => {
+      if (node.scrollTop !== top) node.scrollTop = top;
+      if (node.scrollLeft !== left) node.scrollLeft = left;
+    });
     shellOrder = shellLeafOrder(shellRoot);
     shellSplitEls.clear();
     SHELL_PANE_IDS.forEach(id => {
@@ -8759,6 +8798,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         workspace.classList.remove('is-collapsed', 'is-collapsed-row');
         els.shellTree.append(workspace);
       }
+      restoreScroll();
       return;
     }
     if (mobile) {
@@ -8766,9 +8806,10 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         const pane = paneElement(id);
         if (pane) els.shellTree.append(pane);
       });
+      restoreScroll();
       return;
     }
-    if (!shellRoot) return;
+    if (!shellRoot) { restoreScroll(); return; }
     let dividerIndex = 0;
     const build = (node, parentOrientation) => {
       if (node.type === 'leaf') {
@@ -8814,6 +8855,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       divider.remove();
     });
     applyShellSizes();
+    restoreScroll();
   }
 
   function applyShellLayout(persist) {
@@ -9905,6 +9947,8 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     els.app.classList.toggle('is-chat-docked', docked);
     els.chatPane.classList.toggle('is-docked', docked);
     updateChatDockButton(docked);
+    if (lastChatDocked === docked && els.shellTree && els.shellTree.firstElementChild) return;
+    lastChatDocked = docked;
     applyShellLayout(false);
   }
 
@@ -11923,10 +11967,12 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
 
       state.history.push({ role: 'assistant', content: rawResponse });
       upsertCurrentConversation();
-      const assistantRow = addAssistantMessage(chatText, panels.length, suggestions);
+      const deferScroll = panels.length > 0;
+      const assistantRow = addAssistantMessage(chatText, panels.length, suggestions, { deferScroll });
       const changeResult = panels.length ? applyAssistantPanels(panels, focusedRecords) : { created: [], updated: [] };
       const created = changeResult.created;
       const updated = changeResult.updated;
+      if (deferScroll) pinChatToBottom();
       if (created.length || updated.length) {
         const jump = assistantRow.querySelector('.msg-jump');
         if (jump && updated.length) {

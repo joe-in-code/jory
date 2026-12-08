@@ -6,7 +6,7 @@ Jory is a single-file, dark-mode AI companion. It begins as a conversation and t
 
 The Jory mark keeps the four-point spark of a thought and cuts it along the vertical and horizontal axes of the project layout, with one facet lit. It reads at once as a spark (conversation), a faceted crystal (clarity), and a four-pane workspace (structure).
 
-**Current version:** `0.23.0`
+**Current version:** `0.23.3`
 
 ## Run
 
@@ -104,6 +104,8 @@ Read these before changing the project:
 
 Every iteration must update the decision log, changelog, and version.
 
+`index.html` is the product. These memory files are developer-facing documentation and are not runtime assets loaded by the app.
+
 ## Branch map
 
 - `main` — integrated line and tracked upstream: the layout checkpoint, multimodal chat, tabbed project library, recursive spaces shell, menu stack, personalities, and import/persistence hardening.
@@ -175,5 +177,6 @@ Every iteration must update the decision log, changelog, and version.
 - Headless Chromium covered the 0.21.0 Hello launcher: the one-third identity block, six mode pills, one-line suggestion row on desktop, Discover filtering, the New chat reset, and the two-second ghost flight with a 250-microsecond multi-card stagger.
 - Headless Chromium covered the radial launcher: seven mode pills, hover/tap opening, the translucent soft wedge wheel centered on the selected pill, transparent hub, ellipsis seeds with caret placement, complete prompt sending, Create card types, Work project actions, outside-click close, keyboard focus, the fixed composer placeholder, mobile fit, and a clean console.
 - Headless Chromium covered the 0.23.0 deal flow: a two-second first ghost with 100 ms follow-ups, automatic Workspace expansion, persistent review highlights, auto-accept on the next assistant workspace change, manual-edit acceptance, and a clean console.
+- Headless Chromium covered the 0.23.1 fixes: a table tag with a leading title line keeps its real column headers and no header row, nested and triple emphasis render without literal markers, tag-authored note/table/checklist content is plain text, and chat scroll stays pinned through a card response's adaptive ratio change with no scroll-to-top reset.
 - Headless Chromium verified the 0.19.1 empty-pane save/load path, per-type sanitization of a malformed imported card, failed and successful disk imports, the all-panes-collapsed guard, and a clean console.
 - Use a real browser and a valid OpenRouter key for final live API and vision smoke testing.

@@ -10,6 +10,11 @@ Jory is a single-file, dark-mode AI companion prototype. It begins as a conversa
 - **Current version:** see `VERSION`.
 - **Runtime data:** chat, chat docking, and attachment previews remain ephemeral in memory. Each project’s cards and layout autosave independently to local IndexedDB, along with the active project ID; nothing is sent to a Jory server. The optional encrypted API-key vault, non-secret model preference, companion name, personality, chat/project split ratio, shell layout, and full-width project preference may also persist. Attachments are sent only to OpenRouter with the current request.
 
+## Repository roles
+
+- `index.html` is the product. It contains the entire runtime application: markup, styles, and behavior.
+- `AGENTS.md`, `README.md`, `DECISIONS.md`, `CHANGELOG.md`, and `VERSION` are developer-facing documentation and project memory. They explain how to develop, decide, version, and hand off the product; they are not runtime assets and are never loaded by the app.
+
 ## Repository state — handoff
 
 - `README.md` is the project entry summary for humans and fresh agent sessions.
@@ -23,6 +28,13 @@ Jory is a single-file, dark-mode AI companion prototype. It begins as a conversa
 ## Project model
 
 The former clean-start question is resolved. Jory keeps a local project library: projects are keyed by random ID, the active project ID is persisted, and startup restores the last active project. Projects are tabs. “New project” creates an empty project without overwriting the current one; importing a project also creates a new tab. Each project autosaves independently. The legacy single-workspace autosave migrates once into “My project.” Chat history remains session-global and is not project-scoped.
+
+## Output discipline
+
+- Be token-conservative. Do not narrate routine tool use, restate the request, or recap unchanged context.
+- Keep agentic meta feedback to the required minimum: a short line when starting a multi-step task and a compact final summary when it is done.
+- For staged work, report summary bullets per stage rather than prose. Expand only for material findings, blockers, security issues, or explicit user requests for detail.
+- Prefer file:line references and terse bullet lists. Do not repeat tool output.
 
 ## Persistent project memory — mandatory
 
