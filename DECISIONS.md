@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.27.0`
+- **Current version:** `0.28.0`
 - **Last updated:** 2026-12-09
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -139,6 +139,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-116 | Saturation-driven palette variation | Accepted |
 | D-117 | Harvest None level and shade-matched card titles | Accepted |
 | D-118 | Far-left menu rail, Settings hub, and Assistant name | Accepted |
+| D-119 | Theme-aware radial, outer-ring dismissal, and project drag-delete | Accepted |
 
 ---
 
@@ -1124,3 +1125,11 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Move the menu stack into a fixed far-left rail containing the hamburger, OpenRouter status/connect, Settings, Layout, Projects, and New chat. The hamburger opens the menu stack beside the rail; the other rail shortcuts jump directly to their destination. Split non-OpenRouter preferences into a Settings hub with Assistant, Appearance, Chat, Layout, and Projects sub-items. The Connect sheet becomes OpenRouter-only. Move the assistant name and personality selector into Settings → Assistant, move theme/mode/intensity into Settings → Appearance, and surface chat mode and Harvest, layout presets/full-width/add column/row/tools/add card, and all project actions in the corresponding Settings sections. Rename the user-facing “Companion name” to “Assistant name” and display the chat header as “<Name> - Chat Assistant”. The storage key `companion.name.v1` and internal companion naming remain compatibility contracts.
 - **Why:** Users wanted one place for all non-OpenRouter settings with clear sub-items, a persistent far-left menu, and a chat header that names the assistant rather than only the product.
 - **Consequences:** The rail reduces the shell’s usable width by 56px (48px on narrow screens). Settings previews appearance until Save; Cancel restores the saved theme/mode/intensity. Personality, chat mode, Harvest, layout, and project actions still apply immediately, consistent with their existing controls. The Connect sheet retains only key, model, storage, unlock, and forget behavior.
+
+## D-119 — Theme-aware radial, outer-ring dismissal, and project drag-delete
+
+- **Date:** 2026-12-09
+- **Status:** Accepted
+- **Decision:** Derive the Hello radial wheel’s wedge fill from the active theme’s panel tokens, its active wedge from the theme accent, and its backdrop from a mode-aware scrim token, so the wheel follows dark and light appearance settings. Increase radial label text to 12.5px (11.5px compact). Close the wheel when the pointer travels beyond the outer ring, in addition to outside click and Escape. Change the start-screen question to “Are we exploring, creating, or focusing today?” Make project tabs pointer-draggable to the workspace delete bin; the bin labels itself “Delete project”, and the drop uses the existing project-delete confirmation. Project drags suppress the click-to-switch that would otherwise follow the pointer.
+- **Why:** The radial previously used hard-coded dark colors, small labels, and stayed open while the pointer moved across the dimmed backdrop. Project tabs could not be removed by drag even though cards could.
+- **Consequences:** The radial is legible and mode-correct in light and dark themes, and moving away from it feels direct. Project deletion remains confirmed and the last project remains protected. Project tabs still cannot be reordered; only the delete-bin drop is supported.

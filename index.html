@@ -329,7 +329,7 @@
   .hero-radial-hint {
     margin: 0;
     color: var(--text-3);
-    font-size: 10.5px;
+    font-size: 11.5px;
     letter-spacing: .04em;
     text-transform: uppercase;
   }
@@ -344,8 +344,9 @@
     position: fixed;
     inset: 0;
     pointer-events: auto;
-    background: rgba(7,7,9,.5);
+    background: var(--radial-scrim, rgba(7,7,9,.5));
     backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     -webkit-mask-image: radial-gradient(circle at var(--hub-x, 50%) var(--hub-y, 50%), transparent 0 var(--hub-r, 62px), #000 calc(var(--hub-r, 62px) + 1px));
     mask-image: radial-gradient(circle at var(--hub-x, 50%) var(--hub-y, 50%), transparent 0 var(--hub-r, 62px), #000 calc(var(--hub-r, 62px) + 1px));
     animation: radialFadeIn .18s var(--ease) both;
@@ -360,7 +361,7 @@
     pointer-events: auto;
     cursor: pointer;
     fill: url(#radialWedgeFill);
-    stroke: rgba(var(--ink-rgb),.055);
+    stroke: rgba(var(--ink-rgb),.08);
     stroke-width: 1;
     transition: fill .18s var(--ease), stroke .18s var(--ease);
     outline: none;
@@ -368,7 +369,7 @@
   .hero-radial-wedge:hover,
   .hero-radial-wedge.is-active {
     fill: url(#radialWedgeActive);
-    stroke: rgba(255,211,151,.3);
+    stroke: rgba(var(--accent-rgb),.42);
   }
   .hero-radial-hub { fill: none; stroke: rgba(var(--accent-rgb),.2); stroke-width: 1; pointer-events: none; }
   .hero-radial-labels { position: fixed; inset: 0; pointer-events: none; }
@@ -381,17 +382,16 @@
     gap: 4px;
     text-align: center;
     color: var(--text-2);
-    font-size: 10.5px;
+    font-size: 12.5px;
     line-height: 1.3;
     pointer-events: none;
     text-wrap: balance;
-    text-shadow: 0 1px 8px rgba(0,0,0,.55);
     transition: color .18s var(--ease);
   }
   .hero-radial-label.is-active { color: var(--text); }
   .hero-radial-icon { display: inline-flex; color: var(--accent); }
-  .hero-radial-icon svg { width: 13px; height: 13px; display: block; }
-  .hero-radial.is-mobile .hero-radial-label { font-size: 10px; }
+  .hero-radial-icon svg { width: 14px; height: 14px; display: block; }
+  .hero-radial.is-mobile .hero-radial-label { font-size: 11.5px; }
   @keyframes radialFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   .messages {
@@ -3352,6 +3352,8 @@
     border-color: rgba(240,168,160,.55);
     background: rgba(122,40,40,.22);
   }
+  .drag-drop-targets.is-project-drag .drag-tray-target { display: none; }
+  .project-tab.is-dragging { opacity: .35; }
   .drag-edge-menu {
     position: fixed;
     top: 10px;
@@ -4171,7 +4173,7 @@
             </div>
             <h1>Hello,</h1>
           </div>
-          <p class="hero-copy">Are we exploring, Creating, or Focusing today?</p>
+          <p class="hero-copy">Are we exploring, creating, or focusing today?</p>
         </div>
         <div class="hero-middle">
           <div class="hero-modes" id="heroModes" role="group" aria-label="Start with a mode">
@@ -5351,9 +5353,14 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   let heroRadialPill = null;
   let heroRadialOpenTimer = null;
   let heroRadialCloseTimer = null;
+  let heroRadialCenterX = 0;
+  let heroRadialCenterY = 0;
+  let heroRadialOuter = 0;
   let paneMenuContext = null;
   let paneMenuHoverTimer = null;
   let paneDragState = null;
+  let projectDragState = null;
+  let suppressProjectClick = false;
   let suppressPaneHandleClick = false;
   let suppressShellAnimation = false;
   let shellTransitionTimer = null;
@@ -8170,6 +8177,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     root.style.setProperty('--ink-rgb', palette.inkRgb);
     root.style.setProperty('--line', state.appearanceMode === 'light' ? 'rgba(38,33,28,.14)' : 'rgba(255,255,255,.065)');
     root.style.setProperty('--line-strong', state.appearanceMode === 'light' ? 'rgba(38,33,28,.22)' : 'rgba(255,255,255,.12)');
+    root.style.setProperty('--radial-scrim', state.appearanceMode === 'light' ? 'rgba(250,247,242,.66)' : 'rgba(7,7,9,.5)');
     root.style.setProperty('--on-accent', palette.onAccent);
     root.style.setProperty('--panel-from', palette.panelFrom);
     root.style.setProperty('--panel-to', palette.panelTo);
@@ -11537,6 +11545,9 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       centerX = Math.min(Math.max(centerX, outer + margin), viewportWidth - outer - margin);
       centerY = Math.min(Math.max(centerY, outer + margin), viewportHeight - outer - margin);
     }
+    heroRadialCenterX = centerX;
+    heroRadialCenterY = centerY;
+    heroRadialOuter = outer;
     els.heroRadial.hidden = false;
     els.heroRadial.classList.toggle('is-mobile', mobile);
     els.heroRadial.setAttribute('aria-label', data.label + ' starters');
@@ -11561,7 +11572,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     fillGradient.setAttribute('x2', '0');
     fillGradient.setAttribute('y2', String(outer));
     fillGradient.setAttribute('gradientUnits', 'userSpaceOnUse');
-    [['0', 'rgba(42,39,46,.5)'], ['1', 'rgba(12,11,15,.62)']].forEach(([offset, color]) => {
+    [['0', 'var(--panel-from)'], ['1', 'var(--panel-to)']].forEach(([offset, color]) => {
       const stop = document.createElementNS(ns, 'stop');
       stop.setAttribute('offset', offset);
       stop.setAttribute('stop-color', color);
@@ -11574,7 +11585,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     activeGradient.setAttribute('x2', '0');
     activeGradient.setAttribute('y2', String(outer));
     activeGradient.setAttribute('gradientUnits', 'userSpaceOnUse');
-    [['0', 'rgba(199,150,78,.32)'], ['1', 'rgba(112,75,28,.26)']].forEach(([offset, color]) => {
+    [['0', 'rgba(var(--accent-rgb),.34)'], ['1', 'rgba(var(--accent-rgb),.2)']].forEach(([offset, color]) => {
       const stop = document.createElementNS(ns, 'stop');
       stop.setAttribute('offset', offset);
       stop.setAttribute('stop-color', color);
@@ -13319,6 +13330,95 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     else if (action === 'delete') requestDeleteProject(state.projectId);
   }
 
+  function beginProjectDrag(event, project, tab) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.target.closest('.project-tab-close, .project-tab-input')) return;
+    if (projectDragState || dragState) return;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let active = false;
+    let ghost = null;
+    let overTrash = false;
+    let overEdgeDelete = false;
+    projectDragState = { projectId: project.id, tab };
+
+    const targetHit = (x, y) => {
+      const trash = els.dragTrashTarget;
+      const edgeDelete = els.dragEdgeDeleteTarget;
+      return {
+        trash: !!(trash && pointInRect(x, y, trash.getBoundingClientRect())),
+        edgeDelete: !!(edgeDelete && pointInRect(x, y, edgeDelete.getBoundingClientRect()))
+      };
+    };
+
+    const move = moveEvent => {
+      if (!projectDragState) return;
+      if (!active) {
+        if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 7) return;
+        active = true;
+        projectDragState.active = true;
+        tab.classList.add('is-dragging');
+        document.body.classList.add('is-dragging-tab');
+        if (els.dragDropTargets) {
+          els.dragDropTargets.hidden = false;
+          els.dragDropTargets.classList.add('is-project-drag');
+        }
+        if (els.dragEdgeMenu) els.dragEdgeMenu.hidden = true;
+        const trashLabel = els.dragTrashTarget && els.dragTrashTarget.querySelector('span');
+        if (trashLabel) trashLabel.textContent = 'Delete project';
+        ghost = el('div', 'tab-ghost');
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.append(el('span', 'tab-icon'), el('span', '', project.name));
+        document.body.append(ghost);
+      }
+      moveEvent.preventDefault();
+      ghost.style.transform = 'translate(' + moveEvent.clientX + 'px, ' + moveEvent.clientY + 'px) translate(-50%, -50%) rotate(-1.2deg)';
+      const hit = targetHit(moveEvent.clientX, moveEvent.clientY);
+      overTrash = hit.trash;
+      overEdgeDelete = hit.edgeDelete;
+      if (els.dragTrashTarget) els.dragTrashTarget.classList.toggle('is-active', overTrash);
+      if (els.dragEdgeDeleteTarget) els.dragEdgeDeleteTarget.classList.toggle('is-active', overEdgeDelete);
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', cancel);
+      if (ghost) ghost.remove();
+      tab.classList.remove('is-dragging');
+      document.body.classList.remove('is-dragging-tab');
+      if (els.dragDropTargets) {
+        els.dragDropTargets.hidden = true;
+        els.dragDropTargets.classList.remove('is-project-drag');
+      }
+      if (els.dragTrashTarget) {
+        els.dragTrashTarget.classList.remove('is-active');
+        const trashLabel = els.dragTrashTarget.querySelector('span');
+        if (trashLabel) trashLabel.textContent = 'Delete';
+      }
+      if (els.dragEdgeDeleteTarget) els.dragEdgeDeleteTarget.classList.remove('is-active');
+      projectDragState = null;
+    };
+
+    const finish = upEvent => {
+      const wasActive = active;
+      const shouldDelete = overTrash || overEdgeDelete;
+      cleanup();
+      if (wasActive) {
+        upEvent.preventDefault();
+        suppressProjectClick = true;
+        setTimeout(() => { suppressProjectClick = false; }, 0);
+        if (shouldDelete) requestDeleteProject(project.id);
+      }
+    };
+
+    const cancel = () => cleanup();
+
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', cancel);
+  }
+
   function renderProjectTab(project, active, single) {
     const tab = el('div', 'project-tab' + (active ? ' is-active' : '') + (single ? ' is-single' : ''));
     tab.dataset.projectId = project.id;
@@ -13355,7 +13455,13 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-selected', active ? 'true' : 'false');
     button.tabIndex = active ? 0 : -1;
-    button.addEventListener('click', () => switchProject(project.id));
+    button.addEventListener('click', () => {
+      if (suppressProjectClick) {
+        suppressProjectClick = false;
+        return;
+      }
+      switchProject(project.id);
+    });
     button.addEventListener('dblclick', event => {
       event.preventDefault();
       if (project.id === state.projectId) beginProjectRename(project.id);
@@ -13382,6 +13488,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       requestDeleteProject(project.id);
     });
     tab.append(button, close);
+    tab.addEventListener('pointerdown', event => beginProjectDrag(event, project, tab));
     return tab;
   }
 
@@ -14459,6 +14566,12 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       if (heroRadialMode) scheduleHeroRadialClose(heroRadialMode);
     });
   }
+  document.addEventListener('pointermove', event => {
+    if (!heroRadialMode || !els.heroRadial || els.heroRadial.hidden) return;
+    const distance = Math.hypot(event.clientX - heroRadialCenterX, event.clientY - heroRadialCenterY);
+    if (distance > heroRadialOuter + 14) scheduleHeroRadialClose(heroRadialMode);
+    else cancelHeroRadialClose();
+  });
   if (els.heroRadialBackdrop) els.heroRadialBackdrop.addEventListener('click', () => closeHeroRadial(false));
   document.addEventListener('pointerdown', event => {
     if (!els.heroRadial || els.heroRadial.hidden) return;

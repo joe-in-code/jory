@@ -11,7 +11,32 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.27.0`
+**Current version:** `0.28.0`
+
+---
+
+## 0.28.0 - 2026-12-09 - Theme-aware radial and project drag-delete
+
+**Type:** Minor
+
+### Added
+- Project tabs can be dragged onto the workspace delete bin. The bin labels itself “Delete project”, asks for confirmation, and preserves the last-project guard.
+- The Hello radial wheel now follows the active theme and dark/light mode: wedge fills use theme panel tokens, the active wedge uses the theme accent, and the backdrop uses a mode-aware scrim.
+
+### Changed
+- The radial closes when the pointer travels beyond the outer ring, in addition to outside click and Escape.
+- Radial labels increased to 12.5px (11.5px compact) for readability.
+- The start-screen question is now “Are we exploring, creating, or focusing today?”
+
+### Verified
+- `node --check` passes on the extracted inline script.
+- Headless Edge verified dark and light radial colors, 12.5px labels, outer-ring dismissal, the lower-case question, and dragging a project tab to the delete bin with confirmation, a 2→1 project count, and the active project preserved.
+
+### Known limitations
+- Project drag supports the delete bin only; project tabs still cannot be reordered.
+- Project deletion still asks for confirmation rather than deleting immediately on drop.
+
+**Decisions:** D-119.
 
 ---
 
