@@ -11,7 +11,34 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.26.0`
+**Current version:** `0.27.0`
+
+---
+
+## 0.27.0 - 2026-12-09 - Far-left menu rail and Settings hub
+
+**Type:** Minor
+
+### Added
+- A fixed far-left rail now holds the menu stack: hamburger, OpenRouter status/connect, Settings, Layout, Projects, and New chat. The hamburger opens the menu stack beside the rail, and the rail shortcuts open their destination directly.
+- A Settings hub for every non-OpenRouter preference with Assistant, Appearance, Chat, Layout, and Projects sub-items. Layout exposes full-width, presets, add column/row, layout tools, and add a card; Projects exposes new, save, rename, clear, disk open/save, export, import, and delete.
+- Assistant name in Settings → Assistant, displayed at the top of the chat as “<Name> - Chat Assistant”.
+
+### Changed
+- The Connect sheet is now OpenRouter-only: API key, model, session/encrypted storage, unlock, and forget. Appearance and the assistant name moved to Settings.
+- Personality moved from the menu stack into Settings → Assistant; theme, mode, and intensity moved into Settings → Appearance; chat mode and Harvest are mirrored in Settings → Chat.
+- All user-facing “Companion name” copy is now “Assistant name”. The `companion.name.v1` storage key is unchanged for compatibility.
+- The far-left rail reduces shell width by 56px on desktop and 48px on narrow screens.
+
+### Verified
+- `node --check` passes on the extracted inline script.
+- Headless Edge covered the rail, menu stack, OpenRouter-only Connect sheet, all five Settings sections, assistant-name persistence and header text, appearance preview/cancel, layout presets and add-column from Settings, and new-project creation from Settings, with a clean console.
+
+### Known limitations
+- Personality, chat mode, Harvest, layout, and project actions apply immediately; only appearance previews until Save. Cancel restores appearance but not those immediate settings.
+- Browser coverage used Edge rather than Chrome; the app’s CSP and IndexedDB paths were exercised on localhost.
+
+**Decisions:** D-118.
 
 ---
 

@@ -43,6 +43,7 @@
     --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Charter, Georgia, serif;
     --ease: cubic-bezier(.22,.68,0,1);
     --fast: cubic-bezier(.4,0,.2,1);
+    --rail-w: 56px;
   }
 
   * { box-sizing: border-box; }
@@ -106,7 +107,65 @@
     display: grid;
     grid-template-columns: minmax(0, 68%) minmax(0, 32%);
     height: 100dvh;
+    padding-left: var(--rail-w, 56px);
   }
+
+  .app-rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 70;
+    width: var(--rail-w, 56px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 0 16px;
+    background:
+      linear-gradient(180deg, rgba(var(--ink-rgb),.045), transparent 26%),
+      var(--bg-soft);
+    border-right: 1px solid var(--line);
+  }
+  .rail-brand {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    opacity: .92;
+    margin-bottom: 4px;
+  }
+  .rail-brand svg { width: 22px; height: 22px; }
+  .rail-stack { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; padding: 0 8px; }
+  .rail-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--text-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color .16s, background .16s, border-color .16s;
+  }
+  .rail-btn svg { width: 17px; height: 17px; }
+  .rail-btn:hover, .rail-btn:focus-visible {
+    color: var(--text);
+    background: rgba(var(--ink-rgb),.06);
+    border-color: var(--line);
+  }
+  .rail-btn.is-active {
+    color: var(--accent);
+    background: rgba(var(--accent-rgb),.1);
+    border-color: rgba(var(--accent-rgb),.2);
+  }
+  .rail-btn .conn-dot { position: absolute; top: 6px; right: 6px; }
+  .rail-btn.is-connected .conn-dot { background: #96c6a4; box-shadow: 0 0 9px rgba(150,198,164,.55); }
+  .rail-btn.is-locked .conn-dot { background: var(--accent); box-shadow: 0 0 9px rgba(var(--accent-rgb),.4); }
+  .rail-spacer { flex: 1; }
+  .rail-sep { width: 22px; height: 1px; background: var(--line); margin: 3px 0; }
 
   .chat-pane { position: relative; display: flex; flex-direction: row; min-width: 0; min-height: 0; container-type: inline-size; }
   .chat-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -165,7 +224,7 @@
     background: rgba(var(--ink-rgb),.05);
     border-color: rgba(var(--ink-rgb),.12);
   }
-  .brand-name { font-size: 15px; font-weight: 630; letter-spacing: -.012em; }
+  .brand-name { font-size: 14px; font-weight: 620; letter-spacing: -.012em; max-width: min(46vw, 340px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .brand-meta {
     font-size: 10px;
     letter-spacing: .16em;
@@ -2022,6 +2081,74 @@
     letter-spacing: .01em;
   }
   .modal-pending[hidden] { display: none !important; }
+  .preferences-modal { width: min(720px, 100%); }
+  .pref-body {
+    display: grid;
+    grid-template-columns: 158px minmax(0, 1fr);
+    gap: 18px;
+    padding: 0 22px 20px;
+    min-height: 300px;
+  }
+  .pref-nav { display: flex; flex-direction: column; gap: 2px; }
+  .pref-nav button {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: color .16s, background .16s, border-color .16s;
+  }
+  .pref-nav button:hover { color: var(--text-2); background: rgba(var(--ink-rgb),.04); }
+  .pref-nav button.is-active {
+    color: var(--text);
+    background: rgba(var(--accent-rgb),.1);
+    border-color: rgba(var(--accent-rgb),.18);
+  }
+  .pref-panels { min-width: 0; }
+  .pref-panel { display: flex; flex-direction: column; gap: 15px; }
+  .pref-panel[hidden] { display: none !important; }
+  .pref-panel-title { margin: 0; font-family: var(--font-serif); font-size: 18px; font-weight: 400; color: var(--text); }
+  .pref-panel-copy { margin: -8px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--text-3); }
+  .pref-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pref-action {
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(var(--ink-rgb),.02);
+    color: var(--text-2);
+    font-size: 11.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: color .16s, background .16s, border-color .16s;
+  }
+  .pref-action:hover { color: var(--text); background: rgba(var(--ink-rgb),.05); border-color: rgba(var(--ink-rgb),.12); }
+  .pref-action.danger { color: #d8a09a; }
+  .pref-action.danger:hover { color: #edb3ad; background: rgba(216,160,154,.08); border-color: rgba(216,160,154,.18); }
+  .pref-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pref-preset-grid .preset-btn { min-height: 58px; }
+  .pref-mode-row { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: rgba(var(--ink-rgb),.02); align-self: flex-start; }
+  .pref-mode-row button {
+    padding: 6px 13px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .pref-mode-row button.is-active { color: var(--text); background: rgba(var(--ink-rgb),.07); }
+  .pref-inline { display: flex; gap: 8px; align-items: center; }
+  .pref-inline .text-input { flex: 1; }
+  @media (max-width: 620px) {
+    .pref-body { grid-template-columns: 1fr; }
+    .pref-nav { flex-direction: row; flex-wrap: wrap; }
+    .pref-nav button { width: auto; }
+    .pref-actions { grid-template-columns: 1fr; }
+  }
   .vault-unlock {
     display: flex;
     flex-direction: column;
@@ -3790,7 +3917,10 @@
   @keyframes toastOut { to { opacity: 0; transform: translateY(6px) scale(.985); } }
 
   @media (max-width: 860px) {
+    :root { --rail-w: 48px; }
     .app { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
+    .app-rail { padding: 10px 0 12px; gap: 6px; }
+    .rail-btn { width: 34px; height: 34px; }
     .app.is-chat-docked { display: flex; }
     .shell-divider { display: none; }
     .chat-pane.is-docked { min-height: 0; height: 100%; }
@@ -3971,16 +4101,40 @@
   </defs>
 </svg>
 <div class="app">
+  <nav class="app-rail" id="appRail" aria-label="Menu">
+    <span class="rail-brand" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><use href="#kristy-mark"/></svg>
+    </span>
+    <div class="rail-stack" role="group" aria-label="Menu stack">
+      <button class="rail-btn" id="appMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Open menu" title="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+      </button>
+      <button class="rail-btn" id="railOpenRouterBtn" type="button" aria-label="OpenRouter connection" title="OpenRouter">
+        <span class="conn-dot" id="railConnDot" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V8"/><path d="M7 8h10v5a5 5 0 0 1-5 5 5 5 0 0 1-5-5V8Z"/><path d="M12 18v3"/></svg>
+      </button>
+      <button class="rail-btn" id="railSettingsBtn" type="button" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.7h.09A1.7 1.7 0 0 0 10 3.14V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.3 8.9v.09A1.7 1.7 0 0 0 20.86 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+      </button>
+      <button class="rail-btn" id="railLayoutBtn" type="button" aria-label="Layout settings" title="Layout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 12h17M12 4.5v15"/></svg>
+      </button>
+      <button class="rail-btn" id="railProjectsBtn" type="button" aria-label="Project settings" title="Projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5A2.5 2.5 0 0 1 6 4h3l2 2.5h7A2.5 2.5 0 0 1 20.5 9v8.5A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11Z"/></svg>
+      </button>
+    </div>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" id="railNewChatBtn" type="button" aria-label="Start a new chat" title="New chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </nav>
   <div class="shell-tree" id="shellTree">
   <section class="chat-pane" id="chatPane" aria-label="Chat with Jory">
     <button class="pane-rail" id="chatRail" type="button" aria-label="Expand chat" title="Expand chat"><span>Chat</span></button>
     <div class="chat-main">
     <header class="top chat-top">
       <div class="brand">
-        <button class="brand-menu-btn" id="appMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Open Jory menu" title="Menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
-        </button>
-        <span class="brand-name">Jory</span>
+        <span class="brand-name" id="brandName">Jory - Chat Assistant</span>
       </div>
       <div class="chat-head-actions">
         <button class="chat-dock-btn" id="sideChatBtn" type="button" aria-label="Open a side chat" title="Open a side chat">
@@ -4370,18 +4524,16 @@
   <button class="menu-item" type="button" data-action="maximize" role="menuitem">Maximize pane</button>
 </div>
 
-<div class="context-menu app-menu" id="appMenu" role="menu" aria-label="Jory menu" hidden>
+<div class="context-menu app-menu" id="appMenu" role="menu" aria-label="Menu stack" hidden>
   <div class="app-menu-status" id="appMenuStatus"><span class="conn-dot" aria-hidden="true"></span><span id="appMenuStatusText">Offline</span></div>
   <button class="menu-item" id="appConnectItem" type="button" data-app-action="connect" role="menuitem">Connect OpenRouter…</button>
   <div class="menu-sep" role="separator"></div>
-  <label class="app-menu-label" for="appPersonalitySelect">Personality</label>
-  <select class="app-menu-select" id="appPersonalitySelect" aria-label="Assistant personality">
-    <option value="balanced">Balanced</option>
-    <option value="coach">Coach</option>
-    <option value="strategist">Strategist</option>
-    <option value="muse">Muse</option>
-    <option value="minimalist">Minimalist</option>
-  </select>
+  <span class="app-menu-label">Settings</span>
+  <button class="menu-item" type="button" data-settings-section="assistant" role="menuitem">Assistant</button>
+  <button class="menu-item" type="button" data-settings-section="appearance" role="menuitem">Appearance</button>
+  <button class="menu-item" type="button" data-settings-section="chat" role="menuitem">Chat</button>
+  <button class="menu-item" type="button" data-settings-section="layout" role="menuitem">Layout</button>
+  <button class="menu-item" type="button" data-settings-section="projects" role="menuitem">Projects</button>
 </div>
 
 <div class="context-menu pane-menu" id="paneMenu" role="menu" aria-label="Space actions" hidden>
@@ -4495,35 +4647,6 @@
       </div>
 
       <div class="field-block">
-        <label class="input-label" for="companionNameInput">Companion name</label>
-        <div class="inline-action">
-          <input class="text-input" id="companionNameInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Jory" aria-label="Companion name">
-          <button class="btn-ghost" id="saveCompanionName" type="button">Save name</button>
-        </div>
-        <p class="input-hint">Used in the header, start screen, chat, and settings. Stored only in this browser.</p>
-      </div>
-
-      <div class="field-block">
-        <label class="input-label" for="themeSelect">App theme</label>
-        <select class="text-input" id="themeSelect" aria-label="App theme"></select>
-        <p class="input-hint">Soft-tone palettes. Saved only in this browser.</p>
-      </div>
-
-      <div class="field-block">
-        <label class="input-label" for="appearanceMode">Appearance</label>
-        <select class="text-input" id="appearanceMode" aria-label="Appearance mode">
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-        </select>
-      </div>
-
-      <div class="field-block">
-        <label class="input-label" for="intensitySlider">Color intensity <span id="intensityValue">60%</span></label>
-        <input class="intensity-slider" id="intensitySlider" type="range" min="0" max="100" step="5" value="60" aria-label="Color intensity">
-        <p class="input-hint">Controls color saturation, theme tint, glows, and card-tone strength. Preview updates live; Save changes to keep it.</p>
-      </div>
-
-      <div class="field-block">
         <label class="input-label" for="apiKeyInput">OpenRouter API key</label>
         <div class="input-wrap">
           <input class="text-input" id="apiKeyInput" type="password" placeholder="sk-or-v1-…" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -4583,6 +4706,144 @@
   </div>
 </div>
 
+<div class="modal-layer" id="preferencesLayer" hidden>
+  <div class="modal preferences-modal" role="dialog" aria-modal="true" aria-labelledby="preferencesTitle" aria-describedby="preferencesSub">
+    <div class="modal-head">
+      <div class="modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.7h.09A1.7 1.7 0 0 0 10 3.14V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.3 8.9v.09A1.7 1.7 0 0 0 20.86 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+      </div>
+      <div class="modal-titles">
+        <h2 id="preferencesTitle">Settings</h2>
+        <p id="preferencesSub">Assistant, appearance, chat, layout, and project preferences.</p>
+      </div>
+      <button class="icon-btn" id="closePreferences" type="button" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+      </button>
+    </div>
+
+    <div class="pref-body">
+      <nav class="pref-nav" role="tablist" aria-label="Settings sections">
+        <button type="button" data-pref-section="assistant" role="tab" aria-selected="true">Assistant</button>
+        <button type="button" data-pref-section="appearance" role="tab" aria-selected="false">Appearance</button>
+        <button type="button" data-pref-section="chat" role="tab" aria-selected="false">Chat</button>
+        <button type="button" data-pref-section="layout" role="tab" aria-selected="false">Layout</button>
+        <button type="button" data-pref-section="projects" role="tab" aria-selected="false">Projects</button>
+      </nav>
+
+      <div class="pref-panels">
+        <section class="pref-panel" data-pref-panel="assistant" role="tabpanel">
+          <h3 class="pref-panel-title">Assistant</h3>
+          <div class="field-block">
+            <label class="input-label" for="companionNameInput">Assistant name</label>
+            <div class="pref-inline">
+              <input class="text-input" id="companionNameInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Jory" aria-label="Assistant name">
+              <button class="btn-ghost" id="saveCompanionName" type="button">Save name</button>
+            </div>
+            <p class="input-hint">Shown at the top of the chat as “<span id="assistantNamePreview">Jory</span> - Chat Assistant”. Stored only in this browser.</p>
+          </div>
+          <div class="field-block">
+            <label class="input-label" for="appPersonalitySelect">Personality</label>
+            <select class="text-input" id="appPersonalitySelect" aria-label="Assistant personality">
+              <option value="balanced">Balanced</option>
+              <option value="coach">Coach</option>
+              <option value="strategist">Strategist</option>
+              <option value="muse">Muse</option>
+              <option value="minimalist">Minimalist</option>
+            </select>
+            <p class="input-hint">Shapes how the assistant thinks and responds.</p>
+          </div>
+        </section>
+
+        <section class="pref-panel" data-pref-panel="appearance" role="tabpanel" hidden>
+          <h3 class="pref-panel-title">Appearance</h3>
+          <div class="field-block">
+            <label class="input-label" for="themeSelect">App theme</label>
+            <select class="text-input" id="themeSelect" aria-label="App theme"></select>
+            <p class="input-hint">Soft-tone palettes. Preview updates live; Save changes to keep it.</p>
+          </div>
+          <div class="field-block">
+            <label class="input-label" for="appearanceMode">Mode</label>
+            <select class="text-input" id="appearanceMode" aria-label="Appearance mode">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+          <div class="field-block">
+            <label class="input-label" for="intensitySlider">Color intensity <span id="intensityValue">60%</span></label>
+            <input class="intensity-slider" id="intensitySlider" type="range" min="0" max="100" step="5" value="60" aria-label="Color intensity">
+            <p class="input-hint">Controls color saturation, theme tint, glows, and card-tone strength.</p>
+          </div>
+        </section>
+
+        <section class="pref-panel" data-pref-panel="chat" role="tabpanel" hidden>
+          <h3 class="pref-panel-title">Chat</h3>
+          <div class="field-block">
+            <span class="input-label">Chat mode</span>
+            <div class="pref-mode-row" id="prefChatModeRow" role="group" aria-label="Chat mode">
+              <button type="button" data-pref-mode="chat" aria-pressed="true">Chat</button>
+              <button type="button" data-pref-mode="plan" aria-pressed="false">Plan</button>
+            </div>
+            <p class="input-hint">Chat converses; Plan adds a reviewable plan rail.</p>
+          </div>
+          <div class="field-block">
+            <label class="input-label" for="prefHarvestSelect">Harvest</label>
+            <select class="text-input" id="prefHarvestSelect" aria-label="Harvest: what becomes a card">
+              <option value="none">None</option>
+              <option value="minimal">Minimal</option>
+              <option value="balanced">Balanced</option>
+              <option value="everything">Everything</option>
+            </select>
+            <p class="input-hint">None adds nothing automatically; Minimal adds organized content; Balanced adds organized content plus notes and insights; Everything adds the whole response.</p>
+          </div>
+        </section>
+
+        <section class="pref-panel" data-pref-panel="layout" role="tabpanel" hidden>
+          <h3 class="pref-panel-title">Layout</h3>
+          <label class="width-option">
+            <input type="checkbox" id="prefWorkspaceWide" checked>
+            <span class="width-copy">
+              <strong>Full-width project</strong>
+              <small>Let panes use the whole project.</small>
+            </span>
+          </label>
+          <div class="field-block">
+            <span class="input-label">Arrange cards</span>
+            <div class="pref-preset-grid" id="prefPresetGrid"></div>
+          </div>
+          <div class="pref-actions">
+            <button class="pref-action" type="button" id="prefAddColumn">Add column</button>
+            <button class="pref-action" type="button" id="prefAddRow">Add row</button>
+            <button class="pref-action" type="button" id="prefOpenLayout">Open layout tools…</button>
+            <button class="pref-action" type="button" id="prefAddCard">Add a card…</button>
+          </div>
+        </section>
+
+        <section class="pref-panel" data-pref-panel="projects" role="tabpanel" hidden>
+          <h3 class="pref-panel-title">Projects</h3>
+          <p class="pref-panel-copy">Active project: <strong id="prefProjectName">Untitled project</strong></p>
+          <div class="pref-actions">
+            <button class="pref-action" type="button" data-pref-project="new">New project</button>
+            <button class="pref-action" type="button" data-pref-project="save">Save project</button>
+            <button class="pref-action" type="button" data-pref-project="rename">Rename project</button>
+            <button class="pref-action" type="button" data-pref-project="clear">Clear workspace</button>
+            <button class="pref-action" type="button" data-pref-project="open-disk">Open from disk…</button>
+            <button class="pref-action" type="button" data-pref-project="save-disk">Save to disk…</button>
+            <button class="pref-action" type="button" data-pref-project="export">Export project…</button>
+            <button class="pref-action" type="button" data-pref-project="import">Import project…</button>
+            <button class="pref-action danger" type="button" data-pref-project="delete">Delete project</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="foot-spacer" aria-hidden="true"></span>
+      <button class="btn-ghost" id="prefCancel" type="button">Cancel</button>
+      <button class="btn-primary" id="prefSave" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   'use strict';
@@ -4626,6 +4887,27 @@
     appMenuStatusText: $('#appMenuStatusText'),
     appConnectItem: $('#appConnectItem'),
     appPersonalitySelect: $('#appPersonalitySelect'),
+    railOpenRouterBtn: $('#railOpenRouterBtn'),
+    railConnDot: $('#railConnDot'),
+    railSettingsBtn: $('#railSettingsBtn'),
+    railLayoutBtn: $('#railLayoutBtn'),
+    railProjectsBtn: $('#railProjectsBtn'),
+    railNewChatBtn: $('#railNewChatBtn'),
+    preferencesLayer: $('#preferencesLayer'),
+    closePreferences: $('#closePreferences'),
+    prefNav: $('.pref-nav'),
+    prefChatModeRow: $('#prefChatModeRow'),
+    prefHarvestSelect: $('#prefHarvestSelect'),
+    prefWorkspaceWide: $('#prefWorkspaceWide'),
+    prefPresetGrid: $('#prefPresetGrid'),
+    prefProjectName: $('#prefProjectName'),
+    prefAddColumn: $('#prefAddColumn'),
+    prefAddRow: $('#prefAddRow'),
+    prefOpenLayout: $('#prefOpenLayout'),
+    prefAddCard: $('#prefAddCard'),
+    prefCancel: $('#prefCancel'),
+    prefSave: $('#prefSave'),
+    assistantNamePreview: $('#assistantNamePreview'),
     recentInputsBtn: $('#recentInputsBtn'),
     recentPopover: $('#recentPopover'),
     recentList: $('#recentList'),
@@ -7677,17 +7959,18 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const name = companionName;
     document.title = name + ' — Hello';
     const description = document.querySelector('meta[name="description"]');
-    if (description) description.setAttribute('content', name + ' is an AI companion that turns conversation into clear, structured projects.');
-    if (els.brandName) els.brandName.textContent = name;
+    if (description) description.setAttribute('content', name + ' is an AI chat assistant that turns conversation into clear, structured projects.');
+    if (els.brandName) els.brandName.textContent = name + ' - Chat Assistant';
     if (els.heroName) els.heroName.textContent = name;
-    if (els.chatPane) els.chatPane.setAttribute('aria-label', 'Chat with ' + name);
+    if (els.chatPane) els.chatPane.setAttribute('aria-label', 'Chat with ' + name + ', Chat Assistant');
     if (els.input) {
       els.input.placeholder = 'Start a conversation…';
-      els.input.setAttribute('aria-label', 'Message ' + name);
+      els.input.setAttribute('aria-label', 'Message ' + name + ', Chat Assistant');
     }
     if (els.composerHint) els.composerHint.textContent = name + ' shapes your thinking as you talk · Type @ to reference a card';
     if (els.settingsTitle) els.settingsTitle.textContent = 'Connect ' + name;
     if (els.openRouterHint) els.openRouterHint.textContent = 'Sent only from this browser to OpenRouter. No ' + name + ' server sees it.';
+    if (els.assistantNamePreview) els.assistantNamePreview.textContent = name;
     if (els.companionNameInput && document.activeElement !== els.companionNameInput) {
       els.companionNameInput.value = name;
     }
@@ -7700,7 +7983,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     try { localStorage.setItem(COMPANION_NAME_KEY, companionName); } catch (error) {}
     applyCompanionName();
     if (options && options.toast) {
-      showToast(changed ? 'Companion name updated' : 'Companion name is already ' + companionName);
+      showToast(changed ? 'Assistant name updated' : 'Assistant name is already ' + companionName);
     }
     return changed;
   }
@@ -8031,6 +8314,13 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
         button.setAttribute('aria-pressed', String(active));
       });
     }
+    if (els.prefChatModeRow) {
+      $$('[data-pref-mode]', els.prefChatModeRow).forEach(button => {
+        const active = button.dataset.prefMode === id;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    }
     updatePlanRail();
     if (persist) {
       try { localStorage.setItem(CHAT_MODE_KEY, id); } catch (error) {}
@@ -8052,6 +8342,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const id = Object.prototype.hasOwnProperty.call(HARVEST_SETTINGS, value) ? value : 'balanced';
     state.harvest = id;
     if (els.harvestSelect) els.harvestSelect.value = id;
+    if (els.prefHarvestSelect) els.prefHarvestSelect.value = id;
     if (persist) {
       try { localStorage.setItem(HARVEST_KEY, id); } catch (error) {}
     }
@@ -8201,11 +8492,6 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   let settingsReturnFocus = null;
 
   function openSettings(prompt) {
-    if (!settingsLayerOpen()) {
-      savedTheme = state.theme;
-      savedAppearanceMode = state.appearanceMode;
-      savedIntensity = state.intensity;
-    }
     if (typeof prompt === 'string' && prompt.trim()) {
       pendingPrompt = prompt.trim();
       pendingAttachments = [];
@@ -8213,8 +8499,6 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     clearSettingsError();
 
     const sessionKey = getSessionValueWithFallback(API.sessionKey, LEGACY_API.sessionKey);
-    els.companionNameInput.value = companionName;
-    applyAppearanceTokens();
     els.apiKeyInput.value = '';
     els.apiKeyInput.type = 'password';
     els.toggleKeyVisibility.textContent = 'Show';
@@ -8254,7 +8538,6 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
   }
 
   function closeSettings() {
-    revertAppearancePreview();
     els.settingsLayer.hidden = true;
     document.body.classList.remove('modal-open');
     els.apiKeyInput.value = '';
@@ -8278,19 +8561,104 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     setCompanionName(next, { toast: true });
   }
 
-  async function saveSettings() {
-    clearSettingsError();
+  let preferencesReturnFocus = null;
+  let activePrefSection = 'assistant';
+  const PREF_SECTIONS = ['assistant', 'appearance', 'chat', 'layout', 'projects'];
+
+  function preferencesOpen() {
+    return !!els.preferencesLayer && !els.preferencesLayer.hidden;
+  }
+
+  function setPrefSection(section) {
+    const id = PREF_SECTIONS.indexOf(section) >= 0 ? section : 'assistant';
+    activePrefSection = id;
+    $$('[data-pref-section]', els.prefNav).forEach(button => {
+      const active = button.dataset.prefSection === id;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+    $$('[data-pref-panel]').forEach(panel => {
+      panel.hidden = panel.dataset.prefPanel !== id;
+    });
+  }
+
+  function syncPreferences() {
+    if (els.companionNameInput) els.companionNameInput.value = companionName;
+    if (els.assistantNamePreview) els.assistantNamePreview.textContent = companionName;
+    if (els.appPersonalitySelect) els.appPersonalitySelect.value = state.personality;
+    if (els.themeSelect) els.themeSelect.value = state.theme;
+    if (els.appearanceMode) els.appearanceMode.value = state.appearanceMode;
+    if (els.intensitySlider) els.intensitySlider.value = String(state.intensity);
+    if (els.intensityValue) els.intensityValue.textContent = String(state.intensity) + '%';
+    if (els.prefHarvestSelect) els.prefHarvestSelect.value = state.harvest;
+    if (els.prefWorkspaceWide) els.prefWorkspaceWide.checked = workspaceWide;
+    if (els.prefProjectName) els.prefProjectName.textContent = state.projectName || 'Untitled project';
+    if (els.prefChatModeRow) {
+      $$('[data-pref-mode]', els.prefChatModeRow).forEach(button => {
+        const active = button.dataset.prefMode === state.chatMode;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    }
+    renderPresetButtons();
+  }
+
+  function openPreferences(section) {
+    closeAppMenu(false);
+    closeLayoutPopover(false);
+    closeProjectMenu(false);
+    if (!preferencesOpen()) {
+      savedTheme = state.theme;
+      savedAppearanceMode = state.appearanceMode;
+      savedIntensity = state.intensity;
+      preferencesReturnFocus = document.activeElement;
+    }
+    syncPreferences();
+    setPrefSection(section || activePrefSection);
+    els.preferencesLayer.hidden = false;
+    document.body.classList.add('modal-open');
+    requestAnimationFrame(() => {
+      const active = els.prefNav && els.prefNav.querySelector('.is-active');
+      if (active) active.focus({ preventScroll: true });
+    });
+  }
+
+  function closePreferences(restoreFocus) {
+    if (!preferencesOpen()) return;
+    revertAppearancePreview();
+    els.preferencesLayer.hidden = true;
+    if (els.settingsLayer.hidden && (!els.moveLayer || els.moveLayer.hidden)) {
+      document.body.classList.remove('modal-open');
+    }
+    const target = preferencesReturnFocus;
+    preferencesReturnFocus = null;
+    if (restoreFocus !== false && target && target.isConnected) {
+      setTimeout(() => target.focus({ preventScroll: true }), 30);
+    }
+  }
+
+  function savePreferences() {
     const nextName = normalizeCompanionName(els.companionNameInput.value);
     if (nextName !== companionName) setCompanionName(nextName);
+    persistAppearance();
+    closePreferences(false);
+    showToast('Settings saved');
+  }
+
+  function handlePrefProject(action) {
+    closePreferences(false);
+    if (action === 'new') {
+      createProject({});
+      return;
+    }
+    handleProjectAction(action);
+  }
+
+  async function saveSettings() {
+    clearSettingsError();
     const enteredKey = els.apiKeyInput.value.trim();
     const key = enteredKey || state.apiKey;
     if (!key) {
-      if (state.theme !== savedTheme || state.appearanceMode !== savedAppearanceMode || state.intensity !== savedIntensity) {
-        persistAppearance();
-        closeSettings();
-        showToast('Appearance saved');
-        return;
-      }
       showSettingsError('Enter your OpenRouter API key.');
       els.apiKeyInput.focus();
       return;
@@ -8342,7 +8710,6 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
 
       state.apiKey = key;
       state.model = model;
-      persistAppearance();
       els.vaultPass.value = '';
       els.vaultPassConfirm.value = '';
       updateConnectionUI();
@@ -9668,12 +10035,14 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     renderWorkspace();
     scheduleSave();
     closeLayoutPopover(false);
+    closePreferences(false);
     focusWorkspace();
     showToast(preset.name + ' layout applied');
   }
 
-  function renderPresetButtons() {
-    els.presetGrid.innerHTML = '';
+  function renderPresetButtonsInto(grid) {
+    if (!grid) return;
+    grid.innerHTML = '';
     PRESETS.forEach(preset => {
       const button = el('button', 'preset-btn');
       button.type = 'button';
@@ -9684,8 +10053,13 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       const name = el('span', 'preset-name', preset.name);
       button.append(thumb, name);
       button.addEventListener('click', () => applyPreset(preset.id));
-      els.presetGrid.append(button);
+      grid.append(button);
     });
+  }
+
+  function renderPresetButtons() {
+    renderPresetButtonsInto(els.presetGrid);
+    renderPresetButtonsInto(els.prefPresetGrid);
   }
 
   function openLayoutPopover() {
@@ -10221,6 +10595,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     workspaceWide = value !== false;
     els.layoutRoot.classList.toggle('is-full-width', workspaceWide);
     if (els.workspaceWideInput) els.workspaceWideInput.checked = workspaceWide;
+    if (els.prefWorkspaceWide) els.prefWorkspaceWide.checked = workspaceWide;
     if (persist) {
       try { localStorage.setItem(WORKSPACE_WIDTH_KEY, workspaceWide ? '1' : '0'); } catch (error) {}
     }
@@ -10500,10 +10875,11 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     const margin = 10;
     const width = panel.offsetWidth || 240;
     const height = panel.offsetHeight || 180;
-    let left = rect.right - width;
-    let top = rect.bottom + 6;
+    const railAnchored = !!(anchor.closest && anchor.closest('.app-rail'));
+    let left = railAnchored ? rect.right + 8 : rect.right - width;
+    let top = railAnchored ? rect.top : rect.bottom + 6;
     left = Math.min(Math.max(margin, left), Math.max(margin, window.innerWidth - width - margin));
-    if (top + height > window.innerHeight - margin) top = Math.max(margin, rect.top - height - 6);
+    if (top + height > window.innerHeight - margin) top = Math.max(margin, window.innerHeight - height - margin);
     panel.style.left = left + 'px';
     panel.style.top = top + 'px';
   }
@@ -10517,6 +10893,15 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     els.appMenuStatusText.textContent = connected ? 'OpenRouter connected' : (locked ? 'Saved key locked' : 'OpenRouter not connected');
     if (els.appConnectItem) {
       els.appConnectItem.textContent = connected ? 'OpenRouter settings…' : (locked ? 'Unlock saved key…' : 'Connect OpenRouter…');
+    }
+    if (els.railOpenRouterBtn) {
+      els.railOpenRouterBtn.classList.toggle('is-connected', connected);
+      els.railOpenRouterBtn.classList.toggle('is-locked', locked);
+      els.railOpenRouterBtn.title = connected ? 'OpenRouter connected · ' + state.model : (locked ? 'Unlock saved OpenRouter key' : 'Connect OpenRouter');
+      els.railOpenRouterBtn.setAttribute(
+        'aria-label',
+        connected ? 'OpenRouter connected. Open connection settings.' : (locked ? 'Saved key locked. Open connection settings to unlock.' : 'Connect an OpenRouter key.')
+      );
     }
   }
 
@@ -13790,6 +14175,10 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       event.preventDefault();
       closeSettings();
     }
+    if (event.key === 'Escape' && preferencesOpen()) {
+      event.preventDefault();
+      closePreferences(true);
+    }
   });
   els.toggleKeyVisibility.addEventListener('click', toggleKeyVisibility);
   els.encryptVault.addEventListener('change', () => {
@@ -13882,10 +14271,63 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     closeAppMenu(false);
     openSettings();
   });
+  els.appMenu.addEventListener('click', event => {
+    const section = event.target.closest('[data-settings-section]');
+    if (!section) return;
+    closeAppMenu(false);
+    openPreferences(section.dataset.settingsSection);
+  });
   els.appPersonalitySelect.addEventListener('change', () => {
     const id = applyPersonality(els.appPersonalitySelect.value, true);
     showToast('Personality: ' + PERSONALITIES[id].label);
-    closeAppMenu(false);
+  });
+  if (els.railOpenRouterBtn) els.railOpenRouterBtn.addEventListener('click', () => openSettings());
+  if (els.railSettingsBtn) els.railSettingsBtn.addEventListener('click', () => openPreferences('assistant'));
+  if (els.railLayoutBtn) els.railLayoutBtn.addEventListener('click', () => openPreferences('layout'));
+  if (els.railProjectsBtn) els.railProjectsBtn.addEventListener('click', () => openPreferences('projects'));
+  if (els.railNewChatBtn) els.railNewChatBtn.addEventListener('click', () => startNewChat());
+  if (els.closePreferences) els.closePreferences.addEventListener('click', () => closePreferences(true));
+  if (els.prefCancel) els.prefCancel.addEventListener('click', () => closePreferences(true));
+  if (els.prefSave) els.prefSave.addEventListener('click', savePreferences);
+  if (els.preferencesLayer) {
+    els.preferencesLayer.addEventListener('click', event => {
+      if (event.target === els.preferencesLayer) closePreferences(true);
+    });
+    els.preferencesLayer.addEventListener('keydown', event => trapFocus(els.preferencesLayer.querySelector('.modal'), event));
+  }
+  if (els.prefNav) {
+    els.prefNav.addEventListener('click', event => {
+      const button = event.target.closest('[data-pref-section]');
+      if (button) setPrefSection(button.dataset.prefSection);
+    });
+  }
+  if (els.prefChatModeRow) {
+    els.prefChatModeRow.addEventListener('click', event => {
+      const button = event.target.closest('[data-pref-mode]');
+      if (button) applyChatMode(button.dataset.prefMode, true);
+    });
+  }
+  if (els.prefHarvestSelect) {
+    els.prefHarvestSelect.addEventListener('change', () => {
+      const id = applyHarvest(els.prefHarvestSelect.value, true);
+      showToast('Harvest: ' + HARVEST_SETTINGS[id].label + ' — ' + HARVEST_SETTINGS[id].tooltip);
+    });
+  }
+  if (els.prefWorkspaceWide) {
+    els.prefWorkspaceWide.addEventListener('change', () => {
+      applyWorkspaceWidth(els.prefWorkspaceWide.checked, true);
+    });
+  }
+  if (els.prefAddColumn) els.prefAddColumn.addEventListener('click', () => { closePreferences(false); addPaneSplit('row'); });
+  if (els.prefAddRow) els.prefAddRow.addEventListener('click', () => { closePreferences(false); addPaneSplit('column'); });
+  if (els.prefOpenLayout) els.prefOpenLayout.addEventListener('click', () => { closePreferences(false); openLayoutPopover(); });
+  if (els.prefAddCard) els.prefAddCard.addEventListener('click', () => {
+    const anchor = (els.layoutBtn && els.layoutBtn.getClientRects().length) ? els.layoutBtn : els.emptyAddCard;
+    closePreferences(false);
+    if (anchor) openCreateCardFlow(anchor);
+  });
+  $$('[data-pref-project]').forEach(button => {
+    button.addEventListener('click', () => handlePrefProject(button.dataset.prefProject));
   });
   if (els.themeSelect) {
   els.themeSelect.addEventListener('change', () => {

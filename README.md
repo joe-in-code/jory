@@ -18,11 +18,11 @@ python -m http.server 8765
 
 Then open `http://127.0.0.1:8765/index.html`. Use a local HTTP server for IndexedDB and CSP behavior.
 
-Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRouter API key and model ID, and save. The default model is `openai/gpt-4o-mini`.
+Jory uses OpenRouter BYOK. Open **OpenRouter** on the far-left rail (or the menu stack), enter an OpenRouter API key and model ID, and save. The default model is `openai/gpt-4o-mini`.
 
 ## Current capabilities
 
-- Twelve soft-tone app themes whose dark and light surfaces, accents, glows, and card tones are derived from each theme’s accent hue. The Color intensity slider controls the saturation of those shades and previews live in Settings; Ember is the dark-first default. Appearance changes are kept only when the sheet is saved. Every card can also take its own palette tone from the card menu, stored with the project and included in `.kristy` files; the same intensity cascades to card tones.
+- Twelve soft-tone app themes whose dark and light surfaces, accents, glows, and card tones are derived from each theme’s accent hue. The Color intensity slider controls the saturation of those shades and previews live in Settings; Ember is the dark-first default. Appearance changes are kept only when Settings is saved. Every card can also take its own palette tone from the card menu, stored with the project and included in `.kristy` files; the same intensity cascades to card tones.
 - Card title tabs and the card body share one background shade; the tab strip adds no separate overlay tint. Selected and hovered tabs keep their own chips.
 - Junction handles at every workspace T, including nested dividers meeting an ancestor boundary, plus every four-space shell T and matched 2×2 crossing, with pointer drag, keyboard arrows, Enter/double-click even, and persisted ratios.
 - Chat and Plan modes with a Harvest control. Chat is the default; Plan shows a collapsible, resizable plan rail that can be added or dragged to the project. Harvest chooses how much of a response becomes cards in either mode: None (nothing added automatically), Minimal (organized content only), Balanced (organized content plus notes, explanations, and key insights), or Everything (the whole response).
@@ -30,7 +30,9 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 - Conversation-first chat with a simulated thinking state and OpenRouter Chat Completions.
 - A recursive four-space shell: Chat, Conversations, Projects, and Workspace form a split tree. Single-click a header or collapsed rail to collapse or expand that space; click-hold a header or rail to anchor it left, right, above, or below another space. Left/right drops make full-height columns, top/bottom drops make rows spanning the target space’s width, and spaces remain stackable and reorderable while collapsed. Split ratios, collapse state, and the tree persist locally. The Drop Menu and Tray remain contextual overlays, not shell spaces.
 - Projects is the vertical project library with search, new-project, and project actions. Workspace is the editable card surface with its own count, active-project label, layout controls, and Clear action.
-- The Jory menu stack at the left of the brand contains OpenRouter connection status and settings, plus a Personality selector with Balanced, Coach, Strategist, Muse, and Minimalist options.
+- A far-left rail holds the menu stack: the hamburger, OpenRouter connection, Settings, Layout, Projects, and New chat. The hamburger opens the menu stack with OpenRouter plus Settings sub-items; the rail shortcuts jump directly to their section. Settings is the non-OpenRouter hub for Assistant, Appearance, Chat, Layout, and Projects. The Connect sheet is OpenRouter-only.
+- Settings → Assistant holds the assistant name and Personality selector with Balanced, Coach, Strategist, Muse, and Minimalist options.
+- Settings → Layout exposes full-width, layout presets, add column/row, layout tools, and add a card. Settings → Projects exposes new, save, rename, clear, disk open/save, export, import, and delete.
 - Chat has message search with a match count. Projects has a search field that filters project tabs and workspace card tabs, and Conversations searches summary titles and text.
 - Projects can open from and save to the host OS file system with the File System Access API. A linked file receives autosaves while read/write permission is granted; IndexedDB remains the local library and fallback. A disk handle is linked only after the imported project commits, so a failed import cannot overwrite the chosen file.
 - Any non-chat card can be downloaded individually as Markdown from its card menu.
@@ -38,7 +40,7 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 - The chat header has a Recent inputs popover with the last 20 user inputs; clicking one returns it to the composer.
 - Clear workspace archives the conversation, saves the project, starts a fresh empty project when needed, and returns to Hello.
 - A “Hello,” start screen with the question “Are we exploring, Creating, or Focusing today?” The top third holds the spark mark, greeting, and question; the middle holds seven mode pills and a hover/tap radial of mode-specific primers; the composer sits at the bottom with the “Start a conversation…” placeholder and a New chat control. New chat returns to Hello without touching project cards or the shell.
-- The companion is Jory by default. A Companion name field in the Connect sheet renames it across the title, header, hero, chat, settings, thinking label, model identity, and OpenRouter title. The name is a non-secret local preference.
+- The assistant is Jory by default. An Assistant name field in Settings → Assistant renames it across the title, header, hero, chat, settings, thinking label, model identity, and OpenRouter title. The chat header shows “<Name> - Chat Assistant”. The name is a non-secret local preference.
 - Multimodal input: attach images and text-based files by picker, paste, or drag-and-drop. Images are sent as OpenRouter `image_url` content parts; text files are inlined as context.
 - Automatic project cards from model tags and Markdown: note, checklist, tasks, table, and image.
 - Rich, standard Markdown answers in chat, including headings, paragraphs, emphasis, lists, tables, blockquotes, links, images, and fenced code.
@@ -147,7 +149,7 @@ Every iteration must update the decision log, changelog, and version.
 - Four spaces are tight on mid-size desktops; collapse or dock a space to make room. The Workspace follows the active project rather than a separate conversation card set.
 - Personalities change the system prompt only; they do not change card formats, storage, or safety rules.
 - Assistant commentary about an @mentioned card stays in chat as a suggestion until clicked or dragged; suggestions are session-only and are not persisted or exported before promotion.
-- The companion name is local to this browser and is not synced. Renaming does not rename projects, exports, databases, or storage keys; exports still use the `.kristy` extension.
+- The assistant name is local to this browser and is not synced. Renaming does not rename projects, exports, databases, or storage keys; exports still use the `.kristy` extension.
 - The meta-comment title heuristic can keep a commentary-shaped card in chat even when the user may have wanted it saved immediately.
 - The right and bottom edge add controls create full-axis panes and are pointer targets; keyboard users can tab to them.
 - The shred animation delays deletion briefly; reduced motion deletes immediately.
@@ -180,9 +182,9 @@ Every iteration must update the decision log, changelog, and version.
 - Headless Chromium covered the guided Create flow, typed table creation, right and bottom edge adds, and typed cards in the new panes.
 - Headless Chromium covered @ autocomplete, focused-card API context, in-place assistant card updates, highlight classes, update revert, and removal of a new assistant card.
 - Headless Chromium covered focused-card meta commentary staying in chat as a chip, click and drag promotion into the project, and explicit same-title updates still applying automatically.
-- Headless Chromium covered the Jory/Hello defaults, renaming to a custom companion name, all branded surfaces updating, persistence across reload, resetting to Jory, the dynamic system prompt identity, and the `X-Title` header.
+- Headless Chromium covered the Jory/Hello defaults, renaming to a custom assistant name, the chat header showing “<Name> - Chat Assistant”, all branded surfaces updating, persistence across reload, resetting to Jory, the dynamic system prompt identity, and the `X-Title` header.
 - Headless Chromium covered the four-pane shell, Projects/Workspace separation, six starter prompts, Work mode filtering, conversation summary creation and search, recent-input reuse, pane collapse/dock, Clear workspace and its reload, archived conversation restore, chat dock/undock, and a clean console.
-- Headless Chromium covered the menu stack, personality persistence and system-prompt injection, Workspace Clear, row/column docking, and project-library collapse.
+- Headless Chromium covered the far-left rail, menu stack, OpenRouter-only connect sheet, the Settings hub (Assistant, Appearance, Chat, Layout, Projects), layout presets and add-column from Settings, project creation from Settings, personality persistence and system-prompt injection, Workspace Clear, row/column docking, and project-library collapse.
 - Headless Chromium covered hover pane handles, row/column dock actions, drag-snap docking and its overlay, chat/project search filtering, stubbed disk save and open, and a clean console.
 - Headless Chromium covered the 0.20.0 recursive Spaces shell: header and rail collapse/expand, click-hold anchor drags, left/right and top/bottom anchoring, collapsed-rail reordering, per-split divider keyboard resize, menu anchoring relative to Workspace, chat dock/undock, legacy preference migration, reload persistence, mobile flat stacking, and a clean console.
 - Headless Chromium covered the 0.21.0 Hello launcher: the one-third identity block, six mode pills, one-line suggestion row on desktop, Discover filtering, the New chat reset, and the two-second ghost flight with a 250-microsecond multi-card stagger.

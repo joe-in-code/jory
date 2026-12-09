@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.26.0`
+- **Current version:** `0.27.0`
 - **Last updated:** 2026-12-09
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -138,6 +138,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-115 | Always-present collapsible side bar | Accepted |
 | D-116 | Saturation-driven palette variation | Accepted |
 | D-117 | Harvest None level and shade-matched card titles | Accepted |
+| D-118 | Far-left menu rail, Settings hub, and Assistant name | Accepted |
 
 ---
 
@@ -1115,3 +1116,11 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Add a fourth Harvest level, None, persisted as `chat.harvest.v1`. None routes every extracted or tagged panel to suggestion chips and applies nothing to the workspace automatically; the starter-prompt fallback is also suppressed under None. Legacy `chat.collabRange.v1` `none` now migrates to None instead of Minimal. The Harvest tooltips use the four user-facing descriptions: None adds nothing automatically, Minimal adds organized content, Balanced adds organized content plus notes/explanations/key insights, and Everything adds the whole response. Separately, the pane tab strip no longer paints its own ink overlay, so card title bars share the pane/card background shade.
 - **Why:** Users asked for an explicit off level and for the card title strip to read as the same surface as the card body rather than a slightly lighter band.
 - **Consequences:** None still preserves suggestion chips and manual Add to workspace, and explicit focused-card updates still apply. The selected tab keeps its own selection chip, and hover/selection states remain distinguishable without tinting the whole strip. The card surface gradient and tab strip now share one background.
+
+## D-118 — Far-left menu rail, Settings hub, and Assistant name
+
+- **Date:** 2026-12-09
+- **Status:** Accepted
+- **Decision:** Move the menu stack into a fixed far-left rail containing the hamburger, OpenRouter status/connect, Settings, Layout, Projects, and New chat. The hamburger opens the menu stack beside the rail; the other rail shortcuts jump directly to their destination. Split non-OpenRouter preferences into a Settings hub with Assistant, Appearance, Chat, Layout, and Projects sub-items. The Connect sheet becomes OpenRouter-only. Move the assistant name and personality selector into Settings → Assistant, move theme/mode/intensity into Settings → Appearance, and surface chat mode and Harvest, layout presets/full-width/add column/row/tools/add card, and all project actions in the corresponding Settings sections. Rename the user-facing “Companion name” to “Assistant name” and display the chat header as “<Name> - Chat Assistant”. The storage key `companion.name.v1` and internal companion naming remain compatibility contracts.
+- **Why:** Users wanted one place for all non-OpenRouter settings with clear sub-items, a persistent far-left menu, and a chat header that names the assistant rather than only the product.
+- **Consequences:** The rail reduces the shell’s usable width by 56px (48px on narrow screens). Settings previews appearance until Save; Cancel restores the saved theme/mode/intensity. Personality, chat mode, Harvest, layout, and project actions still apply immediately, consistent with their existing controls. The Connect sheet retains only key, model, storage, unlock, and forget behavior.
