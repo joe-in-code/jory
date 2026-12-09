@@ -11,7 +11,31 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.25.1`
+**Current version:** `0.26.0`
+
+---
+
+## 0.26.0 - 2026-12-09 - Harvest None and shade-matched card titles
+
+**Type:** Minor
+
+### Added
+- Harvest now has a fourth level, None, stored as `chat.harvest.v1`. None adds nothing to the workspace automatically and holds every extracted or tagged panel back as a suggestion chip; the starter-prompt fallback is suppressed under None. Explicit focused-card updates still apply, and manual Add to workspace remains available.
+- Harvest tooltips now use the requested descriptions: None adds nothing automatically, Minimal adds lists, tables, tasks, checklists, and other organized content, Balanced adds organized content plus notes, explanations, and key insights, and Everything adds the whole response.
+
+### Changed
+- The pane tab strip no longer paints a separate ink overlay, so card title bars share the same background shade as the card body. Selected and hovered tabs keep their own chips.
+- Legacy `chat.collabRange.v1` `none` now migrates to the None level instead of Minimal.
+
+### Verified
+- `node --check` passes on the extracted inline script.
+- Harvest routing, persistence, the starter-prompt gate, and the four tooltips were checked in the source; browser smoke-testing was unavailable in this environment.
+
+### Known limitations
+- None relies on the model and Markdown extractor still producing structured content for suggestion chips; a purely conversational response yields no chips, which is intended.
+- Card titles and the card body share a background, but the selected tab remains a distinct selection chip.
+
+**Decisions:** D-117 (amends D-114).
 
 ---
 

@@ -2782,7 +2782,7 @@
     min-height: 39px;
     padding: 5px 6px 5px 7px;
     border-bottom: 1px solid rgba(var(--ink-rgb),.055);
-    background: rgba(var(--ink-rgb),.012);
+    background: transparent;
   }
   .pane-tablist {
     display: flex;
@@ -4061,8 +4061,9 @@
           <div class="chat-mode-row" id="chatModeRow" role="group" aria-label="Chat mode">
             <button class="chat-mode-btn is-active" type="button" data-chat-mode="chat" aria-pressed="true" title="Converse and explore. Harvest decides what becomes a card.">Chat</button>
             <button class="chat-mode-btn" type="button" data-chat-mode="plan" aria-pressed="false" title="Refine a reviewable plan with a summary rail. Harvest decides what becomes a card.">Plan</button>
-            <label class="harvest-field" for="harvestSelect" title="Harvest controls what becomes a card.&#10;Minimal: only structured content.&#10;Balanced: structured content and prose sections.&#10;Everything: every response is captured as cards.">Harvest</label>
-            <select class="chat-range-select" id="harvestSelect" aria-label="Harvest: what becomes a card" title="Minimal: only structured content becomes cards.&#10;Balanced: structured content and prose sections can become cards.&#10;Everything: every response is captured as cards.">
+            <label class="harvest-field" for="harvestSelect" title="Harvest controls what becomes a card.&#10;None: no content is automatically added to the workspace.&#10;Minimal: only lists, tables, tasks, checklists, and other organized content are added to the workspace.&#10;Balanced: organized content plus notes, explanations, and key insights are added to the workspace.&#10;Everything: everything from the response is added to the workspace.">Harvest</label>
+            <select class="chat-range-select" id="harvestSelect" aria-label="Harvest: what becomes a card" title="None: no content is automatically added to the workspace.&#10;Minimal: only lists, tables, tasks, checklists, and other organized content are added to the workspace.&#10;Balanced: organized content plus notes, explanations, and key insights are added to the workspace.&#10;Everything: everything from the response is added to the workspace.">
+              <option value="none">None</option>
               <option value="minimal">Minimal</option>
               <option value="balanced" selected>Balanced</option>
               <option value="everything">Everything</option>
@@ -4928,23 +4929,28 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
     }
   };
   const HARVEST_SETTINGS = {
+    none: {
+      label: 'None',
+      tooltip: 'No content is automatically added to the workspace.',
+      prompt: 'Harvest: none. Keep everything in the conversation. Do not create workspace cards; the user can add cards manually if they want them.'
+    },
     minimal: {
       label: 'Minimal',
-      tooltip: 'Only structured content becomes cards.',
+      tooltip: 'Only lists, tables, tasks, checklists, and other organized content are added to the workspace.',
       prompt: 'Harvest: minimal. Create only structured cards — tables, checklists, and tasks. Keep prose in the chat.'
     },
     balanced: {
       label: 'Balanced',
-      tooltip: 'Structured content and prose sections can become cards.',
+      tooltip: 'Organized content plus notes, explanations, and key insights are added to the workspace.',
       prompt: 'Harvest: balanced. Structured content and prose sections can become cards.'
     },
     everything: {
       label: 'Everything',
-      tooltip: 'Every response is captured as cards.',
+      tooltip: 'Everything from the response is added to the workspace.',
       prompt: 'Harvest: everything. Capture the complete response in the workspace as cards as well as in the chat.'
     }
   };
-  const HARVEST_OPTIONS = ['minimal', 'balanced', 'everything'];
+  const HARVEST_OPTIONS = ['none', 'minimal', 'balanced', 'everything'];
   const state = {
     busy: false,
     apiKey: null,
@@ -5993,6 +5999,9 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
 
   function routePanelsForHarvest(apply, suggestions, hasFocusedCard) {
     if (hasFocusedCard) return { apply, suggestions };
+    if (state.harvest === 'none') {
+      return { apply: [], suggestions: apply.concat(suggestions) };
+    }
     if (state.harvest === 'minimal') {
       return {
         apply: apply.filter(panel => panel.type !== 'note'),
@@ -8058,7 +8067,8 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       try { legacy = localStorage.getItem('chat.collabRange.v1'); } catch (error) {}
       if (legacy === 'high') { stored = 'everything'; migrated = true; }
       else if (legacy === 'medium') { stored = 'balanced'; migrated = true; }
-      else if (legacy === 'low' || legacy === 'none') { stored = 'minimal'; migrated = true; }
+      else if (legacy === 'low') { stored = 'minimal'; migrated = true; }
+      else if (legacy === 'none') { stored = 'none'; migrated = true; }
     }
     applyHarvest(stored, false);
     if (migrated) {
@@ -13502,7 +13512,7 @@ ${(PERSONALITIES[state.personality] || PERSONALITIES.balanced).prompt}`;
       const routed = routePanelsForHarvest(split.apply, split.suggestions, focusedRecords.length > 0);
       let panels = routed.apply;
       let suggestions = routed.suggestions;
-      if (!panels.length && !focusedRecords.length) {
+      if (!panels.length && !focusedRecords.length && state.harvest !== 'none') {
         const starter = starterPanelFor(text);
         if (starter) {
           if (suggestions.length) panels = [suggestions.shift()];

@@ -2,7 +2,7 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.25.1`
+- **Current version:** `0.26.0`
 - **Last updated:** 2026-12-09
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
@@ -137,6 +137,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-114 | Harvest replaces collaboration ranges | Accepted |
 | D-115 | Always-present collapsible side bar | Accepted |
 | D-116 | Saturation-driven palette variation | Accepted |
+| D-117 | Harvest None level and shade-matched card titles | Accepted |
 
 ---
 
@@ -1105,3 +1106,12 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Derive each palette’s background, soft background, panel, raised panel, gradient endpoints, accent, strong accent, glow, and card-tone shades from the theme accent’s hue in HSL. The shared Color intensity value scales saturation across all of those shades: 0 approaches neutral, 60 gives a soft tint, and 100 makes the hue clearly visible. Surface lightness stays anchored per mode for contrast, and a theme chroma factor keeps low-chroma palettes such as Graphite near-neutral.
 - **Why:** The first theme implementation kept surfaces near-neutral and changed mostly the accent, so the twelve themes looked too similar and the intensity slider barely changed the perceived saturation.
 - **Consequences:** Every theme now visibly tints its surfaces in both dark and light modes. Intensity changes multiple shades together rather than only an overlay alpha. Text and accent contrast remain tuned per mode, and the preview/save behavior from D-112 is unchanged.
+
+## D-117 — Harvest None level and shade-matched card titles
+
+- **Date:** 2026-12-09
+- **Status:** Accepted
+- **Amends:** D-114
+- **Decision:** Add a fourth Harvest level, None, persisted as `chat.harvest.v1`. None routes every extracted or tagged panel to suggestion chips and applies nothing to the workspace automatically; the starter-prompt fallback is also suppressed under None. Legacy `chat.collabRange.v1` `none` now migrates to None instead of Minimal. The Harvest tooltips use the four user-facing descriptions: None adds nothing automatically, Minimal adds organized content, Balanced adds organized content plus notes/explanations/key insights, and Everything adds the whole response. Separately, the pane tab strip no longer paints its own ink overlay, so card title bars share the pane/card background shade.
+- **Why:** Users asked for an explicit off level and for the card title strip to read as the same surface as the card body rather than a slightly lighter band.
+- **Consequences:** None still preserves suggestion chips and manual Add to workspace, and explicit focused-card updates still apply. The selected tab keeps its own selection chip, and hover/selection states remain distinguishable without tinting the whole strip. The card surface gradient and tab strip now share one background.
