@@ -1,12 +1,12 @@
 # Jory
 
-Jory is a single-file, dark-mode AI companion. It begins as a conversation and turns useful structure into visual project cards.
+Jory is a single-file, themeable dark-first AI companion. It begins as a conversation and turns useful structure into visual project cards.
 
 ## Brand mark
 
 The Jory mark keeps the four-point spark of a thought and cuts it along the vertical and horizontal axes of the project layout, with one facet lit. It reads at once as a spark (conversation), a faceted crystal (clarity), and a four-pane workspace (structure).
 
-**Current version:** `0.23.3`
+**Current version:** `0.25.1`
 
 ## Run
 
@@ -22,6 +22,10 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 
 ## Current capabilities
 
+- Twelve soft-tone app themes whose dark and light surfaces, accents, glows, and card tones are derived from each theme’s accent hue. The Color intensity slider controls the saturation of those shades and previews live in Settings; Ember is the dark-first default. Appearance changes are kept only when the sheet is saved. Every card can also take its own palette tone from the card menu, stored with the project and included in `.kristy` files; the same intensity cascades to card tones.
+- Junction handles at every workspace T, including nested dividers meeting an ancestor boundary, plus every four-space shell T and matched 2×2 crossing, with pointer drag, keyboard arrows, Enter/double-click even, and persisted ratios.
+- Chat and Plan modes with a Harvest control. Chat is the default; Plan shows a collapsible, resizable plan rail that can be added or dragged to the project. Harvest chooses how much of a response becomes cards in either mode: Minimal (structured only), Balanced (structured and prose sections), or Everything (the whole response).
+- Side chats open in an overlay with fresh context. A collapsible side bar inside Chat is always present, lists every side chat, and can be expanded or collapsed from its title. Side chats can be minimized back to the bar, saved as Conversations, or opened from a historical conversation.
 - Conversation-first chat with a simulated thinking state and OpenRouter Chat Completions.
 - A recursive four-space shell: Chat, Conversations, Projects, and Workspace form a split tree. Single-click a header or collapsed rail to collapse or expand that space; click-hold a header or rail to anchor it left, right, above, or below another space. Left/right drops make full-height columns, top/bottom drops make rows spanning the target space’s width, and spaces remain stackable and reorderable while collapsed. Split ratios, collapse state, and the tree persist locally. The Drop Menu and Tray remain contextual overlays, not shell spaces.
 - Projects is the vertical project library with search, new-project, and project actions. Workspace is the editable card surface with its own count, active-project label, layout controls, and Clear action.
@@ -83,7 +87,8 @@ Jory uses OpenRouter BYOK. Open **Connect** in the chat header, enter an OpenRou
 
 - API keys are never committed or logged. Storage is memory by default, optional tab-scoped session storage, or an optional AES-GCM encrypted device vault with a passphrase.
 - Requests go directly from the browser to OpenRouter. There is no Jory server.
-- Chat and chat docking are session-only.
+- Chat and chat docking are session-only. The chat mode, Harvest setting, appearance mode, and intensity persist as local preferences; plan summaries and side chats do not. Theme and intensity previews revert when Settings is closed without saving.
+- The app theme (`appearance.theme.v1`) and per-card tones in project data are non-secret local preferences. Themes never change request or storage behavior.
 - Attachments are session-only. Images and text excerpts are sent only to OpenRouter with the request; they are not written to IndexedDB, included in `.kristy`, or logged.
 - Attachment limits: 4 per message; 8 MB per image and 12 MB total images; 1 MB, 16,000 characters per text file, and 24,000 characters of text files per message. SVG and unsupported types are rejected.
 - Each project autosaves locally in the `kristy-projects` IndexedDB database. The active project ID is also local. Project content is included in `.kristy` exports and is not encrypted; do not put secrets in cards.
@@ -146,6 +151,11 @@ Every iteration must update the decision log, changelog, and version.
 - The right and bottom edge add controls create full-axis panes and are pointer targets; keyboard users can tab to them.
 - The shred animation delays deletion briefly; reduced motion deletes immediately.
 - Chat docking is not persisted; reload returns chat to the side.
+- Plan summaries and side chats are session-only and are not restored on reload. A `<plan>` block received outside Plan mode is retained for the next Plan view rather than shown as a card.
+- Themes are dark-first with light variants; there is no automatic system-theme switch. Both modes derive their shades from the theme hue, so low intensity approaches neutral and high intensity makes the tint clearly visible. Card tones tint only the accent surface.
+- Theme, appearance, and intensity changes are previews until Save changes; closing Settings without saving restores the last saved appearance.
+- Harvest Minimal keeps prose as suggestions; Balanced applies structured and prose cards; Everything also adds a summary note for remaining prose. The legacy starter-prompt guarantee still auto-creates a card.
+- The side-chat overlay is a simple modal without attachments or a full focus trap and uses the active model and token limit. The side bar is collapsed by default and its expanded state is session-only.
 - Project content is local and unencrypted.
 - Attachments are not persisted across reloads and are not project content.
 - Image input requires a vision-capable OpenRouter model; otherwise the request fails with an API error.
@@ -178,5 +188,7 @@ Every iteration must update the decision log, changelog, and version.
 - Headless Chromium covered the radial launcher: seven mode pills, hover/tap opening, the translucent soft wedge wheel centered on the selected pill, transparent hub, ellipsis seeds with caret placement, complete prompt sending, Create card types, Work project actions, outside-click close, keyboard focus, the fixed composer placeholder, mobile fit, and a clean console.
 - Headless Chromium covered the 0.23.0 deal flow: a two-second first ghost with 100 ms follow-ups, automatic Workspace expansion, persistent review highlights, auto-accept on the next assistant workspace change, manual-edit acceptance, and a clean console.
 - Headless Chromium covered the 0.23.1 fixes: a table tag with a leading title line keeps its real column headers and no header row, nested and triple emphasis render without literal markers, tag-authored note/table/checklist content is plain text, and chat scroll stays pinned through a card response's adaptive ratio change with no scroll-to-top reset.
+- Headless Chromium covered the 0.25.0 changes: live theme/mode/intensity preview and revert, light and dark variants, card-tone intensity and mode-aware accents, complete workspace T handles with drag, unified four-pane handling, Harvest Minimal/Balanced/Everything routing, the always-present collapsible side bar, side-chat save/minimize/history, and a clean console.
+- Headless Chromium covered the 0.25.1 saturation change: all twelve themes produce distinct hue-tinted surfaces, intensity 0 approaches neutral while 100 raises saturation across backgrounds, panels, accents, glows, and card tones, and light and dark variants retain readable text.
 - Headless Chromium verified the 0.19.1 empty-pane save/load path, per-type sanitization of a malformed imported card, failed and successful disk imports, the all-panes-collapsed guard, and a clean console.
 - Use a real browser and a valid OpenRouter key for final live API and vision smoke testing.

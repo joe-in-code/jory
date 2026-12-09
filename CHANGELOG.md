@@ -11,7 +11,108 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.23.3`
+**Current version:** `0.25.1`
+
+---
+
+## 0.25.1 - 2026-12-09 - Theme saturation and visible variation
+
+**Type:** Patch
+
+### Fixed
+- Themes no longer share near-neutral surfaces. Backgrounds, soft backgrounds, panels, raised panels, gradients, accents, glows, and card tones are now derived from each theme’s accent hue in HSL, so Ember, Sage, Ocean, Rose, Honey, Teal, Violet, and the rest read as distinct palettes in both dark and light modes.
+- The Color intensity slider now drives saturation across those shades: 0 approaches neutral, the default 60 gives a soft tint, and 100 makes the hue clearly visible. Card-tone accents also follow the same saturation level.
+- Light and dark surfaces keep their mode-specific lightness anchors and text contrast. Graphite remains near-neutral through a chroma factor.
+
+### Verified
+- `node --check` passes.
+- Headless Chromium measured distinct `--bg`, `--panel`, and `--accent` values for all twelve themes at intensity 100; Sage at 0 versus 100 changed from near-neutral `#0b0c0b` to green-tinted `#0a0e09`, with accent saturation rising and the tone tint moving from 0% to 12%.
+- Headless Chromium confirmed tinted light surfaces for Ember, Sage, Ocean, Rose, and Graphite, readable text, and a clean console.
+
+### Known limitations
+- Color intensity is a saturation control, not a theme picker; low values intentionally mute all shades toward neutral.
+- Light palettes still use the same twelve accents and mode anchors; only their hue and saturation vary.
+
+**Decisions:** D-116 (amends D-112).
+
+---
+
+## 0.25.0 - 2026-12-09 - Appearance preview, complete junctions, Harvest, and the side bar
+
+**Type:** Minor
+
+### Added
+- Dark and light variants for all twelve soft-tone themes, persisted as `appearance.mode.v1`.
+- A 0–100 tone intensity slider persisted as `appearance.intensity.v1`; it scales theme tint, ambient glows, accent-soft alpha, and every card tone.
+- Live appearance preview in Settings: theme, mode, and intensity apply immediately but persist only on Save; closing without saving restores the saved appearance.
+- Workspace junction handles from a geometric post-pass at every T divider endpoint, including nested splits meeting an ancestor boundary, while keeping one unified handle at matched four-pane crossings.
+- Harvest (`chat.harvest.v1`) with Minimal, Balanced, and Everything, applied in both Chat and Plan modes, with hover descriptions.
+- An always-present collapsible side bar inside Chat that lists every side chat and toggles from its title.
+- Save and Minimize tooltips in the side-chat overlay; Minimize returns the chat to the bar and expands it.
+
+### Changed
+- Removed Collaborate and the None/Low/Medium/High range picker. Legacy collaboration settings migrate to Harvest values, and a stored Collaborate mode migrates to Chat.
+- Chat and Plan now both route assistant panels through Harvest; explicit focused-card updates still apply in every setting.
+- Theme and card-tone accents are mode-aware; light mode uses dark ink for borders, hovers, and overlays.
+- The side bar is a real Chat-pane column instead of a floating strip. Expanded mode hides secondary chat header actions so the header does not overlap the bar.
+
+### Fixed
+- Missing workspace sizing handles at nested T-intersections (the red-circled intersections in the report) now receive handles at their exact intersection points.
+- Light mode text contrast for assistant messages, note bodies, table/task cells, and secondary content.
+- The side chat list and active title update while a side chat grows; conversation rows keep their side-chat control inside the pane.
+
+### Verified
+- `node --check` passes.
+- Headless Chromium covered theme/mode/intensity preview and revert, Save persistence and reload, all twelve themes, light-mode contrast, mode-aware card tones, nested workspace T handles with drag, unified four-pane handling, Harvest Minimal/Balanced/Everything routing, the always-present side bar with tooltips, and a clean console.
+
+### Known limitations
+- Light palettes share a warm neutral surface base and vary by accent; there is no automatic system-theme switch.
+- Appearance changes are discarded if Settings is closed without saving.
+- Harvest Minimal holds prose as suggestions; Balanced applies structured and prose cards; Everything also adds a summary note.
+- The side bar is collapsed by default and its expanded state is session-only; the overlay has no attachments or full focus trap.
+- Shell junction handles remain disabled while chat is docked and on mobile.
+
+**Decisions:** D-112 through D-115.
+
+---
+
+## 0.24.0 - 2026-12-08 - Themes, shell junctions, chat modes, plan rail, and side chats
+
+**Type:** Minor
+
+### Added
+- Twelve soft-tone global themes with a Settings selector, shared color tokens, and `appearance.theme.v1` persistence. Ember remains the dark-first default.
+- Per-card color tones from the same palette list, stored as `panel.tone` in project state and sanitized through import/export.
+- Junction handles at every four-space shell T-intersection and at matched 2×2 crossings, with pointer drag, keyboard arrows, Enter/double-click even, and persisted ratios.
+- Chat, Plan, and Collaborate modes persisted as `chat.mode.v1`, with mode instructions appended to the request system prompt.
+- Chat mode suggestion chips with per-card and bulk Add to workspace actions.
+- Plan mode with a `<plan>` rail at the top of chat, collapse/expand, a bottom resize handle, Add to project, and drag-to-workspace.
+- Collaborate mode with a None/Low/Medium/High content-building range persisted as `chat.collabRange.v1`.
+- Side chats in a modal overlay with independent context, minimize-to-rail chips, reopen, save as a Conversation, and open-from-history.
+
+### Changed
+- The header now shows a Side chat control; the composer toolbar hosts the Chat/Plan/Collaborate switch and the collaboration range.
+- The Conversations list exposes an Open in side chat action per row.
+- Chat and Plan modes keep ordinary assistant structure out of the workspace until the user promotes it, except focused-card updates, collaboration ranges, and the legacy starter-prompt guarantee.
+- The system prompt, parser, and card extraction now understand the `<plan>` block and the mode/range instructions.
+- The four-space shell junction state follows live ratio changes and hides when either side is collapsed.
+
+### Fixed
+- Conversations rows keep their absolute side-chat control inside the conversation pane; the row is now a real flex box instead of `display: contents`.
+- Plan-only responses no longer leave an empty assistant bubble, and restored conversations no longer show raw `<plan>` markup.
+
+### Verified
+- `node --check` passes on the inline script.
+- Headless Chromium covered theme switching and persistence, card-tone selection and reload, shell T and unified-cross junction drag with persistence, mode switching and prompt contents, plan rail add/toggle/resize/drag, Collaboration None/Low/High application, side-chat send/minimize/reopen/save, and historical conversation side chats with no console errors.
+
+### Known limitations
+- Chat mode requires explicit promotion for ordinary cards; legacy starter prompts remain the auto-create exception.
+- Plan summaries and side chats are session-only. A `<plan>` block received outside Plan mode is retained for the next Plan view rather than shown as a card.
+- The side-chat overlay is a simple modal without attachments or a full focus trap and uses the active model and token limit.
+- Themes are dark-first soft-tone palettes; there is no light theme. Card tones tint the accent surface, not the card type color.
+- Shell junction handles are disabled while chat is docked and on mobile, matching divider behavior.
+
+**Decisions:** D-107 through D-111.
 
 ---
 

@@ -2,8 +2,8 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.23.3`
-- **Last updated:** 2026-12-08
+- **Current version:** `0.25.1`
+- **Last updated:** 2026-12-09
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
 
@@ -23,7 +23,7 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | --- | --- | --- |
 | D-001 | Product premise: chat-first companion with an automatic visual workspace | Amended by D-062 |
 | D-002 | Single-file vanilla HTML/CSS/JS deliverable | Amended by D-014 |
-| D-003 | Dark-only premium visual direction | Accepted |
+| D-003 | Dark-only premium visual direction | Amended by D-107 |
 | D-004 | Two-pane responsive layout | Accepted |
 | D-005 | Welcoming zero-state and suggested prompts | Accepted |
 | D-006 | Five-panel content system with inline editing | Amended by D-034 |
@@ -127,6 +127,16 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-104 | Scroll stability across shell renders and adaptive ratios | Accepted |
 | D-105 | Token-conservative agent output | Accepted |
 | D-106 | Product and documentation repository roles | Accepted |
+| D-107 | Soft-tone global themes and per-card tones | Amended by D-112 |
+| D-108 | Four-space shell junction handles | Accepted |
+| D-109 | Chat modes and the plan rail | Amended by D-114 |
+| D-110 | Collaboration content-building ranges | Superseded by D-114 |
+| D-111 | Side chats with save and history import | Amended by D-115 |
+| D-112 | Live appearance preview, intensity, and light/dark variants | Amended by D-116 |
+| D-113 | Complete workspace T-junction coverage | Accepted |
+| D-114 | Harvest replaces collaboration ranges | Accepted |
+| D-115 | Always-present collapsible side bar | Accepted |
+| D-116 | Saturation-driven palette variation | Accepted |
 
 ---
 
@@ -150,8 +160,9 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 ## D-003 — Dark-only premium visual direction
 
 - **Date:** 2026-12-05
-- **Status:** Accepted
+- **Status:** Amended by D-107
 - **Decision:** Use a dark-only interface with a warm sand accent, warm off-white text, serif display typography, system sans-serif body text, large radii, soft shadows, restrained borders, subtle gradients, and calm motion. Avoid enterprise dashboards, Bootstrap patterns, developer-tool density, and clutter.
+- **Amendment:** D-107 keeps the dark-first premium language but replaces dark-only with twelve soft-tone palettes and a shared token system; Ember remains the default.
 - **Why:** The requested emotional target was elegant, modern, premium, welcoming, calm, and focused, inspired by Claude, Notion, Arc, Linear, and Apple.
 - **Consequences:** No light mode. Typography, spacing, and motion are part of the product quality bar. New UI must follow the established visual language.
 
@@ -1006,3 +1017,91 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Treat `index.html` as the product and the entire runtime application: markup, styles, and behavior all live there. Treat `AGENTS.md`, `README.md`, `DECISIONS.md`, `CHANGELOG.md`, and `VERSION` as developer-facing documentation and project memory. The memory files explain how to develop, decide, version, and hand off; they are not runtime assets and are never loaded by the app.
 - **Why:** Agents and developers must edit the product in `index.html` and use the memory files only for guidance, decisions, and history, without mistaking them for runtime dependencies.
 - **Consequences:** Product changes belong in `index.html` unless a new decision changes the single-file structure. Documentation-only changes still follow the memory and versioning rules.
+
+## D-107 — Soft-tone global themes and per-card tones
+
+- **Date:** 2026-12-08
+- **Status:** Amended by D-112
+- **Amends:** D-003
+- **Decision:** Replace the dark-only palette with twelve soft-tone app themes applied through shared color tokens on the document root and persisted as `appearance.theme.v1`; Ember stays the default. Every card may carry `panel.tone` from the same palette list; the empty value inherits the app theme. Tones are sanitized on import, serialized in project files, and changed from the card menu. Changing a theme or tone never changes content, requests, storage keys, or review state.
+- **Amendment:** D-112 adds light variants, an intensity control, and save-gated live preview while keeping the twelve-palette token system.
+- **Why:** Users asked for global color choice and per-card differentiation without leaving the premium soft-tone visual language.
+- **Consequences:** All palettes must keep readable contrast. Themes change surfaces, accent, and ambient glows only. Card tones tint only that card’s accent surface. The dark-first default remains.
+
+## D-108 — Four-space shell junction handles
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+- **Decision:** Render junction handles at every perpendicular T-intersection in the four-space shell and one unified handle when both children of a split are perpendicular splits with matching ratios. Handles support pointer drag, keyboard arrows, Enter/double-click even, and persisted ratios, and follow the split ratios live. They are hidden when either side is fully collapsed and disabled while chat is docked or on mobile.
+- **Why:** The shell had individually draggable dividers but no shared anchors at intersections, so resizing a T or a matched crossing required moving each divider separately.
+- **Consequences:** Shell T and cross intersections now resize coherently and persist with `shell.tree.v1`. Workspace card junctions retain their existing behavior. Collapsed or mobile layouts fall back to the divider controls.
+
+## D-109 — Chat modes and the plan rail
+
+- **Date:** 2026-12-08
+- **Status:** Amended by D-114
+- **Decision:** Add Chat, Plan, and Collaborate modes persisted as `chat.mode.v1`, with the active mode instruction appended to the system prompt. Chat holds assistant structure as suggestion chips with an Add to workspace action; explicit focused-card updates and the legacy starter-prompt guarantee still apply. Plan uses a `<plan>` block rendered in a sticky, collapsible, bottom-resizable rail at the top of the chat; the plan can be added to the project or dragged into it, stays out of the workspace automatically, and is session-only. Other panels remain suggestions in Plan mode.
+- **Why:** Users need distinct conversation, planning, and structured-population behaviors instead of one routing policy.
+- **Consequences:** Chat and Plan modes no longer auto-add ordinary assistant structure. Plans are not persisted, and a `<plan>` block received outside Plan mode is retained for the next Plan view instead of becoming a card.
+
+## D-110 — Collaboration content-building ranges
+
+- **Date:** 2026-12-08
+- **Status:** Superseded by D-114
+- **Decision:** In Collaborate mode, `chat.collabRange.v1` selects None, Low, Medium, or High. None keeps everything as suggestions; Low applies structured cards and holds prose as suggestions; Medium applies structured and prose cards; High also adds the remaining prose as a summary note. Explicit focused-card updates apply in every mode and range.
+- **Why:** Users who know what structured content they want need a direct population mode with a controllable amount of automatic filing.
+- **Consequences:** The range is a non-secret persisted preference and is appended to the system prompt only in Collaborate mode. Suggestion cards still use the normal click/drag or bulk Add to workspace path.
+
+## D-111 — Side chats with save and history import
+
+- **Date:** 2026-12-08
+- **Status:** Amended by D-115
+- **Decision:** Add side chats with an independent system prompt and history, opened in a modal overlay and never merged into the main transcript. Side chats minimize to a right-edge rail of chips, can be closed or saved as an atomic Conversation, and can be opened from a historical conversation. Side chats are session-only and use the active key, model, and token limit.
+- **Why:** Users need quick, fresh-context conversations without disturbing the main thread or project workspace.
+- **Consequences:** Saved side chats enter the existing text-only Conversation archive and are subject to its retention and quota behavior. Side chats do not create cards or persist across reload. The overlay is a simple modal without attachments or a full focus trap in this iteration.
+
+## D-112 — Live appearance preview, intensity, and light/dark variants
+
+- **Date:** 2026-12-09
+- **Status:** Amended by D-116
+- **Amends:** D-107
+- **Decision:** Add dark and light variants for all twelve palettes, persisted as `appearance.mode.v1`, and a 0–100 intensity persisted as `appearance.intensity.v1`. Theme, mode, and intensity changes preview live in Settings but persist only when the sheet is saved; closing without saving restores the saved appearance. Intensity scales surface tint, ambient glows, accent-soft alpha, and the thickness/tint of every card tone. Light mode swaps the shared ink token to dark ink so borders, hovers, and overlays remain legible, and computes mode-aware card-tone accents.
+- **Why:** Users asked for light and dark variants, a preview-before-save appearance flow, and an intensity control that also governs card tones.
+- **Consequences:** Light and dark surfaces derive their shades from the theme hue. Theme preview is intentionally discarded on close unless saved. Card tones remain per-card accents and follow the global intensity. The dark-first default remains.
+- **Amendment:** D-116 replaces the neutral surface base with hue-derived shades and makes intensity a true saturation control across backgrounds, panels, accents, glows, and card tones.
+
+## D-113 — Complete workspace T-junction coverage
+
+- **Date:** 2026-12-09
+- **Status:** Accepted
+- **Decision:** Render workspace junctions from a geometric post-pass over the rendered split tree. Every divider endpoint that meets a perpendicular divider gets a handle, including nested splits meeting an ancestor boundary; matched four-pane crossings get one unified handle. Handles are positioned from the parent/child divider geometry, recomputed on ratio changes and resize, and support pointer drag, keyboard arrows, Enter/double-click even, and persisted ratios.
+- **Why:** The previous parent/child-only junction logic omitted T-intersections where a nested divider met a higher boundary, leaving the red-circled intersections without a resize handle.
+- **Consequences:** Workspace handles may sit at deeply nested T points, not only direct parent/child crossings. Dragging adjusts the two involved split ratios. The four-space shell junction pass remains separate.
+
+## D-114 — Harvest replaces collaboration ranges
+
+- **Date:** 2026-12-09
+- **Status:** Accepted
+- **Supersedes:** D-110
+- **Amends:** D-109
+- **Decision:** Remove the Collaborate mode and its None/Low/Medium/High range. Chat and Plan remain, and both use a Harvest setting persisted as `chat.harvest.v1`: Minimal applies only structured cards and offers prose as suggestions, Balanced applies structured and prose cards, and Everything also adds the remaining prose as a summary note. Legacy `chat.collabRange.v1` and a stored `collaborate` mode migrate once (none/low → minimal, medium → balanced, high → everything, collaborate → chat). Explicit focused-card updates and the starter-prompt guarantee still apply.
+- **Why:** Users wanted one content-building control applied to the active Chat or Plan mode instead of a separate Collaborate mode and an overlapping range picker.
+- **Consequences:** Chat mode can auto-create cards according to Harvest. The Harvest control is always visible with hover descriptions. Prose held back by Minimal remains a suggestion chip with Add to workspace. The plan rail remains separate from Harvest cards.
+
+## D-115 — Always-present collapsible side bar
+
+- **Date:** 2026-12-09
+- **Status:** Accepted
+- **Amends:** D-111
+- **Decision:** Move side chats into an always-present collapsible side bar inside the Chat pane. The bar sits beside the chat column, starts collapsed, and expands or collapses from its title. It lists every side chat; minimizing returns a chat to the bar and expands it; Save carries a tooltip explaining that it creates a Conversation; Minimize carries a tooltip explaining that the chat stays in the bar; Close removes it. Historical conversations open a side chat in the same bar.
+- **Why:** Users wanted the side bar to behave like the Conversations, Projects, and Workspace bars and remain available instead of appearing only when a chat was minimized.
+- **Consequences:** The collapsed bar reserves about 38px of chat width; expanded it reserves about 220px (178px on mobile) and hides secondary chat header actions. Expanded state is session-only. Side chats remain session-only and the saved copies use the text-only Conversation archive.
+
+## D-116 — Saturation-driven palette variation
+
+- **Date:** 2026-12-09
+- **Status:** Accepted
+- **Amends:** D-112
+- **Decision:** Derive each palette’s background, soft background, panel, raised panel, gradient endpoints, accent, strong accent, glow, and card-tone shades from the theme accent’s hue in HSL. The shared Color intensity value scales saturation across all of those shades: 0 approaches neutral, 60 gives a soft tint, and 100 makes the hue clearly visible. Surface lightness stays anchored per mode for contrast, and a theme chroma factor keeps low-chroma palettes such as Graphite near-neutral.
+- **Why:** The first theme implementation kept surfaces near-neutral and changed mostly the accent, so the twelve themes looked too similar and the intensity slider barely changed the perceived saturation.
+- **Consequences:** Every theme now visibly tints its surfaces in both dark and light modes. Intensity changes multiple shades together rather than only an overlay alpha. Text and accent contrast remain tuned per mode, and the preview/save behavior from D-112 is unchanged.
