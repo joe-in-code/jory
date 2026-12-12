@@ -29,24 +29,24 @@ Jory uses OpenRouter BYOK. Open **OpenRouter** on the far-left rail (or the menu
 - Side chats open in an overlay with fresh context. A collapsible side bar inside Chat is always present, lists every side chat, and can be expanded or collapsed from its title. Side chats can be minimized back to the bar, saved as Conversations, or opened from a historical conversation.
 - Conversation-first chat with a simulated thinking state and OpenRouter Chat Completions.
 - A recursive four-space shell: Chat, Conversations, Projects, and Workspace form a split tree. Single-click a header or collapsed rail to collapse or expand that space; click-hold a header or rail to anchor it left, right, above, or below another space. Left/right drops make full-height columns, top/bottom drops make rows spanning the target space’s width, and spaces remain stackable and reorderable while collapsed. Split ratios, collapse state, and the tree persist locally. The Drop Menu and Tray remain contextual overlays, not shell spaces.
-- Projects is the vertical project library with search, new-project, and project actions. Workspace is the editable card surface with its own count, active-project label, layout controls, and Clear action.
+- Projects is the vertical project library with search, new-project, and project actions. Workspace is the editable card surface with its own count, active workspace label, layout controls, and Clear action.
 - A far-left rail holds the menu stack: the hamburger, OpenRouter connection, Settings, Layout, Projects, and New chat. The hamburger opens the menu stack with OpenRouter plus Settings sub-items; the rail shortcuts jump directly to their section. Settings is the non-OpenRouter hub for Assistant, Appearance, Chat, Layout, and Projects. The Connect sheet is OpenRouter-only.
 - Settings → Assistant holds the assistant name and Personality selector with Balanced, Coach, Strategist, Muse, and Minimalist options.
-- Settings → Layout exposes full-width, layout presets, add column/row, layout tools, and add a card. Settings → Projects exposes new, save, rename, clear, disk open/save, export, import, and delete.
+- Settings → Layout exposes full-width, layout presets, add column/row, layout tools, and add a card. Settings → Projects exposes new, save as project, rename, clear, disk open/save, export, import, and delete.
 - Chat has message search with a match count. Projects has a search field that filters project tabs and workspace card tabs, and Conversations searches summary titles and text.
 - Projects can open from and save to the host OS file system with the File System Access API. A linked file receives autosaves while read/write permission is granted; IndexedDB remains the local library and fallback. A disk handle is linked only after the imported project commits, so a failed import cannot overwrite the chosen file.
 - Any non-chat card can be downloaded individually as Markdown from its card menu.
-- The Conversations pane keeps a searchable local archive of conversation summaries and restores text-only transcripts into chat.
+- The Conversations pane keeps a searchable local archive of conversation summaries and restores text-only transcripts into chat. Each conversation owns its workspace cards and layout; restoring it loads that workspace. Projects are explicit saves that can contain conversations and other content; opening a project shows its cards and filters Conversations to its conversations.
 - The chat header has a Recent inputs popover with the last 20 user inputs; clicking one returns it to the composer.
-- Clear workspace archives the conversation, saves the project, starts a fresh empty project when needed, and returns to Hello.
-- A “Hello,” start screen with the question “Are we exploring, creating, or focusing today?” The top third holds the spark mark, greeting, and question; the middle holds seven mode pills and a hover/tap radial of mode-specific primers; the composer sits at the bottom with the “Start a conversation…” placeholder and a New chat control. New chat returns to Hello without touching project cards or the shell.
+- Clear workspace saves the active conversation or project, starts a new empty conversation, and returns to Hello.
+- A “Hello,” start screen with the question “Are we exploring, creating, or focusing today?” The top third holds the spark mark, greeting, and question; the middle holds seven mode pills and a hover/tap radial of mode-specific primers; the composer sits at the bottom with the “Start a conversation…” placeholder and a New chat control. New chat presents an empty workspace by creating or reusing an empty conversation without touching the old conversation’s cards or the shell.
 - The assistant is Jory by default. An Assistant name field in Settings → Assistant renames it across the title, header, hero, chat, settings, thinking label, model identity, and OpenRouter title. The chat header shows “<Name> - Chat Assistant”. The name is a non-secret local preference.
 - Multimodal input: attach images and text-based files by picker, paste, or drag-and-drop. Images are sent as OpenRouter `image_url` content parts; text files are inlined as context.
 - Automatic project cards from model tags and Markdown: note, checklist, tasks, table, and image.
 - Rich, standard Markdown answers in chat, including headings, paragraphs, emphasis, lists, tables, blockquotes, links, images, and fenced code.
 - Automatic extraction of Markdown sections into up to 12 project cards: headings and prose become notes, tables become table cards, action/packing lists become checklists, and general lists become notes with bullets. Panel tags remain an optional precise override.
 - Broad and suggested prompts lead with a complete answer rather than a thin first draft or a clarifying question.
-- Multiple projects as tabs, with new project, rename, save, delete, and switch actions.
+- Multiple projects as explicit tabs, with new project, save as project, rename, save, delete, and switch actions.
 - Recursive split-pane project layout with cards as pane tabs.
 - Five-zone drag-and-drop plus a keyboard Move to… dialog.
 - First-response card dealing into Focus, Duo, Studio, or Quad based on card count; later responses distribute across existing panes.
@@ -65,26 +65,28 @@ Jory uses OpenRouter BYOK. Open **OpenRouter** on the far-left rail (or the menu
 - Type @ in the composer to reference a workspace card. Focused card content is included in the assistant request, and the assistant can update a focused card in place.
 - Assistant replies about an @mentioned card keep commentary and non-update panels in chat as suggestion chips. Clicking or dragging a chip adds that card; only explicit same-title panels update the focused card automatically.
 - Assistant changes apply a soft review highlight to the affected card, tab, tray chip, or dock chip and keep it until accepted. Another assistant action that modifies the workspace auto-accepts prior highlights; a manual edit, revert, or removal accepts that card. The card menu can revert an assistant update or remove a newly added assistant card.
-- Layout undo/redo, per-project IndexedDB autosave, and `.kristy` project export/import (legacy `.jory` files still import).
+- Layout undo/redo, per-conversation and per-project IndexedDB autosave, and `.kristy` project export/import (legacy `.jory` files still import).
 - Explicit `Ctrl/Cmd+S` project save alongside the autosave debounce.
 - Resizable shell splits. The root split that separates Chat from Workspace gives chat the majority while a project is empty and settles to about one-third once cards exist; custom nested splits keep their own ratios.
 - Animated start-to-project split, empty-state crossfade, staggered card/tab lift, and a two-second ghost rise whose first card starts immediately and whose subsequent cards follow 100 ms apart.
 - A collapsed Workspace expands automatically when an assistant response adds or updates cards.
 - The Hello launcher’s seven mode pills are Create, Learn, Research, Work, Discover, Shop, and Services. Hovering or tapping a mode opens a soft segmented radial starter wheel centered on that pill; ellipsis primers seed the composer with the caret at the ellipsis without sending, complete primers send immediately, Create offers Table/Note/List/Tasks, and Work offers Open my projects and Start a new project. The wheel uses theme- and mode-aware wedges, an accent hover/focus, a mode-aware scrim, a transparent hub that keeps the selected pill in place, and readable 12.5px labels (11.5px compact). It closes when the pointer leaves the outer ring, on outside click, and on Escape, with keyboard navigation and reduced-motion support. The six legacy starter prompts remain in the prompt and fallback for typed use but are no longer displayed.
-- New chat sits beside the composer. It archives the current conversation, clears the session transcript, composer text, attachments, and mode filter, then returns to Hello. It leaves project cards, the active project, and the shell layout untouched.
-- The Workspace header has a Clear action that saves the active project, archives the conversation, starts a fresh empty project when needed, and returns to Hello.
+- New chat sits beside the composer. It saves the active workspace, clears the session transcript, composer text, attachments, and mode filter, then returns to Hello with an empty workspace by creating or reusing an empty conversation. It leaves the old conversation’s cards and the shell layout untouched.
+- The Workspace header has a Clear action that saves the active workspace, starts a new empty conversation, and returns to Hello.
 - Dock/Undock chat as a transient project card.
 - Full-width project layout default with a contained option in the Layout popover.
 
-## Project model
+## Conversation and project model
 
-- A **project** is an independent saved layout and card set. Projects are shown as tabs in the project bar.
+- A **conversation** owns its messages and workspace cards/layout. Conversations stand on their own and never create a project. New chat creates or reuses an empty conversation.
+- A **project** is an explicit save of content and workspace settings. Projects are shown as tabs in the project bar and may contain conversations (`conversationIds`) as well as their own cards.
+- “Save as project” snapshots the active conversation’s workspace into a project and records that conversation. “New project” creates an empty project without creating a conversation.
 - Project tabs support click-to-switch, double-click or F2 rename, a close control, and dragging onto the workspace delete bin (with confirmation). The project actions menu adds Save, Rename, Export, Import, and Delete.
 - New and imported projects are added as new tabs; importing never replaces the active project.
 - Project names are unique. A duplicate name receives a numeric suffix.
-- Each project autosaves to IndexedDB and keeps its own cards, layout, undo-independent saved state, and active pane.
-- The last project cannot be deleted.
-- The prior single-workspace autosave migrates into a project named “My project” on first load.
+- Each conversation and project autosaves independently to IndexedDB. Conversations and projects are stored in separate object stores.
+- Projects are optional; deleting the last project falls back to the active conversation.
+- The prior single-workspace autosave migrates into a conversation named “My project” on first load.
 
 ## Security and persistence
 
@@ -94,10 +96,10 @@ Jory uses OpenRouter BYOK. Open **OpenRouter** on the far-left rail (or the menu
 - The app theme (`appearance.theme.v1`) and per-card tones in project data are non-secret local preferences. Themes never change request or storage behavior.
 - Attachments are session-only. Images and text excerpts are sent only to OpenRouter with the request; they are not written to IndexedDB, included in `.kristy`, or logged.
 - Attachment limits: 4 per message; 8 MB per image and 12 MB total images; 1 MB, 16,000 characters per text file, and 24,000 characters of text files per message. SVG and unsupported types are rejected.
-- Each project autosaves locally in the `kristy-projects` IndexedDB database. The active project ID is also local. Project content is included in `.kristy` exports and is not encrypted; do not put secrets in cards.
-- The legacy `jory-projects` library and `jory-workspace` autosave are read once for migration and left intact. New writes go only to `kristy-projects`.
+- Each conversation and project autosaves locally in the `kristy-projects` IndexedDB database, in separate `conversations` and `projects` stores. The active owner ID is also local. Conversation and project content is included in `.kristy` exports and is not encrypted; do not put secrets in cards.
+- The legacy `jory-projects` library, `jory-workspace` autosave, and localStorage conversation summaries are read once for migration and left intact. New writes go only to `kristy-projects`.
 - Exports use the `kristy.project` format version 2. Legacy Jory `jory.project` version 2 and `jory.workspace` version 1 files remain importable.
-- The docked Chat card and chat content are excluded from project persistence and exports.
+- The docked Chat card and chat content are excluded from conversation/project persistence and exports.
 - Imported projects are validated, field-sanitized per card type, and ID-remapped before rendering; values render with `textContent`. A project that fails to activate is removed from storage rather than being left behind.
 - CSP restricts connections to OpenRouter and blocks third-party scripts.
 
@@ -124,12 +126,12 @@ Every iteration must update the decision log, changelog, and version.
 
 ## Known limitations
 
-- Chat history is global to the session, not stored per project. Switching projects does not clear or branch the conversation.
+- Chat history remains session-global; conversations own their workspaces and projects are explicit snapshots. Switching projects does not clear or branch the conversation.
 - The model is not given the active project or restored card content as context.
 - Project tabs cannot be reordered, but can be dragged to the delete bin to delete the project after confirmation.
 - Project deletion is confirmed through a short-lived toast action rather than a modal.
-- If IndexedDB is unavailable, the initial project works in memory but creating additional projects may fail.
-- Undo is layout-scoped, not text-edit-scoped, and resets when switching projects.
+- If IndexedDB is unavailable, the initial conversation works in memory but saving may fail.
+- Undo is layout-scoped, not text-edit-scoped, and resets when switching conversations or projects.
 - Minimized cards restore to the active pane rather than their original pane.
 - Tabs cannot be reordered inside a pane.
 - A drop between pane borders chooses the nearest outer edge rather than inserting at the exact gap position.
@@ -139,14 +141,14 @@ Every iteration must update the decision log, changelog, and version.
 - Table filtering and sorting are a persisted view; filtered rows are hidden from editing until cleared.
 - @ mentions require an exact card title, and duplicate titles resolve to the first card.
 - Assistant updates require the model to return the same title and type; only the latest assistant change per card can be reverted, and snapshots plus review highlights are session-only. Review highlights persist until accepted in the session.
-- Conversation archives and recent inputs are local and unencrypted. Archives store text only; attachments and focus context are not included, and restoring a conversation does not recreate project cards.
-- Clear workspace leaves the old project in the library as a separate tab; it does not delete saved content. The new empty project becomes active.
+- Conversations and recent inputs are local and unencrypted. Conversations store messages and their workspace cards/layout; attachments and focus context are not included.
+- Clear workspace leaves the old conversation or project in storage; it does not delete saved content. A new empty conversation becomes active.
 - Space dragging is disabled on narrow viewports; use the space handle menu there. Mobile renders the four spaces as a flat stack.
 - On narrow chat panes the seven mode pills wrap, and the radial switch to a compact wheel. The radial is modal and dims the interface while open, and it closes when the pointer leaves the outer ring. For a pill too close to a viewport edge, the wheel center shifts inward just enough to keep the whole ring visible.
-- Deeply nested space layouts can produce small panes; drag the split dividers or collapse a space to make room. The Workspace follows the active project rather than a separate conversation card set.
+- Deeply nested space layouts can produce small panes; drag the split dividers or collapse a space to make room. The Workspace follows the selected conversation or project.
 - Disk autosave writes only while the linked file handle still grants read/write permission. Unsupported browsers fall back to export/import. The page-hide save is best-effort; a tab terminated immediately after a change may lose the last debounced write.
-- Cards currently belong to the active project. Conversation-owned card storage and save-to-project promotion are not implemented; cards can be downloaded individually.
-- Four spaces are tight on mid-size desktops; collapse or dock a space to make room. The Workspace follows the active project rather than a separate conversation card set.
+- Cards belong to the active conversation or project. “Save as project” snapshots a conversation’s cards into a project; cards can also be downloaded individually.
+- Four spaces are tight on mid-size desktops; collapse or dock a space to make room. The Workspace follows the selected conversation or project.
 - Personalities change the system prompt only; they do not change card formats, storage, or safety rules.
 - Assistant commentary about an @mentioned card stays in chat as a suggestion until clicked or dragged; suggestions are session-only and are not persisted or exported before promotion.
 - The assistant name is local to this browser and is not synced. Renaming does not rename projects, exports, databases, or storage keys; exports still use the `.kristy` extension.
@@ -195,4 +197,6 @@ Every iteration must update the decision log, changelog, and version.
 - Headless Chromium covered the 0.25.1 saturation change: all twelve themes produce distinct hue-tinted surfaces, intensity 0 approaches neutral while 100 raises saturation across backgrounds, panels, accents, glows, and card tones, and light and dark variants retain readable text.
 - Headless Chromium verified the 0.19.1 empty-pane save/load path, per-type sanitization of a malformed imported card, failed and successful disk imports, the all-panes-collapsed guard, and a clean console.
 - Headless Edge verified the 0.28.0 changes: radial wedges and scrim follow light/dark mode, labels render at 12.5px, the wheel closes when the pointer leaves the outer ring, the lower-case Hello question renders, and a project tab can be dragged to the delete bin, confirmed, and removed while the active project is preserved.
+- Headless Edge verified the 0.29.0 conversation/workspace link: two projects with distinct cards, seeded conversations pointing at each project, restoring each conversation switched the workspace to its project and card, New chat created and activated an empty project with the Hello launcher, an unused empty project was reused, and an orphaned conversation created a fresh empty project named after it.
+- Headless Edge verified the 0.30.0 conversation-owned workspace model: a fresh load created one empty conversation and no projects, cards persisted in the conversation across reload, New chat created a second empty conversation without a project, Save as project created a project tab containing the conversation, opening the project showed its cards and filtered Conversations, deleting the last project fell back to the conversation, explicit New project created a project without a conversation, and IndexedDB exposed separate `conversations` and `projects` stores.
 - Use a real browser and a valid OpenRouter key for final live API and vision smoke testing.

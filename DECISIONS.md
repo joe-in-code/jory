@@ -2,8 +2,8 @@
 
 Durable, append-only memory of the material product, design, engineering, and security decisions made in this repository.
 
-- **Current version:** `0.28.0`
-- **Last updated:** 2026-12-09
+- **Current version:** `0.30.0`
+- **Last updated:** 2026-12-12
 - **Version log:** [CHANGELOG.md](CHANGELOG.md)
 - **Maintenance rules:** [AGENTS.md](AGENTS.md)
 
@@ -140,6 +140,8 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 | D-117 | Harvest None level and shade-matched card titles | Accepted |
 | D-118 | Far-left menu rail, Settings hub, and Assistant name | Accepted |
 | D-119 | Theme-aware radial, outer-ring dismissal, and project drag-delete | Accepted |
+| D-120 | Conversation-linked workspaces and empty New chat | Superseded by D-121 |
+| D-121 | Conversation-owned workspaces and explicit projects | Accepted |
 
 ---
 
@@ -1133,3 +1135,21 @@ Statuses: **Accepted**, **Amended**, **Superseded**.
 - **Decision:** Derive the Hello radial wheel’s wedge fill from the active theme’s panel tokens, its active wedge from the theme accent, and its backdrop from a mode-aware scrim token, so the wheel follows dark and light appearance settings. Increase radial label text to 12.5px (11.5px compact). Close the wheel when the pointer travels beyond the outer ring, in addition to outside click and Escape. Change the start-screen question to “Are we exploring, creating, or focusing today?” Make project tabs pointer-draggable to the workspace delete bin; the bin labels itself “Delete project”, and the drop uses the existing project-delete confirmation. Project drags suppress the click-to-switch that would otherwise follow the pointer.
 - **Why:** The radial previously used hard-coded dark colors, small labels, and stayed open while the pointer moved across the dimmed backdrop. Project tabs could not be removed by drag even though cards could.
 - **Consequences:** The radial is legible and mode-correct in light and dark themes, and moving away from it feels direct. Project deletion remains confirmed and the last project remains protected. Project tabs still cannot be reordered; only the delete-bin drop is supported.
+
+## D-120 — Conversation-linked workspaces and empty New chat
+
+- **Date:** 2026-12-12
+- **Status:** Superseded by D-121
+- **Amends:** D-118
+- **Decision:** Persist the active project ID on every archived conversation. Restoring a conversation activates its linked project so the workspace shows the cards related to that conversation; if the project was deleted, create a fresh empty project named after the conversation and relink the record. Legacy conversations without a project ID adopt the currently active project on first restore. New chat now presents an empty workspace: it archives the current conversation while preserving its existing project link, then creates and activates a fresh empty project when the current project has cards or is linked to an archived conversation, and reuses an unused empty project otherwise. The conversation list metadata shows the linked project name.
+- **Why:** The workspace previously stayed on whatever project was active when a conversation was restored, so the visible cards could be unrelated to the selected conversation. New chat also left the previous project’s cards visible.
+- **Consequences:** Selecting a project still shows that project’s workspace, and selecting a conversation now switches to its project. New chat may add a project tab when the current workspace is in use, but it never overwrites the old project’s cards. Chat history remains session-global; the conversation record is the link between chat and workspace.
+
+## D-121 — Conversation-owned workspaces and explicit projects
+
+- **Date:** 2026-12-12
+- **Status:** Accepted
+- **Supersedes:** D-120
+- **Decision:** Conversations own their messages and workspace cards/layout and stand on their own. Store conversations in a dedicated IndexedDB `conversations` store and projects in the existing `projects` store. New chat creates or reuses an empty conversation and never creates a project. Projects are explicit saves: “New project” creates an empty project, and “Save as project” snapshots the active conversation’s workspace into a project that records the conversation ID in `conversationIds`. Project tabs represent saved projects; when a conversation is active no project tab is active. Opening a project loads its saved cards and filters the Conversations pane to its `conversationIds`. Deleting the last project falls back to the active conversation. The active owner type and ID persist so reload restores either the conversation or the project. Legacy localStorage conversation summaries and the legacy single-workspace autosave migrate into the conversations store; legacy project libraries remain projects.
+- **Why:** The previous model made conversations generate projects and linked each conversation to a project, which contradicted the intended separation: conversations are independent workspaces, while projects are deliberate saves that can contain conversations and other content.
+- **Consequences:** Conversation content now persists with the conversation, not with a project. Projects can be created, opened, and deleted without affecting conversation workspaces. The project library can be empty. The last project is deletable. Save as project is the promotion path from conversation content to a project. The backend keeps conversations and projects in separate object stores.

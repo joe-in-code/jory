@@ -11,7 +11,63 @@ The newest entry appears first. Every iteration must add a dated entry and updat
 
 The `feature/Chat` and `feature/Projects` lines developed in parallel before 0.11.0 and independently used some of the same version numbers. Entries below 0.11.0 are labeled with their line where numbers overlap; 0.11.0 is the first integrated version.
 
-**Current version:** `0.28.0`
+**Current version:** `0.30.0`
+
+---
+
+## 0.30.0 - 2026-12-12 - Conversation-owned workspaces and explicit projects
+
+**Type:** Minor
+
+### Added
+- Conversations now own their workspace cards and layout. Conversation workspaces persist in a dedicated IndexedDB `conversations` store, separate from the `projects` store.
+- “Save as project” snapshots the active conversation’s workspace into an explicit project that records the conversation in `conversationIds`.
+- Opening a project shows its saved cards and filters the Conversations pane to the conversations the project contains.
+- The active owner type and ID persist, so reload restores the active conversation or project.
+
+### Changed
+- New chat creates or reuses an empty conversation and never creates a project.
+- Projects are explicit saves only. “New project” creates an empty project without creating a conversation.
+- Project tabs represent saved projects; no project tab is active while a conversation is active.
+- Deleting the last project falls back to the active conversation; the last-project guard is removed.
+- Clear workspace saves the active workspace, starts a new empty conversation, and returns to Hello without reloading.
+- Legacy localStorage conversation summaries and the legacy single-workspace autosave migrate into the `conversations` store.
+
+### Verified
+- `node --check` passes on the extracted inline script.
+- Headless Edge verified a fresh load with one empty conversation and no projects, conversation card persistence across reload, New chat creating a second empty conversation, Save as project creating a project containing the conversation, project opening and conversation filtering, last-project deletion falling back to the conversation, explicit New project creating no conversation, and separate IndexedDB stores.
+
+### Known limitations
+- Chat history remains session-global; switching projects does not clear or branch the chat.
+- Save as project creates a new snapshot each time. Later conversation edits do not update existing projects.
+- Project tabs still cannot be reordered.
+
+**Decisions:** D-121 (supersedes D-120).
+
+---
+
+## 0.29.0 - 2026-12-12 - Conversation-linked workspaces and empty New chat
+
+**Type:** Minor
+
+### Added
+- Conversation records now store the project they were last active in. Restoring a conversation activates that project, so the workspace shows the cards related to the selected conversation.
+- The conversation list metadata shows the linked project name.
+- A conversation whose project was deleted gets a fresh empty project named after the conversation and is relinked automatically.
+
+### Changed
+- New chat now presents an empty workspace. When the current project has cards or is linked to an archived conversation, New chat creates and activates a fresh empty project; an unused empty project is reused.
+- Legacy conversations without a project link adopt the active project on first restore.
+
+### Verified
+- `node --check` passes on the extracted inline script.
+- Headless Edge verified two projects with distinct cards, restoring each conversation switched the workspace to its linked project and card, New chat created and activated an empty project with the Hello launcher, an unused empty project was reused, and an orphaned conversation created a fresh empty project named after it.
+
+### Known limitations
+- Chat history remains session-global; the conversation record links chat to a project, but switching projects without restoring a conversation does not change the chat.
+- New chat can add a project tab when the current workspace is in use; the old project and its cards remain in the library.
+
+**Decisions:** D-120 (amends D-118).
 
 ---
 
